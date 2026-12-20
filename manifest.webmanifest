@@ -1,0 +1,16 @@
+{
+  "name": "IVUS Platform — CDCI Simulations",
+  "short_name": "IVUS Platform",
+  "description": "IVUS segmentation and review — From Pixels to Plaque. Created by Raphael Arenas Pecora, MD.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08091a",
+  "theme_color": "#08091a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
