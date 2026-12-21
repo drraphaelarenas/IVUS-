@@ -3,7 +3,7 @@
 **From Pixels to Plaque** · IVUS segmentation and review platform  
 Center for Digital Cardiovascular Innovation · Created by Raphael Arenas Pecora, MD
 
-The app runs entirely in the browser. Frame images, DICOM files and curves are read on the device that opens the page and are **never uploaded**. Only the app itself is hosted here.
+The app runs in the browser. Frame images, DICOM files and curves stay on the device that opens the page, unless you sign in to the **☁ Lab cloud** and share a case: then they are stored in the lab's own Firebase project, readable only by the emails on the lab list. This repository holds only the app itself, never case data.
 
 ---
 
