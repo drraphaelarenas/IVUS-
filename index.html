@@ -539,6 +539,7 @@ em.tw { font-style: normal; }
       <button class="btn" id="rbPrev" title="Previous frame">◀</button>
       <div id="rbInfo"></div>
       <button class="btn" id="rbRev" title="Mark this frame reviewed (R)">✓ Reviewed</button>
+      <button class="btn" id="rbAll" title="Mark every frame of the case reviewed at once">✓✓ All</button>
       <button class="btn" id="rbMore" title="Frame details, note, layers">ⓘ</button>
       <button class="btn" id="rbNext" title="Next frame">▶</button>
     </div>
@@ -617,7 +618,7 @@ em.tw { font-style: normal; }
         <div class="card"><h4>This frame</h4>
           <div class="legend-key" id="frameStats"></div>
           <div class="row"><input type="text" id="frameNote" placeholder="Note for this frame…" class="grow" style="width:auto" /></div>
-          <div class="row"><button class="btn sm" id="bClearFrame">Clear all curves</button><button class="btn sm" id="bMarkDone">Mark reviewed</button></div>
+          <div class="row"><button class="btn sm" id="bClearFrame">Clear all curves</button><button class="btn sm" id="bMarkDone">Mark reviewed</button><button class="btn sm" id="bMarkAll" title="Mark every frame of the case reviewed at once">✓✓ Mark all reviewed</button></div>
         </div>
         <div class="card"><h4>Case</h4><div class="legend-key" id="caseStats"></div></div>
         <div class="card"><h4>Measurements</h4><div class="mini" id="measList">Drag with the ruler tool (M). Right-click a ruler to remove it.</div></div>
@@ -2919,6 +2920,12 @@ const pdfNum = (v) => (Math.round(v * 100) / 100).toString();
 function pdfRGB(hex) { return [1, 3, 5].map(i => pdfNum(parseInt(hex.slice(i, i + 2), 16) / 255)).join(" "); }
 function textW(t, size, bold) { return String(t).length * size * (bold ? 0.56 : 0.52); }   // rough Helvetica width
 
+// the link that opens a frame of this case in IVUS Platform (the lab's web address, where lab-cloud cases live)
+const PLATFORM_URL = "https://drraphaelarenas.github.io/IVUS-/";
+function platformFrameUrl(num) {
+  const base = /^https?:$/.test(location.protocol) && !IN_FRAME ? location.origin + location.pathname : PLATFORM_URL;
+  return base + "#open=" + encodeURIComponent(S.scanId) + "&f=" + num;
+}
 class PdfPage {
   constructor() { this.ops = []; this.imgs = new Set(); this.links = []; }
   text(x, y, t, size = 10, color = "#1f1d3a", bold = false) { this.ops.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${pdfRGB(color)} rg ${pdfNum(x)} ${pdfNum(y)} Td ${pdfStr(t)} Tj ET`); }
@@ -2931,6 +2938,7 @@ class PdfPage {
   }
   image(im, x, y, w, h) { this.imgs.add(im); this.ops.push(`q ${pdfNum(w)} 0 0 ${pdfNum(h)} ${pdfNum(x)} ${pdfNum(y)} cm /Im${im.id} Do Q`); }
   link(x, y, w, h, toPage) { this.links.push({ rect: [x, y, x + w, y + h], to: toPage }); }
+  uri(x, y, w, h, url) { this.links.push({ rect: [x, y, x + w, y + h], uri: url }); }
 }
 function buildPdf(pages, images, outline, title) {
   const enc = new TextEncoder(), chunks = [], offs = [];
@@ -2964,7 +2972,8 @@ function buildPdf(pages, images, outline, title) {
       (xo ? ` /XObject << ${xo} >>` : "") + " >>" + (p.aobjs.length ? ` /Annots [${p.aobjs.map(a => a + " 0 R").join(" ")}]` : "") + " >>");
     const content = p.ops.join("\n");
     obj(p.cobj, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
-    p.links.forEach((l, i) => obj(p.aobjs[i], `<< /Type /Annot /Subtype /Link /Rect [${l.rect.map(pdfNum).join(" ")}] /Border [0 0 0] /Dest [${l.to.obj} 0 R /Fit] >>`));
+    p.links.forEach((l, i) => obj(p.aobjs[i], `<< /Type /Annot /Subtype /Link /Rect [${l.rect.map(pdfNum).join(" ")}] /Border [0 0 0] ` +
+      (l.uri ? `/A << /S /URI /URI ${pdfStr(l.uri)} >> >>` : `/Dest [${l.to.obj} 0 R /Fit] >>`)));
   }
   outline.forEach((o, i) => obj(o.obj, `<< /Title ${pdfStr(o.title)} /Parent ${OUT} 0 R /Dest [${o.page.obj} 0 R /Fit]` +
     (i > 0 ? ` /Prev ${outline[i - 1].obj} 0 R` : "") + (i < outline.length - 1 ? ` /Next ${outline[i + 1].obj} 0 R` : "") + " >>"));
@@ -2996,8 +3005,8 @@ async function makeReviewPdf() {
   const header = (p, title, sub) => {
     p.rect(0, 572, 792, 40, "#120f33");
     p.text(36, 587, "IVUS PLATFORM", 13, "#ffffff", true);
-    p.text(132, 587, "CDCI Simulations", 9, "#c4b5fd");
-    p.text(250, 587, title, 12, "#ffffff", true);
+    p.text(166, 587, "CDCI Simulations", 9, "#c4b5fd");
+    p.text(290, 587, title, 12, "#ffffff", true);
     if (sub) p.text(756 - textW(sub, 9), 587, sub, 9, "#c4b5fd");
     p.text(36, 18, "Created with IVUS Platform · Created by Raphael Arenas Pecora, MD", 7.5, muted);
   };
@@ -3030,7 +3039,12 @@ async function makeReviewPdf() {
         nx += w + 8;
       }
       const stCol = f.reviewed ? "#059669" : f.edited ? "#b45309" : muted;
-      p.text(756 - textW(status.toUpperCase(), 10, true), 553, status.toUpperCase(), 10, stCol, true);
+      const stX = 756 - textW(status.toUpperCase(), 10, true);
+      p.text(stX, 553, status.toUpperCase(), 10, stCol, true);
+      // open this very frame in IVUS Platform (the lab's web address)
+      const oLbl = "Open F" + f.num + " in IVUS Platform", ow = textW(oLbl, 9, true) + 16, ox = stX - 14 - ow;
+      p.rect(ox, 548, ow, 16, "#5b21b6", "#4c1d95", 0.6); p.text(ox + 8, 553, oLbl, 9, "#ffffff", true);
+      p.uri(ox, 548, ow, 16, platformFrameUrl(f.num));
       p.text(nx + 10, 553, `Image ${f.name}`, 8.5, muted);
       // images
       const LBL = { raw: "Image", lines: "Traces", fill: "Traces + colour" };
@@ -3460,6 +3474,8 @@ function cloudInit() {
     FB.onAuthStateChanged(CLOUD.auth, (u) => {
       CLOUD.user = u; CLOUD.listed = false; CLOUD.cases = []; CLOUD.listErr = "";
       updateCloudUI(); renderCloudDlg();
+      CLOUD.authSeen = true; if (CLOUD.authReady) { CLOUD.authReady(); CLOUD.authReady = null; }
+      if (PENDING_OPEN && cloudOn()) { $("cloudDlg").classList.add("hidden"); tryOpenPending(); }
       if (!$("casesScr").classList.contains("hidden")) renderCases();
     });
   } catch (e) { console.warn(e); toast("☁ Lab cloud could not start: " + e.message, 6000); }
@@ -3826,6 +3842,47 @@ async function cloudDeleteCase(e) {
   finally { busy.hide(); renderCases(); }
 }
 
+// ---------- links from a Review PDF: …/IVUS-/#open=<case id>&f=<frame number> opens that frame ----------
+let PENDING_OPEN = null;
+function parseOpenLink() { const m = location.hash.match(/open=([^&]+)&f=(\d+)/); return m ? { id: decodeURIComponent(m[1]), f: +m[2] } : null; }
+async function handleOpenLink() {
+  const L = parseOpenLink(); if (!L) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  PENDING_OPEN = L;
+  if (!intro.done) endIntro(true);
+  if (!S.role) S.role = "reviewer";
+  await tryOpenPending();
+}
+function openPendingFrame() {
+  const L = PENDING_OPEN; if (!L || !S.started || S.scanId !== L.id) return false;
+  const i = S.frames.findIndex(f => f.num === L.f);
+  PENDING_OPEN = null;
+  if (i < 0) { toast(`Frame F${L.f} is not in this case`, 5000); return true; }
+  goFrame(i); toast(`Opened F${L.f} from the Review PDF`, 3000);
+  return true;
+}
+async function tryOpenPending() {
+  const L = PENDING_OPEN; if (!L) return;
+  if (openPendingFrame()) return;   // that case is already open
+  if (S.started) { clearTimeout(saveT); await saveNow(); await closeCase(false); }
+  const lib = await libGet().catch(() => []), e = lib.find(x => x.scanId === L.id && !x.legacy && x.hasFrames !== false);
+  // a lab-cloud case: wait for the sign-in to be known, then open it from the cloud (with the latest tracings)
+  if (cloudPossible() && cloudCfg() && CLOUD.auth && !CLOUD.authSeen) await new Promise(r => { CLOUD.authReady = r; setTimeout(r, 6000); });
+  if (cloudOn() && (!e || e.cloudId)) {
+    try {
+      const m = await cJSON(`cases/${L.id}/meta.json`);
+      await cloudOpenCase({ cloud: m, scanId: m.id });
+      if (!openPendingFrame()) PENDING_OPEN = null;
+      return;
+    } catch (err) { if (!e) { PENDING_OPEN = null; showCases(); toast("☁ This case is not in the lab cloud: " + cErr(err), 7000); return; } }
+  }
+  if (e) { await openLibCase(e); if (!openPendingFrame()) PENDING_OPEN = null; return; }
+  showCases();
+  if (cloudPossible() && cloudCfg() && !cloudOn()) { toast(`Sign in to the ☁ Lab cloud to open frame F${L.f} of this case`, 7000); openCloudDlg(); return; }   // continues after sign-in
+  PENDING_OPEN = null;
+  toast("This case is not on this device" + (cloudPossible() ? " or in the lab cloud" : "") + " — open it once here, or share it to the lab cloud", 8000);
+}
+
 // ============================================================================
 // IVUS Platform — touch, phone layout and Review / Edit modes
 // Created by Raphael Arenas Pecora, MD
@@ -3872,8 +3929,21 @@ function updateReviewBar() {
   $("rbRev").textContent = f.reviewed ? "✓ Reviewed" : ph ? "Review ✓" : "Mark reviewed";
 }
 function toggleReviewed() {
-  const f = curFrame(); f.reviewed = !f.reviewed; scheduleSave(); updateInfo(); renderTimeline();
+  const f = curFrame(); f.reviewed = !f.reviewed; f.reviewedAt = Date.now(); scheduleSave(); updateInfo(); renderTimeline();
   toast(f.reviewed ? `F${f.num} marked reviewed` : "Review mark removed");
+}
+// mark every frame reviewed at once (or clear them all when everything is already reviewed)
+async function markAllReviewed() {
+  if (!S.started) return;
+  const n = S.frames.length, done = S.frames.filter(f => f.reviewed).length;
+  if (done === n) {
+    if (!(await ask(`All ${n} frames are already marked reviewed. Remove the review mark from every frame?`, "Remove all marks"))) return;
+  } else if (!(await ask(`Mark all ${n} frames of “${S.caseName}” reviewed? (${done} already are.)`, "✓✓ Mark all reviewed"))) return;
+  if (CLOUD.id) await cloudPull().catch(() => {});   // take in teammates' latest changes first
+  const on = done !== n, now = Date.now();
+  for (const f of S.frames) if (f.reviewed !== on) { f.reviewed = on; f.reviewedAt = now; }
+  clearTimeout(saveT); await saveNow(); updateInfo(); renderTimeline(); if (typeof updateReviewBar === "function") updateReviewBar();
+  toast(on ? `✓✓ All ${n} frames marked reviewed` : "Review marks removed from all frames", 4000);
 }
 function showFrameDetails() {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x.dataset.tab === "frame"));
@@ -3963,7 +4033,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.24", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.25", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -5840,6 +5910,7 @@ function wire() {
   $("btnPanel").onclick = () => toggleSheet(); $("bSheetClose").onclick = () => toggleSheet(false);
   $("rbPrev").onclick = () => goFrame(S.idx - 1); $("rbNext").onclick = () => goFrame(S.idx + 1);
   $("rbRev").onclick = toggleReviewed; $("rbMore").onclick = showFrameDetails;
+  $("rbAll").onclick = markAllReviewed; $("bMarkAll").onclick = markAllReviewed;
   $("bLaterResume").onclick = () => $("laterDlg").classList.add("hidden");
   $("bLaterClose").onclick = () => closeCase(false);
   $("bCloseBackup").onclick = () => closeCase(true);
@@ -6064,7 +6135,8 @@ async function closeCase(backup) {
     $("btnFolder").textContent = "Select frame images…";
     $("st1").querySelector("p").innerHTML = "On iPhone / iPad: open the case's images folder in <i>Files</i>, tap <b>Select → Select All</b>, then <b>Open</b>. The frame number is read from the end of each file name.";
   }
-  runIntro();
+  if (parseOpenLink()) handleOpenLink(); else runIntro();   // a link from a Review PDF goes straight to its frame
+  addEventListener("hashchange", () => { if (parseOpenLink()) handleOpenLink(); });
 })();
 
 </script>
