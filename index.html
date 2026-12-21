@@ -303,6 +303,49 @@ body.phone #banner { bottom: 76px; font-size: 11.5px; }
 .case-item .warn { color: var(--amber); font-size: 12px; }
 .case-foot { margin-top: 14px; font-size: 12px; }
 #bCloud.on { border-color: #22d3ee; color: #a5f3fc; }
+/* export menu */
+.menu-wrap { position: relative; display: inline-flex; }
+.menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; min-width: 250px; background: #14132f; border: 1px solid #34326a; border-radius: 12px; padding: 6px; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+.menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: #e9e7ff; font: 600 13px Inter, system-ui, sans-serif; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.menu button:hover { background: rgba(124,58,237,.3); }
+.menu button small { display: block; font-weight: 400; color: #9a98c8; font-size: 11.5px; margin-top: 2px; }
+#btnChat { position: relative; } #btnChat.on { border-color: #22d3ee; color: #a5f3fc; }
+#btnChat .badge { position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9px; background: #ef4444; color: #fff; font: 700 10px/16px Inter, sans-serif; text-align: center; }
+/* chat drawer */
+#chatDrawer { position: fixed; top: 64px; right: 10px; bottom: 10px; width: 380px; z-index: 55; display: flex; flex-direction: column; background: #11102a; border: 1px solid #34326a; border-radius: 16px; box-shadow: 0 18px 60px rgba(0,0,0,.55); overflow: hidden; }
+#chatDrawer.drag { outline: 2px dashed #22d3ee; outline-offset: -6px; }
+.chat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 12px 14px 8px; border-bottom: 1px solid #25244d; font-size: 14px; }
+.chat-head .lbl { font-size: 11.5px; margin-top: 2px; }
+.chat-tabs { display: flex; gap: 4px; padding: 8px 10px 0; }
+.chat-tabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; color: #9a98c8; font: 600 12.5px Inter, sans-serif; padding: 6px 4px 8px; cursor: pointer; }
+.chat-tabs button.on { color: #e9e7ff; border-bottom-color: #8b5cf6; }
+#chatList { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.chat-empty { color: #9a98c8; font-size: 13px; text-align: center; margin: 30px 10px; line-height: 1.5; }
+.chat-day { align-self: center; font-size: 11px; color: #7d7aa8; margin: 6px 0 2px; }
+.chat-msg { background: #1a1940; border: 1px solid #2c2a5c; border-radius: 12px; padding: 8px 10px; font-size: 13px; max-width: 92%; }
+.chat-msg.mine { align-self: flex-end; background: #2a1a5e; border-color: #4c2f9a; }
+.chat-msg.flag { border-color: #ef4444; box-shadow: inset 3px 0 0 #ef4444; }
+.chat-msg.resolve { border-color: #34d399; box-shadow: inset 3px 0 0 #34d399; }
+.chat-msg .hd { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; font-size: 12px; flex-wrap: wrap; }
+.chat-msg .tx { white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
+.chat-msg .att { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chat-img { max-width: 100%; max-height: 180px; border-radius: 8px; cursor: zoom-in; border: 1px solid #34326a; }
+.chip { background: #1b1a44; border: 1px solid #3a3878; color: #c4b5fd; border-radius: 999px; padding: 2px 9px; font: 600 11.5px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+.chip.on { background: rgba(124,58,237,.35); border-color: #8b5cf6; color: #fff; }
+#chatFlagBtn.on { background: rgba(239,68,68,.25); border-color: #ef4444; color: #fecaca; }
+.fchip { color: #a5f3fc; } .filechip { color: #e9e7ff; } .attchip b { cursor: pointer; color: #f87171; margin-left: 4px; }
+.chat-flagrow { display: flex; align-items: center; gap: 10px; background: #1a1940; border: 1px solid #5b2330; border-radius: 12px; padding: 8px 10px; font-size: 13px; }
+.chat-flagrow .fx { flex: 1; } .chat-flagrow .lbl { font-size: 11px; }
+.chat-compose { border-top: 1px solid #25244d; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+.chat-compose .row { display: flex; align-items: center; gap: 6px; }
+#chatAttach { display: flex; flex-wrap: wrap; gap: 6px; }
+#chatText { flex: 1; resize: none; min-height: 40px; max-height: 120px; padding: 8px 10px; border-radius: 10px; border: 1px solid #34326a; background: #0c0b22; color: #e9e7ff; font: 13px Inter, system-ui, sans-serif; }
+#chatStatus { padding: 0 12px 6px; font-size: 12px; color: #fbbf24; }
+.viewer-card { background: #11102a; border: 1px solid #34326a; border-radius: 16px; padding: 12px; max-width: min(92vw, 1000px); max-height: 92vh; display: flex; flex-direction: column; gap: 10px; }
+.viewer-card img { max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 8px; background: #000; }
+.viewer-card .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+body.phone #chatDrawer { top: 0; right: 0; bottom: 0; left: 0; width: auto; border-radius: 0; z-index: 70; }
+body.phone #btnShot { display: none; }
 .cloudtag { font-size: 12px; color: #67e8f9; margin-top: 6px; }
 .cloudtag.local { color: var(--muted, #9a98c8); }
 .warnTxt { color: #fbbf24; }
@@ -499,8 +542,14 @@ em.tw { font-style: normal; }
     <button class="btn sm" id="btnMode" title="Switch between Review (browse, check, mark reviewed) and Edit (all segmentation tools)">👁 Review</button>
     <button class="btn sm" id="btnPanel" title="Layers, build tools, frame info and DICOM">☰ Panel</button>
     <button class="btn sm" id="btnImport">Import</button>
-    <button class="btn sm" id="btnExpJson">Export JSON</button>
-    <button class="btn sm" id="btnExpCsv">Export CSV</button>
+    <div class="menu-wrap"><button class="btn sm" id="btnExport" title="Export the tracings: JSON, CSV or both">⤓ Export ▾</button>
+      <div id="expMenu" class="menu hidden">
+        <button data-exp="json">JSON<small>all curves, same format as the Rhino navigator</small></button>
+        <button data-exp="csv">CSV (.zip)<small>one file per class, Rhino CSV v1.3 format</small></button>
+        <button data-exp="both">JSON + CSV<small>both in one .zip</small></button>
+      </div></div>
+    <button class="btn sm" id="btnShot" title="📷 Screenshot of this frame with its tracings — save, copy or send to the case chat">📷</button>
+    <button class="btn sm" id="btnChat" title="Case chat: notes per frame, 🚩 flags for review, screenshots and files">💬 Chat<span id="chatBadge" class="badge hidden"></span></button>
     <button class="btn sm" id="btnPdf" title="Review PDF of a frame range — images with the segmentation, an index with links to every frame">📄 Review PDF</button>
     <button class="btn sm" id="btnPkg" title="Download the whole case — images, DICOM and curves — as one .zip, to open on another device">📦 Case package</button>
     <button class="btn sm" id="btnLater" title="Save everything (auto-save + JSON backup) and pause — safe to close the browser">⏸ Come back later</button>
@@ -539,6 +588,7 @@ em.tw { font-style: normal; }
       <button class="btn" id="rbPrev" title="Previous frame">◀</button>
       <div id="rbInfo"></div>
       <button class="btn" id="rbRev" title="Mark this frame reviewed (R)">✓ Reviewed</button>
+      <button class="btn" id="rbFlag" title="🚩 Flag this frame for review — with a note, screenshot or file">🚩</button>
       <button class="btn" id="rbAll" title="Mark every frame of the case reviewed at once">✓✓ All</button>
       <button class="btn" id="rbMore" title="Frame details, note, layers">ⓘ</button>
       <button class="btn" id="rbNext" title="Next frame">▶</button>
@@ -618,7 +668,7 @@ em.tw { font-style: normal; }
         <div class="card"><h4>This frame</h4>
           <div class="legend-key" id="frameStats"></div>
           <div class="row"><input type="text" id="frameNote" placeholder="Note for this frame…" class="grow" style="width:auto" /></div>
-          <div class="row"><button class="btn sm" id="bClearFrame">Clear all curves</button><button class="btn sm" id="bMarkDone">Mark reviewed</button><button class="btn sm" id="bMarkAll" title="Mark every frame of the case reviewed at once">✓✓ Mark all reviewed</button></div>
+          <div class="row"><button class="btn sm" id="bClearFrame">Clear all curves</button><button class="btn sm" id="bMarkDone">Mark reviewed</button><button class="btn sm" id="bFlagFrame" title="Flag this frame for review in the case chat">🚩 Flag</button><button class="btn sm" id="bMarkAll" title="Mark every frame of the case reviewed at once">✓✓ Mark all reviewed</button></div>
         </div>
         <div class="card"><h4>Case</h4><div class="legend-key" id="caseStats"></div></div>
         <div class="card"><h4>Measurements</h4><div class="mini" id="measList">Drag with the ruler tool (M). Right-click a ruler to remove it.</div></div>
@@ -658,6 +708,23 @@ em.tw { font-style: normal; }
   </div>
 </div>
 
+<!-- case chat -->
+<div id="chatDrawer" class="hidden">
+  <div class="chat-head"><div><b>💬 Case chat</b> · <span id="chatCase"></span><div class="lbl" id="chatWhere"></div></div><button class="btn sm ghost" id="chatClose" title="Close">✕</button></div>
+  <div class="chat-tabs"><button id="chatFilterAll" class="on">All messages</button><button id="chatFilterFlags"><span id="chatFlagCount">🚩 Flags</span></button></div>
+  <div id="chatList"></div>
+  <div id="chatStatus" class="lbl hidden"></div>
+  <div class="chat-compose">
+    <div class="row"><button class="chip on" id="chatFrameChip" title="Link this message to the current frame (click to unlink)">📌 F1</button><button class="chip" id="chatFlagBtn" title="Flag the current frame as needing review">🚩 Flag</button><span class="grow"></span>
+      <button class="btn sm ghost" id="chatShot" title="Attach a screenshot of this frame">📷</button><button class="btn sm ghost" id="chatFile" title="Attach a file or image (or drag &amp; drop / paste)">📎</button></div>
+    <div id="chatAttach" class="hidden"></div>
+    <div class="row"><textarea id="chatText" rows="2" placeholder="Write a message…"></textarea><button class="btn primary" id="chatSend">Send</button></div>
+    <input type="file" id="chatFileIn" multiple class="hidden" />
+  </div>
+</div>
+<div id="chatViewer" class="dlg hidden"><div class="viewer-card"><img id="chatViewImg" alt="" /><div class="row"><span class="lbl" id="chatViewName"></span><span class="grow"></span><button class="btn sm" id="chatViewSave">⤓ Save</button><button class="btn sm" id="chatViewClose">Close</button></div></div></div>
+<div id="shotDlg" class="dlg hidden"><div class="viewer-card"><img id="shotImg" alt="" /><div class="row"><span class="lbl" id="shotName"></span><span class="grow"></span>
+  <button class="btn sm primary" id="shotSave">⤓ Save PNG</button><button class="btn sm" id="shotCopy">⧉ Copy</button><button class="btn sm" id="shotChat">💬 Send to chat</button><button class="btn sm ghost" id="shotClose">Close</button></div></div></div>
 <div id="cloudDlg" class="dlg hidden"><div class="start-card cloud-card">
   <img src="" data-logo="1" alt="" />
   <h2>☁ Lab cloud</h2>
@@ -3815,11 +3882,11 @@ function applyRemoteFrames(merged, mine) {   // put the frames that teammates ch
     if (i === S.idx && (S.drag || S.draw)) continue;
     const f = S.frames[i];
     f.curves = Object.assign(emptyCurves(), d.curves || {});
-    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0 });
+    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0, flag: d.flag || null });
     if (merged.guides && merged.guides[k]) S.guides[k] = merged.guides[k];
     n++;
   }
-  if (n) { if (typeof invalidate === "function") invalidate(); render(); updateInfo(); renderTimeline(); }
+  if (n) { if (typeof invalidate === "function") invalidate(); render(); updateInfo(); renderTimeline(); chatBadge(); if (CHAT.open && CHAT.filter === "flags") chatRender(); }
   return n;
 }
 async function cloudSetStatus(e, status) {
@@ -3887,6 +3954,270 @@ async function tryOpenPendingNow() {
   PENDING_OPEN = null;
   toast("This case is not on this device" + (cloudPossible() ? " or in the lab cloud" : "") + " — open it once here, or share it to the lab cloud", 8000);
 }
+
+// ============================================================================
+// IVUS Platform — case chat, 🚩 frame flags ("needs review"), attachments and 📷 screenshots
+// Lab-cloud cases: messages in cases/<id>/chat/<time>_<uid>.json, files in cases/<id>/chatfiles/…  (shared with the team)
+// Cases on this device only: messages kept in this browser (IndexedDB), files in the case's own file store.
+// Flags live in the frame state (frames[f0].flag), so they sync and merge like tracings.
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const CHAT = { open: false, msgs: [], ids: new Set(), attach: [], linkFrame: true, flag: false, filter: "all", poll: 0, busy: false, urls: new Map(), caseId: "" };
+const chatCloud = () => !!(CLOUD.id && cloudOn() && CLOUD.id === S.scanId);
+const chatReadKey = () => "ivusplatform_chatread_" + S.scanId;
+const chatSafe = (s) => String(s).replace(/[^\w.\-]+/g, "_").slice(0, 80);
+const chatWho = () => { if (cloudOn()) return cloudName(); const n = (S.reviewer || LS.get("ivusstudio_user_name", "") || "").trim(); return n && n !== "unspecified" ? n : "Me"; };
+
+// ---------- loading ----------
+async function chatLoad() {
+  if (!S.started) return;
+  if (CHAT.caseId !== S.scanId) { CHAT.msgs = []; CHAT.ids = new Set(); CHAT.caseId = S.scanId; }
+  const id = S.scanId;
+  try {
+    if (chatCloud()) {
+      const l = await FB.listAll(cref(`cases/${id}/chat`));
+      const fresh = l.items.filter(x => !CHAT.ids.has(x.name));
+      const got = await Promise.all(fresh.map(x => cJSON(x.fullPath).then(m => (m.key = x.name, m)).catch(() => null)));
+      for (const m of got) if (m) { CHAT.ids.add(m.key); CHAT.msgs.push(m); }
+    } else {
+      const list = (await idbGet("chat_" + id).catch(() => null)) || [];
+      for (const m of list) if (!CHAT.ids.has(m.key)) { CHAT.ids.add(m.key); CHAT.msgs.push(m); }
+    }
+  } catch (e) { if (CHAT.open) chatStatus("☁ " + cErr(e)); return; }
+  if (S.scanId !== id) return;
+  CHAT.msgs.sort((a, b) => a.at - b.at);
+  chatBadge();
+  if (CHAT.open) chatRender();
+}
+function chatUnread() { const t = +LS.get(chatReadKey(), "0") || 0; return CHAT.msgs.filter(m => m.at > t && m.uid !== chatMyId()).length; }
+function chatMyId() { return (CLOUD.user && CLOUD.user.uid) || "local"; }
+function chatBadge() {
+  const n = chatUnread(), b = $("chatBadge");
+  if (b) { b.textContent = n > 9 ? "9+" : n; b.classList.toggle("hidden", !n || CHAT.open); }
+  const open = S.frames.filter(f => f.flag && f.flag.open).length, fb = $("chatFlagCount");
+  if (fb) fb.textContent = open ? `🚩 ${open} open` : "🚩 Flags";
+}
+
+// ---------- the drawer ----------
+function chatToggle(on) {
+  CHAT.open = on == null ? !CHAT.open : on;
+  $("chatDrawer").classList.toggle("hidden", !CHAT.open);
+  $("btnChat").classList.toggle("on", CHAT.open);
+  clearInterval(CHAT.poll);
+  if (CHAT.open) {
+    $("chatCase").textContent = S.caseName;
+    $("chatWhere").textContent = chatCloud() ? "☁ shared with the lab" : "📱 this device only — share the case to the lab cloud to chat with the team";
+    chatSetFrameChip(); chatRender(); chatLoad();
+    CHAT.poll = setInterval(chatLoad, chatCloud() ? 12000 : 60000);
+    setTimeout(() => $("chatText").focus(), 60);
+  }
+  chatBadge();
+}
+function chatSetFrameChip() {
+  const f = curFrame(), c = $("chatFrameChip");
+  c.textContent = "📌 F" + f.num; c.classList.toggle("on", CHAT.linkFrame);
+  $("chatFlagBtn").classList.toggle("on", CHAT.flag);
+  $("chatFlagBtn").textContent = CHAT.flag ? "🚩 Flag F" + f.num + " for review" : "🚩 Flag";
+  $("chatText").placeholder = CHAT.flag ? `What needs review on F${f.num}?` : "Write a message… (Enter to send, Shift+Enter for a new line)";
+}
+function chatStatus(t) { const s = $("chatStatus"); s.textContent = t || ""; s.classList.toggle("hidden", !t); }
+const fmtWhen = (t) => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleString([], { dateStyle: "short", timeStyle: "short" }); };
+function chatRender() {
+  const box = $("chatList"), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  const flagged = S.frames.filter(f => f.flag && f.flag.open);
+  $("chatFilterAll").classList.toggle("on", CHAT.filter === "all"); $("chatFilterFlags").classList.toggle("on", CHAT.filter === "flags");
+  box.innerHTML = "";
+  if (CHAT.filter === "flags") {
+    if (!flagged.length) box.innerHTML = `<div class="chat-empty">No frames are flagged for review. 🚩 Flag a frame from the box below, or with the 🚩 button.</div>`;
+    for (const f of flagged) {
+      const d = document.createElement("div"); d.className = "chat-flagrow";
+      d.innerHTML = `<button class="chip flagchip">🚩 F${f.num}</button><div class="fx"><div>${esc(f.flag.note || "Needs review")}</div><div class="lbl">${esc(f.flag.by || "")} · ${fmtWhen(f.flag.at)}</div></div><button class="btn sm">✓ Resolve</button>`;
+      d.querySelector(".flagchip").onclick = () => goFrame(S.frames.indexOf(f));
+      d.querySelector(".btn").onclick = () => chatResolve(f);
+      box.appendChild(d);
+    }
+    return;
+  }
+  if (!CHAT.msgs.length) box.innerHTML = `<div class="chat-empty">No messages yet for this case.<br>Write a note about a frame, attach a screenshot or a file, or 🚩 flag a frame that needs review.</div>`;
+  let lastDay = "";
+  for (const m of CHAT.msgs) {
+    const day = new Date(m.at).toDateString();
+    if (day !== lastDay) { const s = document.createElement("div"); s.className = "chat-day"; s.textContent = new Date(m.at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }); box.appendChild(s); lastDay = day; }
+    const mine = m.uid === chatMyId(), d = document.createElement("div");
+    d.className = "chat-msg" + (mine ? " mine" : "") + (m.kind === "flag" ? " flag" : m.kind === "resolve" ? " resolve" : "");
+    const fi = m.frame != null ? S.frames.findIndex(f => f.num === m.frame) : -1;
+    d.innerHTML = `<div class="hd"><b>${esc(m.by)}</b><span class="lbl">${fmtWhen(m.at)}</span>${m.frame != null ? `<button class="chip fchip">${m.kind === "flag" ? "🚩" : m.kind === "resolve" ? "✓" : "📌"} F${m.frame}</button>` : ""}</div>` +
+      (m.text ? `<div class="tx"></div>` : "") + `<div class="att"></div>`;
+    if (m.text) d.querySelector(".tx").textContent = m.text;
+    const fc = d.querySelector(".fchip"); if (fc) fc.onclick = () => { if (fi >= 0) goFrame(fi); else toast(`F${m.frame} is not in this case`); };
+    const att = d.querySelector(".att");
+    for (const a of m.files || []) {
+      if (/^image\//.test(a.type)) {
+        const im = document.createElement("img"); im.className = "chat-img"; im.alt = a.name; im.title = a.name + " — click to enlarge";
+        chatFileURL(m, a).then(u => { if (u) im.src = u; }); im.onclick = () => chatViewImage(m, a);
+        att.appendChild(im);
+      } else {
+        const b = document.createElement("button"); b.className = "chip filechip"; b.textContent = "📎 " + a.name + " · " + fmtBytes(a.size || 0);
+        b.onclick = async () => { const blob = await chatFileBlob(m, a); if (blob) download(a.name, blob); };
+        att.appendChild(b);
+      }
+    }
+    box.appendChild(d);
+  }
+  if (atBottom || !box.dataset.seen) { box.scrollTop = box.scrollHeight; box.dataset.seen = "1"; }
+  if (CHAT.msgs.length) LS.set(chatReadKey(), String(CHAT.msgs[CHAT.msgs.length - 1].at));
+}
+
+// ---------- attachments ----------
+async function chatFileBlob(m, a) {
+  try {
+    if (a.path) return await FB.getBlob(cref(a.path));
+    return await filesStore("readonly", (st, set) => { const q = st.get(a.local); q.onsuccess = () => set(q.result || null); });
+  } catch (e) { toast("Could not get the file: " + cErr(e), 5000); return null; }
+}
+async function chatFileURL(m, a) {
+  const k = a.path || a.local; if (CHAT.urls.has(k)) return CHAT.urls.get(k);
+  const b = await chatFileBlob(m, a); if (!b) return null;
+  const u = URL.createObjectURL(b); CHAT.urls.set(k, u); return u;
+}
+async function chatViewImage(m, a) {
+  const u = await chatFileURL(m, a); if (!u) return;
+  $("chatViewImg").src = u; $("chatViewName").textContent = a.name + (m.frame != null ? " · F" + m.frame : "");
+  $("chatViewSave").onclick = async () => { const b = await chatFileBlob(m, a); if (b) download(a.name, b); };
+  $("chatViewer").classList.remove("hidden");
+}
+function chatAddFiles(list) {
+  for (const f of list) {
+    if (f.size > 200 * 1024 * 1024) { toast(`${f.name} is larger than 200 MB — not attached`, 5000); continue; }
+    CHAT.attach.push({ file: f, name: f.name || "file", type: f.type || "application/octet-stream" });
+  }
+  chatRenderAttach();
+}
+function chatRenderAttach() {
+  const box = $("chatAttach"); box.innerHTML = "";
+  CHAT.attach.forEach((a, i) => {
+    const c = document.createElement("span"); c.className = "chip attchip";
+    c.innerHTML = (/^image\//.test(a.type) ? "🖼 " : "📎 ") + esc(a.name) + ` <b title="Remove">✕</b>`;
+    c.querySelector("b").onclick = () => { CHAT.attach.splice(i, 1); chatRenderAttach(); };
+    box.appendChild(c);
+  });
+  box.classList.toggle("hidden", !CHAT.attach.length);
+}
+
+// ---------- sending ----------
+async function chatSend() {
+  if (CHAT.busy || !S.started) return;
+  const text = $("chatText").value.trim(), f = curFrame(), flag = CHAT.flag;
+  if (!text && !CHAT.attach.length && !flag) return;
+  CHAT.busy = true; $("chatSend").disabled = true;
+  const at = Date.now(), uid = chatMyId(), key = `${at}_${uid}.json`;
+  const msg = { key, at, uid, by: chatWho(), email: (CLOUD.user && CLOUD.user.email) || "", text, kind: flag ? "flag" : "msg", frame: (CHAT.linkFrame || flag) ? f.num : null, files: [] };
+  try {
+    for (const [i, a] of CHAT.attach.entries()) {
+      const nm = `${at}_${i}_${chatSafe(a.name)}`;
+      if (chatCloud()) {
+        chatStatus(`Uploading ${a.name}…`);
+        const path = `cases/${S.scanId}/chatfiles/${nm}`;
+        await FB.uploadBytes(cref(path), a.file, { contentType: a.type });
+        msg.files.push({ name: a.name, type: a.type, size: a.file.size, path });
+      } else {
+        const local = `${S.scanId}/chat/${nm}`;
+        await filesStore("readwrite", (st) => { st.put(a.file, local); });
+        msg.files.push({ name: a.name, type: a.type, size: a.file.size, local });
+      }
+    }
+    if (flag) {   // the flag itself lives on the frame, so it syncs with the tracings
+      f.flag = { open: true, by: msg.by, at, note: text || "Needs review" };
+      f.touchedAt = at; clearTimeout(saveT); await saveNow(); renderTimeline(); updateInfo();
+    }
+    await chatStore(msg);
+    $("chatText").value = ""; CHAT.attach = []; CHAT.flag = false; chatRenderAttach(); chatSetFrameChip(); chatStatus("");
+    chatRender(); $("chatList").scrollTop = $("chatList").scrollHeight; chatBadge();
+  } catch (e) { chatStatus("Not sent: " + cErr(e)); }
+  finally { CHAT.busy = false; $("chatSend").disabled = false; }
+}
+async function chatStore(msg) {
+  if (chatCloud()) await cPutJSON(`cases/${S.scanId}/chat/${msg.key}`, msg);
+  else { const list = (await idbGet("chat_" + S.scanId).catch(() => null)) || []; list.push(msg); await idbSet("chat_" + S.scanId, list); }
+  if (!CHAT.ids.has(msg.key)) { CHAT.ids.add(msg.key); CHAT.msgs.push(msg); }
+}
+async function chatResolve(f) {
+  if (!f.flag) return;
+  const at = Date.now(), note = await askText(`Resolve the flag on F${f.num}? Add a note (optional):`, "", "✓ Resolve");
+  if (note === null) return;
+  f.flag = Object.assign({}, f.flag, { open: false, resolvedBy: chatWho(), resolvedAt: at });
+  f.touchedAt = at; clearTimeout(saveT); await saveNow(); renderTimeline(); updateInfo();
+  await chatStore({ key: `${at}_${chatMyId()}.json`, at, uid: chatMyId(), by: chatWho(), text: note || "Flag resolved", kind: "resolve", frame: f.num, files: [] }).catch(() => {});
+  chatRender(); chatBadge(); toast(`✓ Flag on F${f.num} resolved`);
+}
+// quick flag from the review bar / keyboard
+function chatQuickFlag() {
+  if (!S.started) return;
+  const f = curFrame();
+  if (f.flag && f.flag.open) { chatToggle(true); CHAT.filter = "flags"; chatRender(); return; }
+  CHAT.flag = true; CHAT.linkFrame = true; chatToggle(true); chatSetFrameChip();
+}
+
+// ---------- 📷 screenshots ----------
+async function screenshotBlob(withOverlay = true) {   // the whole frame at full resolution, with the tracings as in the Review PDF
+  const f = curFrame(); await ensureImage(f);
+  const W = IMG_W, H = IMG_H, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+  drawFrameTo(g, f, displayImage(f), IMG, withOverlay ? "fill" : "raw", 0.25);
+  const fs = Math.max(12, Math.round(W / 34));
+  g.font = `600 ${fs}px Inter, Helvetica, sans-serif`;
+  const lbl = `${S.caseName} · F${f.num}`, tw = g.measureText(lbl).width;
+  g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(W - tw - 22, H - fs - 18, tw + 16, fs + 12);
+  g.fillStyle = "#fff"; g.fillText(lbl, W - tw - 14, H - 12);
+  return await new Promise(r => c.toBlob(r, "image/png"));
+}
+async function takeScreenshot() {
+  if (!S.started) return;
+  const f = curFrame(), blob = await screenshotBlob(!S.hide);
+  const name = `${safeName(S.caseName)}_F${f.num}_${stamp()}.png`;
+  const u = URL.createObjectURL(blob);
+  $("shotImg").src = u; $("shotName").textContent = name;
+  $("shotDlg").classList.remove("hidden");
+  $("shotSave").onclick = () => { download(name, blob); $("shotDlg").classList.add("hidden"); };
+  $("shotCopy").onclick = async () => {
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); toast("📷 Copied — paste it anywhere"); }
+    catch (e) { toast("This browser does not allow copying images — use Save instead", 5000); }
+    $("shotDlg").classList.add("hidden");
+  };
+  $("shotChat").onclick = () => {
+    $("shotDlg").classList.add("hidden");
+    CHAT.linkFrame = true; chatToggle(true);
+    chatAddFiles([new File([blob], name, { type: "image/png" })]);
+    $("chatText").focus();
+  };
+}
+
+// ---------- wiring ----------
+function chatInit() {
+  $("btnChat").onclick = () => chatToggle();
+  $("chatClose").onclick = () => chatToggle(false);
+  $("chatSend").onclick = chatSend;
+  $("chatText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); chatSend(); } e.stopPropagation(); });
+  $("chatFrameChip").onclick = () => { CHAT.linkFrame = !CHAT.linkFrame; chatSetFrameChip(); };
+  $("chatFlagBtn").onclick = () => { CHAT.flag = !CHAT.flag; if (CHAT.flag) CHAT.linkFrame = true; chatSetFrameChip(); };
+  $("chatFile").onclick = () => $("chatFileIn").click();
+  $("chatFileIn").onchange = (e) => { chatAddFiles([...e.target.files]); e.target.value = ""; };
+  $("chatShot").onclick = async () => { const f = curFrame(), b = await screenshotBlob(!S.hide); chatAddFiles([new File([b], `${safeName(S.caseName)}_F${f.num}.png`, { type: "image/png" })]); };
+  $("chatFilterAll").onclick = () => { CHAT.filter = "all"; chatRender(); };
+  $("chatFilterFlags").onclick = () => { CHAT.filter = "flags"; chatRender(); };
+  $("chatViewClose").onclick = () => $("chatViewer").classList.add("hidden");
+  $("btnShot").onclick = takeScreenshot; $("shotClose").onclick = () => $("shotDlg").classList.add("hidden");
+  $("rbFlag").onclick = chatQuickFlag; $("bFlagFrame").onclick = chatQuickFlag;
+  const drop = $("chatDrawer");
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("drag"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("drag"); if (e.dataTransfer.files.length) chatAddFiles([...e.dataTransfer.files]); });
+  $("chatText").addEventListener("paste", (e) => { const fs = [...(e.clipboardData || {}).files || []]; if (fs.length) { e.preventDefault(); chatAddFiles(fs); } });
+}
+// called when a case opens / closes / the frame changes
+function chatOnCaseStart() { CHAT.msgs = []; CHAT.ids = new Set(); CHAT.caseId = S.scanId; CHAT.attach = []; CHAT.flag = false; chatRenderAttach(); chatToggle(false); setTimeout(chatLoad, 1500); clearInterval(CHAT.bg); CHAT.bg = setInterval(() => { if (!CHAT.open) chatLoad(); }, 45000); }
+function chatOnCaseClose() { chatToggle(false); clearInterval(CHAT.bg); for (const u of CHAT.urls.values()) URL.revokeObjectURL(u); CHAT.urls.clear(); }
+function chatOnFrame() { if (CHAT.open) chatSetFrameChip(); }
 
 // ============================================================================
 // IVUS Platform — touch, phone layout and Review / Edit modes
@@ -4038,7 +4369,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.27", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.28", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -4468,6 +4799,7 @@ function applySpacingPreset() {
   } else if (v !== "custom") $("mmpp").value = v;
 }
 function startApp() {
+  setTimeout(chatOnCaseStart, 0);
   const v = parseFloat($("mmpp").value);
   S.mmpp = isFinite(v) && v > 0 ? v : 0.01749253;
   S.reviewer = $("reviewer").value.trim() || LS.get("ivusstudio_user_name", "");
@@ -4514,8 +4846,8 @@ function stateObject() {   // everything that is saved for a case (auto-save, an
   const frames = {};
   for (const f of S.frames) {
     const has = CLASSES.some(c => f.curves[c.id].length);
-    if (!has && !f.edited && !f.note && !f.reviewed && !f.touchedAt) continue;
-    frames[f.f0] = { curves: f.curves, edited: f.edited, classes: f.classes, note: f.note, reviewed: f.reviewed, editedAt: f.editedAt, touchedAt: f.touchedAt || 0, reviewedAt: f.reviewedAt || 0 };
+    if (!has && !f.edited && !f.note && !f.reviewed && !f.touchedAt && !f.flag) continue;
+    frames[f.f0] = { curves: f.curves, edited: f.edited, classes: f.classes, note: f.note, reviewed: f.reviewed, editedAt: f.editedAt, touchedAt: f.touchedAt || 0, reviewedAt: f.reviewedAt || 0, flag: f.flag || null };
   }
   const guides = {}; for (const k in S.guides) if (S.guides[k].length) guides[k] = S.guides[k];
   return { frames, guides, measures: S.measures, editOrder: S.editOrder.map(i => S.frames[i].f0), mmpp: S.mmpp, reviewer: S.reviewer, caseName: S.caseName, savedAt: Date.now() };
@@ -4536,7 +4868,7 @@ function applySaved(sv) {
     const i = idxByF0(+k); if (i < 0) continue;
     const f = S.frames[i], d = sv.frames[k];
     f.curves = Object.assign(emptyCurves(), d.curves || {});
-    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0 });
+    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0, flag: d.flag || null });
   }
   S.guides = sv.guides || {}; S.measures = sv.measures || {};
   S.editOrder = (sv.editOrder || []).map(idxByF0).filter(i => i >= 0);
@@ -4717,7 +5049,14 @@ function makeZip(entries) {
   end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
   return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
 }
-function exportCSV() {
+function exportCSV() { const r = csvEntries(); download(`CSV_Export_${safeName(S.caseName)}_${stamp()}.zip`, makeZip(r.entries)); toast(r.msg, 4500); }
+// JSON + CSV in one .zip
+function exportBoth() {
+  const out = buildExportJSON(), r = csvEntries(), base = `${safeName(S.caseName)}_IVUSPlatform_${stamp()}`;
+  download(base + "_JSON+CSV.zip", makeZip([{ name: base + ".json", data: JSON.stringify(out) }, ...r.entries]));
+  toast(`Exported JSON (${out.frames.length} frames) + CSV in one .zip`, 4500);
+}
+function csvEntries() {
   const step = 0.1 / S.mmpp, files = {}, audit = [["cls", "layer", "id", "zc", "slot", "frame", "status", "points"]], counts = {};
   const mapRows = [["slot", "rhino_z", "frame", "image", ...CLASSES.map(c => c.csv)]];
   for (const c of CLASSES) { files[c.csv] = []; counts[c.csv] = 0; }
@@ -4750,8 +5089,7 @@ function exportCSV() {
     settings: { mm_per_px: S.mmpp, step_mm: 0.1, step_px: +step.toFixed(4), spline: "centripetal closed Catmull-Rom (alpha 0.5)" },
     image_slots: S.frames.length, frames_with_contours: traced.length, exported: counts, not_exported: {},
   }, null, 1) });
-  download(`CSV_Export_${safeName(S.caseName)}_${stamp()}.zip`, makeZip(entries));
-  toast(`CSV exported: ${traced.length} frames with tracings · ` + CLASSES.map(c => `${c.csv} ${counts[c.csv]}`).filter(s => !/ 0$/.test(s)).join(" · "), 4500);
+  return { entries, msg: `CSV exported: ${traced.length} frames with tracings · ` + CLASSES.map(c => `${c.csv} ${counts[c.csv]}`).filter(s => !/ 0$/.test(s)).join(" · ") };
 }
 
 // ============================================================================
@@ -4778,14 +5116,15 @@ function goFrame(i) {
   ensureImage(f);
   for (const d of [1, -1, 2, 3]) { const g = S.frames[i + d]; if (g) ensureImage(g); }
   $("frameNote").value = f.note || "";
-  updateInfo(); render(); renderTimeline(); renderDicom();
+  updateInfo(); render(); renderTimeline(); renderDicom(); chatOnFrame();
 }
 function updateInfo() {
   const f = curFrame();
   $("fLbl").textContent = "F" + f.num;
   $("fPos").textContent = (S.idx + 1) + " / " + S.frames.length;
   const st = $("fState");
-  st.textContent = f.reviewed ? "reviewed" : f.edited ? "edited" : "original";
+  st.textContent = (f.flag && f.flag.open ? "🚩 " : "") + (f.reviewed ? "reviewed" : f.edited ? "edited" : "original");
+  st.title = f.flag && f.flag.open ? "Flagged for review by " + (f.flag.by || "?") + ": " + (f.flag.note || "") : "";
   st.classList.toggle("edited", f.edited || f.reviewed);
   $("hudCls").textContent = clsMeta(S.active).label;
   $("hudCls").style.color = clsMeta(S.active).color;
@@ -5038,6 +5377,11 @@ function renderTimeline() {
     if (f.edited) { g.fillStyle = "#f59e0b"; g.fillRect(x, 10, Math.max(1, bw), H - 20); }
     else if (f.curves.lumen.length || f.curves.eem.length) { g.fillStyle = "rgba(124,58,237,.55)"; g.fillRect(x, 16, Math.max(1, bw), H - 32); }
     if (f.reviewed) { g.fillStyle = "#34d399"; g.fillRect(x, H - 7, Math.max(1, bw), 3); }
+  });
+  S.frames.forEach((f, i) => {   // 🚩 frames flagged for review
+    if (!f.flag || !f.flag.open) return;
+    const x = (i + 0.5) * bw; g.fillStyle = "#ef4444";
+    g.beginPath(); g.moveTo(x - 4, H - 1); g.lineTo(x + 4, H - 1); g.lineTo(x, H - 9); g.fill();
   });
   const cx = (S.idx + 0.5) * bw;
   g.fillStyle = "#fff"; g.fillRect(cx - 1, 2, 2, H - 4);
@@ -5922,7 +6266,10 @@ function wire() {
   $("bHelpClose").onclick = () => $("helpDlg").classList.add("hidden");
   $("helpDlg").onclick = (e) => { if (e.target.id === "helpDlg") $("helpDlg").classList.add("hidden"); };
   // top
-  $("btnExpJson").onclick = exportJSON; $("btnExpCsv").onclick = exportCSV;
+  $("btnExport").onclick = (e) => { e.stopPropagation(); $("expMenu").classList.toggle("hidden"); };
+  document.querySelectorAll("#expMenu [data-exp]").forEach(b => b.onclick = () => { $("expMenu").classList.add("hidden"); const k = b.dataset.exp; if (k === "json") exportJSON(); else if (k === "csv") exportCSV(); else exportBoth(); });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".menu-wrap")) $("expMenu").classList.add("hidden"); });
+  chatInit();
   $("btnLater").onclick = comeBackLater; $("btnClose").onclick = askCloseCase;
   $("btnMode").onclick = () => setMode(S.mode === "review" ? "edit" : "review");
   $("btnPanel").onclick = () => toggleSheet(); $("bSheetClose").onclick = () => toggleSheet(false);
@@ -6098,7 +6445,7 @@ function askCloseCase() {
   $("closeDlg").classList.remove("hidden");
 }
 async function closeCase(backup) {
-  $("closeDlg").classList.add("hidden"); $("laterDlg").classList.add("hidden");
+  $("closeDlg").classList.add("hidden"); $("laterDlg").classList.add("hidden"); chatOnCaseClose();
   clearTimeout(saveT); await saveNow();
   const finished = $("closeFinished").checked; $("closeFinished").checked = false;
   if (finished) await libUpdate(S.scanId, { status: "finished" });
