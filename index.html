@@ -4033,7 +4033,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.25", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.26", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -4286,7 +4286,20 @@ async function onFolderPicked(fileList, folderName = null, dirHandle = null) {
   S.frames[0].img = first;
   const nums = new Set(S.frames.map(f => f.num));
   S.folderName = folder;
-  S.scanId = (folder + "_" + files.length).replace(/[^\w.-]+/g, "_");
+  // case ID = folder + frame count + a fingerprint of the image files (names and sizes), so two different cases from
+  // folders with the same name and frame count ("Segmented Images", 300 frames) never share an ID or each other's tracings
+  const oldId = (folder + "_" + files.length).replace(/[^\w.-]+/g, "_");
+  let hsh = 0x811c9dc5, total = 0;
+  for (const f of files) { total += f.size; for (const ch of f.name + ":" + f.size + "|") { hsh ^= ch.charCodeAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; } }
+  const newId = oldId + "_" + hsh.toString(16).padStart(8, "0");
+  S.scanId = newId;
+  try {   // cases saved before this change keep their old ID when it is really the same set of images
+    const lib = await libGet();
+    if (!lib.some(x => x.scanId === newId)) {
+      const old = lib.find(x => x.scanId === oldId);
+      if (old && (old.frameBytes ? old.frameBytes === total : old.legacy)) S.scanId = oldId;
+    }
+  } catch (e) {}
   if (!$("caseName").value) $("caseName").value = folder;
   if (IMG_W === 512 && $("sysPreset").value !== "custom") { $("sysPreset").value = "0.01749253"; $("mmpp").value = "0.01749253"; }
   else if (IMG_W === 480) { $("sysPreset").value = "0.022222"; $("mmpp").value = "0.022222"; }
