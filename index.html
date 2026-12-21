@@ -3475,7 +3475,7 @@ function cloudInit() {
       CLOUD.user = u; CLOUD.listed = false; CLOUD.cases = []; CLOUD.listErr = "";
       updateCloudUI(); renderCloudDlg();
       CLOUD.authSeen = true; if (CLOUD.authReady) { CLOUD.authReady(); CLOUD.authReady = null; }
-      if (PENDING_OPEN && cloudOn()) { $("cloudDlg").classList.add("hidden"); tryOpenPending(); }
+      if (PENDING_OPEN && cloudOn() && !OPENING_LINK) { $("cloudDlg").classList.add("hidden"); tryOpenPending(); }   // only if the link is not already being opened
       if (!$("casesScr").classList.contains("hidden")) renderCases();
     });
   } catch (e) { console.warn(e); toast("☁ Lab cloud could not start: " + e.message, 6000); }
@@ -3843,7 +3843,7 @@ async function cloudDeleteCase(e) {
 }
 
 // ---------- links from a Review PDF: …/IVUS-/#open=<case id>&f=<frame number> opens that frame ----------
-let PENDING_OPEN = null;
+let PENDING_OPEN = null, OPENING_LINK = false;
 function parseOpenLink() { const m = location.hash.match(/open=([^&]+)&f=(\d+)/); return m ? { id: decodeURIComponent(m[1]), f: +m[2] } : null; }
 async function handleOpenLink() {
   const L = parseOpenLink(); if (!L) return;
@@ -3862,6 +3862,11 @@ function openPendingFrame() {
   return true;
 }
 async function tryOpenPending() {
+  if (OPENING_LINK) return;   // one opening at a time: a second one would land on the case's last frame instead
+  OPENING_LINK = true;
+  try { await tryOpenPendingNow(); } finally { OPENING_LINK = false; }
+}
+async function tryOpenPendingNow() {
   const L = PENDING_OPEN; if (!L) return;
   if (openPendingFrame()) return;   // that case is already open
   if (S.started) { clearTimeout(saveT); await saveNow(); await closeCase(false); }
@@ -4033,7 +4038,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.26", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.27", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
