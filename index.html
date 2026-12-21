@@ -3518,13 +3518,8 @@ function renderCloudDlg() {
   }
   box.innerHTML = `<p>Signed in as <b>${esc(cloudName())}</b>${u.displayName ? ` (${esc(u.email)})` : ""}.</p>
     ${CLOUD.listErr ? `<p class="warnTxt">${esc(CLOUD.listErr)}</p>` : `<p class="lbl">${CLOUD.cases.length} case(s) in the lab cloud.</p>`}
-    <div class="row"><button class="btn" id="cloudLink" title="A link that sets up the lab cloud on a teammate's browser">🔗 Copy team set-up link</button><button class="btn ghost" id="cloudOut">Sign out</button></div>${msg("")}`;
+    <div class="row"><button class="btn ghost" id="cloudOut">Sign out</button></div>${msg("")}`;
   $("cloudOut").onclick = () => FB.signOut(CLOUD.auth);
-  $("cloudLink").onclick = async () => {
-    const url = location.origin + location.pathname + "#fbcfg=" + encodeURIComponent(btoa(JSON.stringify(cloudCfg())));
-    try { await navigator.clipboard.writeText(url); $("cloudMsg").textContent = "Copied. Send it to your teammates: they open it once, then sign in."; }
-    catch (e) { $("cloudMsg").textContent = url; }
-  };
 }
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -3940,7 +3935,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.21", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.22", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
