@@ -468,7 +468,7 @@ em.tw { font-style: normal; }
       </div>
     </div>
     <div class="settings-row">
-      <div class="field">Case name<input type="text" id="caseName" placeholder="from folder" /></div>
+      <div class="field">Case name<input type="text" id="caseName" placeholder="e.g. CASE023 · RCA" /></div>
       <div class="field">Imaging system
         <select id="sysPreset">
           <option value="0.01749253">NIRS / Makoto (512 px) · 0.01749 mm/px</option>
@@ -492,7 +492,7 @@ em.tw { font-style: normal; }
 <div id="app" class="hidden">
   <div id="top">
     <div class="brand"><img src="" data-logo="1" alt="" /><div>IVUS PLATFORM<small>CDCI SIMULATIONS</small></div></div>
-    <div class="case" id="caseLbl"></div>
+    <div class="case" id="caseLbl" title="Click to rename this case" style="cursor:pointer"></div>
     <div class="frameinfo"><span id="fLbl">—</span><span class="pill" id="fPos">—</span><span class="pill" id="fState">—</span></div>
     <span id="saveState"></span>
     <span id="cloudState" class="hidden"></span><span id="cloudOthers" class="hidden"></span>
@@ -741,6 +741,7 @@ em.tw { font-style: normal; }
 <div id="askDlg" class="dlg hidden" style="z-index:300"><div class="start-card" style="width:min(460px,92vw)">
   <img src="" data-logo="1" alt="" style="width:72px" />
   <div class="dlg-sum" id="askMsg" style="color:var(--text);font-size:14px;margin-top:10px"></div>
+  <input type="text" id="askInput" class="hidden" style="width:100%;box-sizing:border-box;margin-top:12px;padding:9px 10px;border-radius:9px;border:1px solid #34326a;background:#0f0e2a;color:#e9e7ff;font:inherit" />
   <div class="dlg-btns"><button class="btn ghost" id="askNo">Cancel</button><button class="btn primary" id="askOk">OK</button></div>
 </div></div>
 
@@ -3254,6 +3255,7 @@ function caseCard(e) {
     btn(e.status === "finished" ? "↺ Ongoing" : "✓ Finished", e.status === "finished" ? "Move back to ongoing cases" : "Move to finished cases",
       async () => { const st = e.status === "finished" ? "ongoing" : "finished"; await libUpdate(e.scanId, { status: st }); if (e.cloud) await cloudSetStatus(e, st); renderCases(); });
   }
+  if (!e.legacy) btn("✎", "Rename this case", async () => { if (await renameCase(e.scanId, e.caseName || e.folderName, !!e.cloud)) renderCases(); });
   cloudCardExtras(e, d, btn);
   if (e.cloud && !e.onDevice) { d.appendChild(acts); return d; }
   btn("🗑", e.cloud ? "Remove the copy on this device (the case stays in the lab cloud)" : "Remove this case from this device (images, DICOM and saved curves)", async () => {
@@ -3317,14 +3319,17 @@ async function exportCasePackage() {
       entries.push({ name: root + "frames/" + f.name, data: new Uint8Array(await f.file.arrayBuffer()) });
       if (i % 20 === 0) { busy.prog(i, S.frames.length + 2, `Frame ${i + 1} of ${S.frames.length}`); await tick(); }
     }
-    if (dcm.file) { busy.prog(S.frames.length, S.frames.length + 2, "Adding the DICOM…"); await tick(); entries.push({ name: root + "dicom/" + dcm.name, data: new Uint8Array(await dcm.file.arrayBuffer()) }); }
+    // the DICOM: the one open now, or else the one saved with this case on this device
+    let dFile = dcm.file, dName = dcm.name;
+    if (!dFile) { const lib = await libGet().catch(() => []), e = lib.find(x => x.scanId === S.scanId); const b = e && e.dcmName ? await getCaseDicom(S.scanId).catch(() => null) : null; if (b) { dFile = b; dName = e.dcmName; } }
+    if (dFile) { busy.prog(S.frames.length, S.frames.length + 2, "Adding the DICOM…"); await tick(); entries.push({ name: root + "dicom/" + (dName || "case.dcm"), data: new Uint8Array(await dFile.arrayBuffer()) }); }
     entries.push({ name: root + "case.json", data: JSON.stringify(caseExportObject()) });
     entries.push({ name: root + "README.txt", data: `IVUS Platform case package — ${S.caseName}\nOpen it in IVUS Platform: ＋ New case → 📦 Package… (on iPhone: save it to Files first).\nImages, DICOM and curves stay on the device that opens it.\nIVUS Platform · Created by Raphael Arenas Pecora, MD\n` });
     busy.prog(S.frames.length + 1, S.frames.length + 2, "Writing the package…"); await tick();
     const blob = makeZip(entries);
     busy.hide();
     await download(`${safeName(S.caseName)}_case_package.zip`, blob);
-    toast(`📦 Case package: ${S.frames.length} frames${dcm.file ? " + DICOM" : ""} + curves · ${fmtBytes(blob.size)}`, 5000);
+    toast(`📦 Case package: ${S.frames.length} frames${dFile ? " + DICOM" : " — ⚠ no DICOM in this case: load it first if the package should include it"} + curves · ${fmtBytes(blob.size)}`, dFile ? 5000 : 9000);
   } catch (err) { busy.hide(); toast("Could not make the package: " + err.message, 6000); }
 }
 async function readZip(file) {
@@ -3373,10 +3378,12 @@ async function openCasePackage(file) {
     if (d) { S.imported = d; const sp = jsonSpacing(d); if (sp) $("mmpp").value = sp; if (d.scan_title) $("caseName").value = d.scan_title; }
     busy.prog(2, 3, dcmItem ? "Reading the DICOM…" : "");
     if (dcmItem) await openDicom(dcmItem.file);
+    const dcmOk = !!(dcmItem && dcm.meta);
     busy.prog(3, 3, "");
     hideScreens();
     startApp();
-    toast(`📦 ${S.caseName}: ${imgs.length} frames${dcmItem ? " + DICOM" : ""}${d ? " + curves" : ""} — kept on this device`, 5000);
+    toast(`📦 ${S.caseName}: ${imgs.length} frames${dcmOk ? " + DICOM" : ""}${d ? " + curves" : ""} — kept on this device` +
+      (!dcmItem ? " · ⚠ this package has no DICOM inside — use Load… in the DICOM panel" : !dcmOk ? " · ⚠ the DICOM inside could not be read: " + (dcm.err || "unknown error") : ""), dcmOk ? 5000 : 10000);
   } catch (err) { toast("Could not open the package: " + err.message, 6000); }
   finally { busy.hide(); }
 }
@@ -3636,8 +3643,29 @@ async function cloudUploadCurrent() {
     if (S.scanId !== id) return;
     await libUpdate(id, { cloudId: id }).catch(() => {});
     CLOUD.listed = false; cloudLink(id); setCloudState("☁ in the lab cloud", "");
+    cloudUploadDicom();   // a DICOM loaded while the images were uploading
     toast("☁ This case is now in the lab cloud for your team", 4000);
   } catch (err) { setCloudState("☁ upload stopped — ☁ Upload on the case card continues it", "#f87171"); toast("☁ Upload stopped: " + cErr(err), 7000); }
+}
+// a DICOM loaded by hand into a lab-cloud case is uploaded too, so the whole team gets it
+async function cloudUploadDicom() {
+  if (!CLOUD.id || !cloudOn() || !dcm.file || !dcm.meta) return;
+  const id = CLOUD.id;
+  let meta; try { meta = await cJSON(`cases/${id}/meta.json`); } catch (e) { return; }
+  if (meta.dcmName === dcm.name && meta.dcmBytes === dcm.file.size) return;   // already there
+  const pn = dicomPatientCheck(dcm.meta);
+  if (pn && !(await ask(`The DICOM header still contains a patient name (“${pn.slice(0, 1)}…”). Upload it to the lab cloud anyway?`, "Upload anyway"))) { setCloudState("☁ DICOM not shared (patient name in the header)", "#fbbf24"); return; }
+  try {
+    await new Promise((res, rej) => {
+      const t = FB.uploadBytesResumable(cref(`cases/${id}/dicom/${dcm.name}`), dcm.file, { contentType: "application/dicom" });
+      t.on("state_changed", (s) => setCloudState(`☁ uploading the DICOM ${Math.floor(s.bytesTransferred / Math.max(1, s.totalBytes) * 100)}%`, "#67e8f9"), rej, res);
+    });
+    if (meta.dcmName && meta.dcmName !== dcm.name) FB.deleteObject(cref(`cases/${id}/dicom/${meta.dcmName}`)).catch(() => {});
+    meta = await cJSON(`cases/${id}/meta.json`);
+    Object.assign(meta, { dcmName: dcm.name, dcmBytes: dcm.file.size, updatedBy: cloudName(), updatedAt: Date.now() });
+    await cPutJSON(`cases/${id}/meta.json`, meta);
+    CLOUD.listed = false; setCloudState("☁ DICOM in the lab cloud", ""); toast("☁ The DICOM is now in the lab cloud for your team", 4000);
+  } catch (e) { setCloudState("☁ DICOM upload stopped — load it again to retry", "#f87171"); toast("☁ DICOM upload stopped: " + cErr(e), 7000); }
 }
 function setCloudState(t, color) { const el = $("cloudState"); if (!el) return; el.textContent = t; el.style.color = color || ""; el.classList.toggle("hidden", !t); }
 
@@ -3666,7 +3694,7 @@ async function cloudOpenCase(e) {
     busy.prog(1, 1, "Getting the latest tracings…");
     let remote = null; try { remote = await cJSON(`cases/${m.id}/state.json`); } catch (err) {}
     const local = await idbGet("case_" + m.id).catch(() => null);
-    if (remote) await idbSet("case_" + m.id, local ? mergeState(local, remote) : remote);
+    if (remote || local) { const st = remote ? (local ? mergeState(local, remote) : remote) : local; st.caseName = m.caseName || st.caseName; await idbSet("case_" + m.id, st); }   // the lab's current name wins
     const entry = { scanId: m.id, caseName: m.caseName, folderName: m.folderName, count: m.nFrames, firstNum: m.firstNum, lastNum: m.lastNum, hasFrames: true,
       frameBytes: m.frameBytes, dcmName: m.dcmName, dcmBytes: m.dcmBytes, mmpp: m.mmpp, status: m.status, cloudId: m.id, openedAt: Date.now() };
     await libMutate((list) => { const x = list.find(y => y.scanId === m.id); if (x) Object.assign(x, entry); else list.unshift(Object.assign({ addedAt: Date.now() }, entry)); });
@@ -3935,7 +3963,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.22", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.24", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -4473,7 +4501,15 @@ function applyImport(d) {
   return { n, ne };
 }
 // in-page yes / no dialog (browser confirm() is blocked inside embedded pages)
-function ask(msg, okLabel = "OK") {
+// askText: the same dialog with a text box; resolves to the text, or null when cancelled
+async function askText(msg, value = "", okLabel = "Save") {
+  $("askInput").value = value; $("askInput").classList.remove("hidden");
+  setTimeout(() => { $("askInput").focus(); $("askInput").select(); }, 40);
+  const ok = await ask(msg, okLabel, true);
+  $("askInput").classList.add("hidden");
+  return ok ? $("askInput").value.trim() : null;
+}
+function ask(msg, okLabel = "OK", keepFocus = false) {
   return new Promise((res) => {
     $("askMsg").textContent = msg; $("askOk").textContent = okLabel;
     $("askDlg").classList.remove("hidden");
@@ -4481,8 +4517,22 @@ function ask(msg, okLabel = "OK") {
     const key = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(false); } else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); done(true); } };
     $("askOk").onclick = () => done(true); $("askNo").onclick = () => done(false);
     document.addEventListener("keydown", key, true);
-    setTimeout(() => $("askOk").focus(), 30);
+    if (!keepFocus) setTimeout(() => $("askOk").focus(), 30);
   });
+}
+// rename a case: here, in its saved state, in the case list, and in the lab cloud
+async function renameCase(scanId, oldName, cloud) {
+  const nm = await askText("Case name", oldName || "");
+  if (!nm || nm === oldName) return false;
+  await libUpdate(scanId, { caseName: nm }).catch(() => {});
+  try { const sv = await idbGet("case_" + scanId); if (sv) { sv.caseName = nm; await idbSet("case_" + scanId, sv); } } catch (e) {}
+  if (S.started && S.scanId === scanId) { S.caseName = nm; $("caseLbl").textContent = S.caseName + " · " + S.frames.length + " frames · " + S.mmpp + " mm/px"; }
+  if (cloud && cloudOn()) {
+    try { const m = await cJSON(`cases/${scanId}/meta.json`); m.caseName = nm; m.updatedBy = cloudName(); m.updatedAt = Date.now(); await cPutJSON(`cases/${scanId}/meta.json`, m); CLOUD.listed = false; }
+    catch (e) { toast("☁ The new name could not reach the lab cloud: " + cErr(e), 6000); }
+  }
+  toast("Renamed to “" + nm + "”");
+  return true;
 }
 // downloads: a normal file download, or the Claude page's download service when running inside claude.ai
 let dlNs = null;
@@ -5472,7 +5522,7 @@ async function openDicom(file) {
     if (S.frames.length) { const mx = Math.max(...S.frames.map(f => f.num)); if (mx - dcmOffset >= m.nFrames) $("st2res").innerHTML += ` <span style="color:#fbbf24">· image numbers go up to ${mx} — check the offset</span>`; }
     $("dicomCard").classList.remove("collapsed"); $("bDcmFold").textContent = "▾";
     renderDicom();
-    if (S.started) { toast(`DICOM loaded: ${m.nFrames} frames`); setTimeout(saveCaseToLibrary, 200); }
+    if (S.started) { toast(`DICOM loaded: ${m.nFrames} frames`); setTimeout(saveCaseToLibrary, 200); setTimeout(cloudUploadDicom, 1200); }
   } catch (err) {
     dcm.meta = null; dcm.err = err.message;
     $("dcmInfo").textContent = "⚠ error"; $("st2res").textContent = "⚠ " + err.message; renderDicom();
@@ -6004,6 +6054,7 @@ async function closeCase(backup) {
   applyPhone();
   initCases();
   cloudInit();
+  $("caseLbl").onclick = () => { if (S.started) renameCase(S.scanId, S.caseName, !!CLOUD.id); };
   $("bCloud").onclick = openCloudDlg; $("cloudClose").onclick = () => $("cloudDlg").classList.add("hidden");
   $("shareCloudRow").classList.toggle("hidden", !cloudPossible());
   $("loopTgt").value = LS.get("ivusstudio_loop_tgt", "dicom"); $("loopMode").value = LOOP.mode = LS.get("ivusstudio_loop_mode", "rock");
