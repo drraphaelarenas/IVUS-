@@ -270,9 +270,9 @@ body.phone #banner { bottom: 76px; font-size: 11.5px; }
   #introLogo { width: 124px; }
 }
 /* ---------- role & cases ---------- */
-#roleScr, #casesScr, #busy { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 50;
+#casesScr, #busy { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 50;
   background: radial-gradient(1200px 700px at 30% 10%, #241360 0%, transparent 60%), radial-gradient(900px 600px at 90% 90%, #062f3a 0%, transparent 60%), var(--bg); overflow-y: auto; padding: 20px 0; }
-#roleScr.hidden, #casesScr.hidden, #busy.hidden { display: none; }
+#casesScr.hidden, #busy.hidden { display: none; }
 #busy { z-index: 95; background: rgba(8, 9, 26, .82); }
 .scr-q { margin: 22px 0 14px; font-size: 18px; font-weight: 600; }
 .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -309,6 +309,106 @@ body.phone #banner { bottom: 76px; font-size: 11.5px; }
 .menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: #e9e7ff; font: 600 13px Inter, system-ui, sans-serif; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
 .menu button:hover { background: rgba(124,58,237,.3); }
 .menu button small { display: block; font-weight: 400; color: #9a98c8; font-size: 11.5px; margin-top: 2px; }
+/* v1.29: export menu outside the top bar; bottom sheet on a phone */
+#expMenu { position: fixed; z-index: 95; }
+#expMenu .menu-title, #expMenu .menu-cancel { display: none; }
+#expMenu .menu-sep { height: 1px; background: #2c2a5c; margin: 4px 6px; }
+#expBack { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 94; }
+#expMenu.sheet { left: 8px !important; right: 8px; top: auto !important; bottom: calc(8px + env(safe-area-inset-bottom)); min-width: 0; border-radius: 18px; padding: 8px; }
+#expMenu.sheet .menu-title { display: block; font: 700 15px Inter, sans-serif; color: #fff; padding: 8px 10px 6px; }
+#expMenu.sheet button { padding: 13px 12px; font-size: 15px; border-top: 1px solid #25244d; border-radius: 0; }
+#expMenu.sheet .menu-cancel { display: block; text-align: center; background: #25244d; border-radius: 12px; margin-top: 8px; border: 0; }
+#expMenu.sheet .menu-sep { display: none; }
+/* stats window */
+.stats-card { width: min(660px, 94vw); background: #14132f; border: 1px solid #34326a; border-radius: 18px; padding: 20px; color: #e9e7ff; font: 13px Inter, sans-serif; max-height: 92vh; overflow: auto; }
+.stats-card h3 { margin: 0 0 4px; font: 800 18px Inter, sans-serif; }
+.stats-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.stats-top div { background: #0f0e2a; border-radius: 12px; padding: 10px 12px; color: #9a98c8; font-size: 12px; }
+.stats-top b { display: block; font: 800 22px Inter, sans-serif; color: #fff; }
+.stats-t { width: 100%; border-collapse: collapse; margin: 14px 0; }
+.stats-t th { text-align: left; color: #7d7aa8; font: 700 11px Inter, sans-serif; text-transform: uppercase; letter-spacing: .05em; padding: 6px 8px; border-bottom: 1px solid #2c2a5c; }
+.stats-t td { padding: 10px 8px; border-bottom: 1px solid #1f1e48; white-space: nowrap; }
+.stats-t .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+.sbar { height: 10px; width: 150px; background: #25244d; border-radius: 5px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+.sbar i { display: block; height: 100%; }
+.stats-acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+body.phone .stats-top { grid-template-columns: 1fr; } body.phone .sbar { width: 60px; }
+/* Cases screen — list + details */
+#casesScr .cases-card { width: min(1180px, 96vw); max-width: none; max-height: 94vh; overflow: auto; }
+.k-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.k-role { display: inline-flex; background: #0c0b22; border: 1px solid #34326a; border-radius: 999px; padding: 3px; }
+.k-role button { background: none; border: 0; padding: 7px 14px; border-radius: 999px; font: 600 13px Inter, sans-serif; color: #9a98c8; cursor: pointer; }
+.k-role button.on { background: #7c3aed; color: #fff; }
+.k-search { background: #0c0b22; border: 1px solid #34326a; border-radius: 10px; padding: 8px 12px; color: #e9e7ff; font: 13px Inter, sans-serif; width: 210px; }
+#bLabChat { position: relative; } #bLabChat .badge, #btnChat .badge { position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9px; background: #ef4444; color: #fff; font: 700 10px/16px Inter, sans-serif; text-align: center; }
+.k-split { display: grid; grid-template-columns: 360px 1fr; gap: 14px; margin-top: 12px; align-items: start; }
+.k-list { display: flex; flex-direction: column; gap: 6px; max-height: 64vh; overflow: auto; }
+.k-li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #16153a; border: 1px solid #26245a; font: 13px Inter, sans-serif; color: #e9e7ff; text-align: left; cursor: pointer; width: 100%; }
+.k-li:hover { border-color: #4c2f9a; } .k-li.sel { background: #2a1a5e; border-color: #8b5cf6; }
+.k-li .t { flex: 1; min-width: 0; } .k-li .t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .k-li .t small { display: block; color: #9a98c8; font-size: 11.5px; margin-top: 2px; }
+.ring { --p: 0; width: 62px; height: 62px; border-radius: 50%; background: conic-gradient(#8b5cf6 calc(var(--p) * 1%), #2a2960 0); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.ring > span { width: 48px; height: 48px; border-radius: 50%; background: #16153a; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 800 14px Inter, sans-serif; color: #fff; }
+.ring small { font: 500 9px Inter, sans-serif; color: #9a98c8; }
+.ring.sm { width: 44px; height: 44px; } .ring.sm > span { width: 34px; height: 34px; font-size: 11px; }
+.k-det { background: #15143a; border: 1px solid #2f2d66; border-radius: 16px; padding: 18px; color: #e9e7ff; font: 13px Inter, sans-serif; display: flex; flex-direction: column; gap: 14px; min-height: 300px; }
+.k-det h3 { margin: 0 0 4px; font: 800 22px Inter, sans-serif; overflow-wrap: anywhere; }
+.k-det .ok { color: #86efac; font-weight: 600; }
+.k-h { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.k-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.bd { font: 600 11px Inter, sans-serif; padding: 3px 8px; border-radius: 999px; background: #25244d; color: #c9c7ef; }
+.bd.c { background: rgba(34,211,238,.15); color: #67e8f9; } .bd.w { background: rgba(245,158,11,.15); color: #fbbf24; } .bd.r { background: rgba(239,68,68,.18); color: #fca5a5; } .bd.g { background: rgba(34,197,94,.15); color: #86efac; }
+.k-big { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.k-big div { background: #0f0e2a; border-radius: 12px; padding: 12px; font: 12px Inter, sans-serif; color: #9a98c8; }
+.k-big b { display: block; font: 800 26px Inter, sans-serif; color: #fff; } .k-big b.red { color: #f87171; } .k-big small { color: #a78bfa; font-weight: 600; }
+.k-cap { font: 700 11px Inter, sans-serif; letter-spacing: .05em; color: #9a98c8; margin-bottom: 8px; }
+.k-mat2 { display: grid; grid-template-columns: 90px 1fr 120px; gap: 8px 12px; align-items: center; font: 13px Inter, sans-serif; }
+.k-mat2 .bar { height: 14px; background: #25244d; border-radius: 7px; overflow: hidden; } .k-mat2 .bar i { display: block; height: 100%; }
+.k-mat2 em { font-style: normal; color: #c9c7ef; text-align: right; }
+.k-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .k-acts .grow { flex: 1; }
+.k-back { display: none; align-self: flex-start; }
+.k-det .cloudtag { font-size: 12px; }
+body.phone .k-top { gap: 8px; } body.phone .k-search { width: 100%; order: 9; } body.phone #casesScr .start-head p { display: none; }
+body.phone .k-split { grid-template-columns: 1fr; } body.phone .k-list { max-height: none; }
+body.phone .k-split.detail .k-list { display: none; } body.phone .k-split:not(.detail) .k-det { display: none; }
+body.phone .k-back { display: inline-flex; } body.phone .k-h { flex-direction: column; gap: 8px; } body.phone .k-big { grid-template-columns: repeat(2, 1fr); } body.phone .k-mat2 { grid-template-columns: 74px 1fr 96px; }
+body.phone #casesScr .cases-card { width: 100vw; max-height: 100vh; height: 100vh; border-radius: 0; padding: calc(12px + env(safe-area-inset-top)) 12px 12px; }
+/* chat: people, tabs, threads */
+.mav { position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-weight: 700; font-family: Inter, sans-serif; flex: none; }
+.mav .dot { position: absolute; right: -1px; bottom: -1px; width: 30%; height: 30%; min-width: 8px; min-height: 8px; border-radius: 50%; border: 2px solid #11102a; }
+.dot.on { background: #22c55e; } .dot.away { background: #f59e0b; } .dot.off { background: #6b7280; }
+.chat-head .ch-t { flex: 1; } .chat-backbtn { display: none; }
+.chat-people { display: flex; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #25244d; overflow-x: auto; flex: none; }
+.chat-people .pp { display: flex; flex-direction: column; align-items: center; gap: 3px; font: 600 10.5px Inter, sans-serif; color: #c9c7ef; min-width: 56px; background: none; border: 0; cursor: pointer; padding: 2px; }
+.chat-people .pp small { color: #8f8cc0; font-weight: 400; font-size: 9.5px; }
+.chat-people .pp-empty { align-self: center; font-size: 11.5px; }
+#chatTabs { display: flex; gap: 2px; padding: 6px 8px 0; border-bottom: 1px solid #25244d; flex: none; }
+#chatTabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; color: #9a98c8; font: 600 12px Inter, sans-serif; padding: 7px 2px 9px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#chatTabs button.on { color: #fff; border-bottom-color: #8b5cf6; }
+#chatTabs button em { font-style: normal; background: #ef4444; color: #fff; border-radius: 9px; padding: 0 5px; font-size: 10px; margin-left: 4px; }
+#chatCase { display: inline-block; max-width: 80px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.chat-subtabs { display: flex; gap: 6px; align-items: center; padding: 8px 12px 0; }
+.chat-subtabs button { background: #1b1a44; border: 1px solid #3a3878; color: #c4b5fd; border-radius: 999px; padding: 3px 10px; font: 600 11.5px Inter, sans-serif; cursor: pointer; }
+.chat-subtabs button.on { background: rgba(124,58,237,.35); border-color: #8b5cf6; color: #fff; }
+.chat-subtabs .lbl { margin-left: auto; font-size: 11px; }
+.chat-threadhd { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #25244d; font: 13px Inter, sans-serif; color: #fff; }
+.chat-threadhd .bk { background: none; border: 0; font-size: 24px; color: #c4b5fd; cursor: pointer; padding: 0 6px; }
+.chat-threadhd small { display: block; color: #9a98c8; font-size: 11.5px; }
+.mrow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font: 13px Inter, sans-serif; color: #e9e7ff; background: none; border: 0; width: 100%; text-align: left; cursor: pointer; }
+.mrow:hover { background: #1c1b45; }
+.mrow .t { flex: 1; min-width: 0; } .mrow .pv { display: block; color: #9a98c8; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow .u { background: #7c3aed; color: #fff; border-radius: 9px; padding: 1px 7px; font: 700 11px Inter, sans-serif; } .mrow .tm { color: #7d7aa8; font-size: 11px; }
+.mgrp { display: inline-flex; } .mgrp .mav { margin-left: -9px; } .mgrp .mav:first-child { margin-left: 0; }
+.mnew { margin: 4px 0 8px; border: 1px dashed #4c2f9a; color: #c4b5fd; border-radius: 12px; padding: 9px; text-align: center; font: 600 13px Inter, sans-serif; background: none; cursor: pointer; width: 100%; }
+.msec { font: 700 11px Inter, sans-serif; letter-spacing: .06em; color: #7d7aa8; padding: 12px 12px 4px; text-transform: uppercase; }
+.grp-card { width: min(400px, 94vw); background: #14132f; border: 1px solid #34326a; border-radius: 16px; padding: 16px; color: #e9e7ff; font: 13px Inter, sans-serif; }
+.grp-card input[type=text] { width: 100%; box-sizing: border-box; margin: 6px 0 10px; padding: 9px 10px; border-radius: 10px; border: 1px solid #34326a; background: #0c0b22; color: #fff; font: 13px Inter, sans-serif; }
+.grp-card .ck { display: flex; align-items: center; gap: 10px; padding: 7px 4px; cursor: pointer; } .grp-card .row { display: flex; gap: 8px; } .grp-card .grow { flex: 1; }
+#grpMembers { max-height: 46vh; overflow: auto; }
+body.phone #chatDrawer .chat-head { padding: calc(10px + env(safe-area-inset-top)) 12px 10px; background: #1a1940; align-items: center; }
+body.phone .chat-backbtn { display: inline-flex; background: #7c3aed; color: #fff; border: 0; border-radius: 999px; padding: 9px 16px; font: 700 14px Inter, sans-serif; }
+body.phone #chatClose { display: none; } body.phone .chat-head .ch-t .lbl { display: none; }
+body.phone .chat-compose { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+body.phone #chatText { font-size: 16px; }
 #btnChat { position: relative; } #btnChat.on { border-color: #22d3ee; color: #a5f3fc; }
 #btnChat .badge { position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9px; background: #ef4444; color: #fff; font: 700 10px/16px Inter, sans-serif; text-align: center; }
 /* chat drawer */
@@ -388,7 +488,7 @@ em.tw { font-style: normal; }
 .pdf-sub { margin-top: 14px; font-size: 12px; color: var(--muted); }
 .pdf-pics { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
 @media (max-width: 520px) { .pdf-grid { grid-template-columns: 1fr; } }
-@media (max-width: 760px) { em.tw { display: none; } .case-tabs button { padding: 10px 9px; } .role-grid { grid-template-columns: 1fr; } .case-list { grid-template-columns: 1fr; } #casesScr, #roleScr { align-items: flex-start; padding-top: calc(env(safe-area-inset-top) + 12px); } }
+@media (max-width: 760px) { em.tw { display: none; } .case-tabs button { padding: 10px 9px; } .role-grid { grid-template-columns: 1fr; } .case-list { grid-template-columns: 1fr; } #casesScr { align-items: flex-start; padding-top: calc(env(safe-area-inset-top) + 12px); } }
 .recent { margin-top: 20px; border: 1px solid rgba(34,211,238,.35); border-radius: 14px; padding: 14px 16px;
   background: linear-gradient(90deg, rgba(124,58,237,.18), rgba(34,211,238,.08)); }
 .recent-main { display: flex; align-items: center; gap: 14px; }
@@ -423,47 +523,38 @@ em.tw { font-style: normal; }
 </div>
 
 <!-- ============ ROLE ============ -->
-<div id="roleScr" class="hidden">
-  <div class="start-card">
-    <div class="start-head">
-      <img src="" data-logo="1" alt="" />
-      <div><h1>IVUS PLATFORM</h1><p>From Pixels to Plaque</p></div>
-    </div>
-    <h2 class="scr-q">How are you working today?</h2>
-    <div class="role-grid">
-      <button class="role-card" id="roleReviewer">
-        <span class="role-ico">🩺</span><b>Reviewer</b>
-        <span>Check finished or ongoing cases frame by frame, mark frames reviewed, add notes, create the review PDF.</span>
-      </button>
-      <button class="role-card" id="roleSegment">
-        <span class="role-ico">✎</span><b>Segment a case</b>
-        <span>Trace lumen, wall and plaque with all the tools, build curves, export JSON and CSV.</span>
-      </button>
-    </div>
-    <div class="field role-name">Your name or initials (shown on reviews and exports)<input type="text" id="roleName" placeholder="e.g. Dr. Chatzizisis" /></div>
-  </div>
-</div>
-
 <!-- ============ CASES ============ -->
 <div id="casesScr" class="hidden">
   <div class="start-card cases-card">
-    <div class="start-head">
-      <button class="btn sm ghost" id="casesBack">← Role</button>
+    <div class="start-head k-top">
       <img src="" data-logo="1" alt="" />
-      <div><h1>CASES</h1><p id="casesRole">Reviewer</p></div>
+      <div><h1>CASES</h1><p>From Pixels to Plaque</p></div>
       <div style="flex:1"></div>
-      <span class="lbl" id="storeInfo"></span>
+      <div class="k-role" title="How you are working today — remembered on this device"><button data-role="segment">✎ Segment</button><button data-role="reviewer">🩺 Review</button></div>
+      <input type="search" id="caseSearch" class="k-search" placeholder="🔍 Search cases…" />
+      <button class="btn sm" id="bWho" title="Your name, shown on reviews, flags and exports">👤 Add your name</button>
+      <button class="btn sm hidden" id="bLabChat" title="Lab chat">💬<span id="labChatBadge" class="badge hidden"></span></button>
       <button class="btn sm hidden" id="bCloud" title="Lab cloud: cases shared with your team (images, DICOM and tracings)">☁ Lab cloud</button>
     </div>
     <div class="case-tabs">
-      <button data-ct="finished">✓ Finished<em class="tw"> cases</em> <span id="nFinished">0</span></button>
-      <button data-ct="ongoing" class="on">◔ Ongoing<em class="tw"> cases</em> <span id="nOngoing">0</span></button>
+      <button data-ct="ongoing" class="on">◔ Ongoing <span id="nOngoing">0</span></button>
+      <button data-ct="finished">✓ Finished <span id="nFinished">0</span></button>
       <button data-ct="new">＋ New case</button>
     </div>
-    <div id="caseList" class="case-list"></div>
-    <div class="case-foot lbl" id="casesFoot"></div>
+    <div class="k-split" id="caseSplit">
+      <div id="caseList" class="k-list"></div>
+      <div id="caseDetail" class="k-det"></div>
+    </div>
+    <div class="case-foot lbl"><span id="casesFoot"></span> <span id="storeInfo"></span></div>
   </div>
 </div>
+<div id="statsDlg" class="dlg hidden"><div class="stats-card">
+  <h3 id="statsTitle">📊 Case statistics</h3><div class="lbl" id="statsWhen"></div>
+  <div class="stats-top" id="statsTop"></div>
+  <table class="stats-t"><thead><tr><th>Plaque component</th><th>Frames</th><th>% of all frames</th><th>% of segmented</th></tr></thead><tbody id="statsRows"></tbody></table>
+  <div class="lbl">A frame counts once for a component when at least one closed tracing of that component is in the frame. Guidewire, wall, lumen, intima and calcium shadow are left out.</div>
+  <div class="row stats-acts"><button class="btn sm" id="statsCsv">⤓ CSV</button><button class="btn sm" id="statsPdf">⤓ PDF</button><button class="btn sm" id="statsCopy">⧉ Copy table</button><button class="btn sm primary" id="statsClose">Close</button></div>
+</div></div>
 <div id="busy" class="hidden"><div class="busy-card"><img src="" data-logo="1" alt="" /><b id="busyTitle">Opening…</b><div class="busy-bar"><i id="busyBar"></i></div><span id="busyText" class="lbl"></span></div></div>
 
 <!-- ============ START (new case) ============ -->
@@ -543,11 +634,7 @@ em.tw { font-style: normal; }
     <button class="btn sm" id="btnPanel" title="Layers, build tools, frame info and DICOM">☰ Panel</button>
     <button class="btn sm" id="btnImport">Import</button>
     <div class="menu-wrap"><button class="btn sm" id="btnExport" title="Export the tracings: JSON, CSV or both">⤓ Export ▾</button>
-      <div id="expMenu" class="menu hidden">
-        <button data-exp="json">JSON<small>all curves, same format as the Rhino navigator</small></button>
-        <button data-exp="csv">CSV (.zip)<small>one file per class, Rhino CSV v1.3 format</small></button>
-        <button data-exp="both">JSON + CSV<small>both in one .zip</small></button>
-      </div></div>
+      </div>
     <button class="btn sm" id="btnShot" title="📷 Screenshot of this frame with its tracings — save, copy or send to the case chat">📷</button>
     <button class="btn sm" id="btnChat" title="Case chat: notes per frame, 🚩 flags for review, screenshots and files">💬 Chat<span id="chatBadge" class="badge hidden"></span></button>
     <button class="btn sm" id="btnPdf" title="Review PDF of a frame range — images with the segmentation, an index with links to every frame">📄 Review PDF</button>
@@ -708,13 +795,26 @@ em.tw { font-style: normal; }
   </div>
 </div>
 
+<div id="expBack" class="hidden"></div><div id="expMenu" class="menu hidden"><div class="menu-title">⤓ Export <span id="expCase"></span></div>
+        <button data-exp="json">JSON<small>all curves, same format as the Rhino navigator</small></button>
+        <button data-exp="csv">CSV (.zip)<small>one file per class, Rhino CSV v1.3 format</small></button>
+        <button data-exp="both">JSON + CSV<small>both in one .zip</small></button>
+        <div class="menu-sep"></div><button data-exp="stats">📊 Case statistics<small>frames &amp; % with Calcium, Fibrosis, Fibrolipid, Lipid — view, CSV or PDF</small></button>
+        <button class="menu-cancel" data-exp="cancel">Cancel</button>
+      </div>
 <!-- case chat -->
 <div id="chatDrawer" class="hidden">
-  <div class="chat-head"><div><b>💬 Case chat</b> · <span id="chatCase"></span><div class="lbl" id="chatWhere"></div></div><button class="btn sm ghost" id="chatClose" title="Close">✕</button></div>
-  <div class="chat-tabs"><button id="chatFilterAll" class="on">All messages</button><button id="chatFilterFlags"><span id="chatFlagCount">🚩 Flags</span></button></div>
+  <div class="chat-head">
+    <button class="btn chat-backbtn" id="chatBack">‹ Back to case</button>
+    <div class="ch-t"><b>💬 Lab chat</b><div class="lbl" id="chatWhere"></div></div>
+    <button class="btn sm ghost" id="chatClose" title="Close">✕</button>
+  </div>
+  <div id="chatPeople" class="chat-people hidden"></div>
+  <div class="chat-tabs" id="chatTabs"><button data-tab="case">📁 <span id="chatCase">Case</span><em class="hidden"></em></button><button data-tab="all">👥 Everyone<em class="hidden"></em></button><button data-tab="dm">✉️ Direct<em class="hidden"></em></button><button data-tab="grp">🫂 Groups<em class="hidden"></em></button></div>
+  <div id="chatSub"></div>
   <div id="chatList"></div>
   <div id="chatStatus" class="lbl hidden"></div>
-  <div class="chat-compose">
+  <div class="chat-compose" id="chatCompose">
     <div class="row"><button class="chip on" id="chatFrameChip" title="Link this message to the current frame (click to unlink)">📌 F1</button><button class="chip" id="chatFlagBtn" title="Flag the current frame as needing review">🚩 Flag</button><span class="grow"></span>
       <button class="btn sm ghost" id="chatShot" title="Attach a screenshot of this frame">📷</button><button class="btn sm ghost" id="chatFile" title="Attach a file or image (or drag &amp; drop / paste)">📎</button></div>
     <div id="chatAttach" class="hidden"></div>
@@ -722,6 +822,10 @@ em.tw { font-style: normal; }
     <input type="file" id="chatFileIn" multiple class="hidden" />
   </div>
 </div>
+<div id="grpDlg" class="dlg hidden"><div class="grp-card"><b style="font-size:15px">＋ New group</b>
+  <div class="lbl" style="margin-top:10px">Group name</div><input type="text" id="grpName" placeholder="e.g. RCA segmentation team" />
+  <div class="lbl">Members (you are always in it)</div><div id="grpMembers"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sm ghost" id="grpCancel">Cancel</button><button class="btn sm primary" id="grpCreate">Create group</button></div></div></div>
 <div id="chatViewer" class="dlg hidden"><div class="viewer-card"><img id="chatViewImg" alt="" /><div class="row"><span class="lbl" id="chatViewName"></span><span class="grow"></span><button class="btn sm" id="chatViewSave">⤓ Save</button><button class="btn sm" id="chatViewClose">Close</button></div></div></div>
 <div id="shotDlg" class="dlg hidden"><div class="viewer-card"><img id="shotImg" alt="" /><div class="row"><span class="lbl" id="shotName"></span><span class="grow"></span>
   <button class="btn sm primary" id="shotSave">⤓ Save PNG</button><button class="btn sm" id="shotCopy">⧉ Copy</button><button class="btn sm" id="shotChat">💬 Send to chat</button><button class="btn sm ghost" id="shotClose">Close</button></div></div></div>
@@ -3249,28 +3353,35 @@ async function saveCaseToLibrary() {
 }
 async function libTouch() {   // refresh the counts shown on the case card
   if (!S.scanId || !S.frames.length) return;
-  await libUpdate(S.scanId, { nEdited: S.frames.filter(f => f.edited).length, nReviewed: S.frames.filter(f => f.reviewed).length,
+  await libUpdate(S.scanId, { nEdited: S.frames.filter(f => f.edited).length, nReviewed: S.frames.filter(f => f.reviewed).length, stats: liveStats(),
     openedAt: Date.now(), caseName: S.caseName || S.folderName, mmpp: S.mmpp, reviewer: S.reviewer, dcmOffset });
 }
 
 // ---------- screens ----------
-function hideScreens() { for (const id of ["roleScr", "casesScr", "start"]) $(id).classList.add("hidden"); }
-function showRole() {
-  hideScreens();
-  $("roleName").value = LS.get("ivusstudio_user_name", "");
-  $("roleScr").classList.remove("hidden");
+function hideScreens() { for (const id of ["casesScr", "start"]) $(id).classList.add("hidden"); }
+// the intro goes straight to the Cases screen; Segment / Review is a switch there, remembered on this device
+function initRole() { S.role = LS.get("ivusplatform_role", "") || (isPhone() ? "reviewer" : "segment"); }
+function setRole(r) { S.role = r; LS.set("ivusplatform_role", r); renderRole(); renderCaseDetail(); }
+function renderRole() { document.querySelectorAll("#casesScr .k-role button").forEach(b => b.classList.toggle("on", b.dataset.role === S.role)); }
+const userName = () => (cloudOn() && cloudName()) || LS.get("ivusstudio_user_name", "");
+function renderWho() {
+  const n = userName(), b = $("bWho");
+  b.textContent = n ? "👤 " + n.split(/[\s@]/)[0] : "👤 Add your name";
+  b.classList.toggle("hidden", cloudOn());   // signed in: the lab-cloud name is used
 }
-function chooseRole(r) {
-  S.role = r;
-  LS.set("ivusstudio_user_name", $("roleName").value.trim());
-  showCases(null);
+async function askName() {
+  const n = await askText("Your name or initials — shown on reviews, flags, chat and exports:", LS.get("ivusstudio_user_name", ""), "Save");
+  if (n === null) return false;
+  LS.set("ivusstudio_user_name", n.trim()); $("reviewer").value = n.trim(); renderWho(); return true;
 }
-let caseTab = "ongoing";
+let caseTab = "ongoing", caseSel = "", CASE_ITEMS = [], phoneDetail = false;
 async function showCases(tab) {
   hideScreens();
-  $("casesRole").textContent = S.role === "reviewer" ? "Reviewer" : "Segment a case";
   if (tab) caseTab = tab;
+  phoneDetail = false;
   $("casesScr").classList.remove("hidden");
+  renderRole(); renderWho();
+  if (typeof labChatButton === "function") labChatButton();
   await renderCases();
 }
 function showNewCase(hint) {
@@ -3286,8 +3397,9 @@ function resetNewCaseForm() {
   if (dcm.meta) { $("st2").classList.add("done"); $("st2res").textContent = dcm.name + " · " + dcm.meta.nFrames + " frames"; }
   $("caseName").value = ""; $("btnGo").disabled = true; $("startHint").textContent = "Open the frames folder to begin.";
   $("inFolder").value = ""; $("inFiles").value = "";
-  $("reviewer").value = LS.get("ivusstudio_user_name", "");
+  $("reviewer").value = userName();
 }
+
 async function renderCases() {
   const lib = await libGet();
   // cases worked on before the library existed: their curves are saved, their images are not stored yet
@@ -3297,48 +3409,89 @@ async function renderCases() {
   const fin = all.filter(e => e.status === "finished"), ong = all.filter(e => e.status !== "finished");
   $("nFinished").textContent = fin.length; $("nOngoing").textContent = ong.length;
   document.querySelectorAll("#casesScr .case-tabs button").forEach(b => b.classList.toggle("on", b.dataset.ct === caseTab));
+  const q = ($("caseSearch").value || "").trim().toLowerCase();
+  let items = caseTab === "finished" ? fin : ong;
+  if (q) items = items.filter(e => [e.caseName, e.folderName, e.scanId, e.dcmName].some(t => String(t || "").toLowerCase().includes(q)));
+  items.sort((a, b) => caseWhen(b) - caseWhen(a));
+  CASE_ITEMS = items;
+  if (!items.some(e => e.scanId === caseSel)) caseSel = items.length ? items[0].scanId : "";
   const box = $("caseList"); box.innerHTML = "";
-  const items = caseTab === "finished" ? fin : ong;
-  items.sort((a, b) => (b.openedAt || b.savedAt || 0) - (a.openedAt || a.savedAt || 0));
   if (!items.length) {
     const d = document.createElement("div"); d.className = "case-empty";
-    d.innerHTML = caseTab === "finished"
-      ? "No finished cases yet.<br>When a case is done, tick <b>Mark this case as finished</b> in ✕ Close case, or use ✓ on its card."
+    d.innerHTML = q ? `No case matches “${esc(q)}”.` : caseTab === "finished"
+      ? "No finished cases yet.<br>When a case is done, tick <b>Mark this case as finished</b> in ✕ Close case, or use ✓ Mark finished here."
       : "No ongoing cases yet.<br>Choose <b>＋ New case</b> to open a frames folder — it is kept here, so next time one click opens it." + (cloudOn() ? "" : "<br>Lab cases appear here after you sign in to the ☁ Lab cloud.");
     if (CLOUD.listErr) d.innerHTML += `<br><span class="warnTxt">${esc(CLOUD.listErr)}</span>`;
     box.appendChild(d);
   }
-  for (const e of items) box.appendChild(caseCard(e));
+  for (const e of items) box.appendChild(caseRow(e));
+  $("caseSplit").classList.toggle("detail", phoneDetail);
+  renderCaseDetail();
   try {
     const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
     $("storeInfo").textContent = est && est.quota ? `This device: ${fmtBytes(est.usage || 0)} used of ${fmtBytes(est.quota)}` : "";
   } catch (err) { $("storeInfo").textContent = ""; }
 }
-function caseCard(e) {
-  const d = document.createElement("div"); d.className = "case-item";
-  const pct = (n) => e.count ? Math.round((n || 0) / e.count * 100) : 0;
-  const when = e.openedAt || e.savedAt;
-  const h = document.createElement("h4"); h.textContent = e.caseName || e.folderName || e.scanId;
-  if (e.status === "finished") { const t = document.createElement("span"); t.className = "pill edited"; t.textContent = "finished"; h.appendChild(t); }
-  const meta = document.createElement("div"); meta.className = "meta";
-  meta.textContent = `${e.count || "?"} frames` + (e.firstNum ? ` · F${e.firstNum}–F${e.lastNum}` : "") +
-    (e.dcmName ? ` · DICOM ${e.dcmName}` : " · no DICOM") + (e.frameBytes ? ` · ${fmtBytes((e.frameBytes || 0) + (e.dcmBytes || 0))}` : "") +
-    (when ? ` · last opened ${new Date(when).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}` : "");
-  const bars = document.createElement("div"); bars.className = "bars";
-  bars.innerHTML = `<span>Edited</span><div class="bar"><i style="width:${pct(e.nEdited)}%"></i></div><span>${e.nEdited || 0}</span>` +
-    `<span>Reviewed</span><div class="bar rv"><i style="width:${pct(e.nReviewed)}%"></i></div><span>${e.nReviewed || 0}</span>`;
-  d.append(h, meta, bars);
-  if (e.legacy) { const w = document.createElement("div"); w.className = "warn"; w.textContent = "Images not kept on this device yet — Open asks for its folder this one time; after that it opens with one click."; d.appendChild(w); }
-  const acts = document.createElement("div"); acts.className = "acts";
-  const btn = (txt, title, fn, cls = "btn sm") => { const b = document.createElement("button"); b.className = cls; b.textContent = txt; b.title = title; b.onclick = fn; acts.appendChild(b); return b; };
-  btn(S.role === "reviewer" ? "Open to review →" : "Open →", "Open this case", () => e.cloud ? cloudOpenCase(e) : openLibCase(e), "btn sm primary");
+const caseWhen = (e) => Math.max(e.openedAt || 0, e.savedAt || 0, (e.cloud && e.cloud.updatedAt) || 0);
+// numbers for a case: stored statistics when there are some, otherwise the older counts
+function caseNums(e) {
+  const st = (e.cloud && e.cloud.stats && (!e.stats || e.cloud.stats.at > e.stats.at)) ? e.cloud.stats : e.stats;
+  const n = e.count || (st && st.nFrames) || 0;
+  return { st, n, seg: st ? st.nSeg : (e.nEdited || 0), rev: st ? st.nRev : (e.nReviewed || 0), flags: st ? st.nFlags : 0, flagNums: st ? st.flagNums || [] : [] };
+}
+function ringHTML(p, small) { return `<span class="ring${small ? " sm" : ""}" style="--p:${p}"><span>${p}%${small ? "" : "<small>seg.</small>"}</span></span>`; }
+function peopleIn(e) { return typeof labPeopleIn === "function" ? labPeopleIn(e.scanId) : []; }
+function caseRow(e) {
+  const k = caseNums(e), p = pct0(k.seg, k.n);
+  const d = document.createElement("button"); d.className = "k-li" + (e.scanId === caseSel ? " sel" : "");
+  d.innerHTML = ringHTML(p, true) + `<span class="t"><b></b><small>${k.seg}/${k.n || "?"} segmented · ${k.rev} reviewed${k.flags ? ` · 🚩 ${k.flags}` : ""}</small></span>` +
+    peopleIn(e).map(labAvatar).join("");
+  d.querySelector("b").textContent = e.caseName || e.folderName || e.scanId;
+  d.onclick = () => { caseSel = e.scanId; phoneDetail = true; document.querySelectorAll("#caseList .k-li").forEach(x => x.classList.toggle("sel", x === d)); $("caseSplit").classList.add("detail"); renderCaseDetail(); };
+  return d;
+}
+function renderCaseDetail() {
+  const box = $("caseDetail"); if (!box) return;
+  const e = CASE_ITEMS.find(x => x.scanId === caseSel);
+  box.innerHTML = "";
+  if (!e) { box.innerHTML = `<div class="case-empty">Select a case on the left, or choose <b>＋ New case</b>.</div>`; return; }
+  const k = caseNums(e), when = caseWhen(e), m = e.cloud;
+  const by = m && m.updatedBy ? m.updatedBy : (e.reviewer && e.reviewer !== "unspecified" ? e.reviewer : "");
+  const inNow = peopleIn(e).filter(x => x.status === "on").map(x => x.name.split(/[\s@]/)[0]);
+  const back = document.createElement("button"); back.className = "btn sm ghost k-back"; back.textContent = "‹ All cases";
+  back.onclick = () => { phoneDetail = false; $("caseSplit").classList.remove("detail"); };
+  const head = document.createElement("div"); head.className = "k-h";
+  head.innerHTML = `<div style="flex:1;min-width:0"><h3></h3><div class="lbl">${when ? "Last change " + new Date(when).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : ""}${by ? " · " + esc(by) : ""}${inNow.length ? ` · <b class="ok">${esc(inNow.join(", "))} ${inNow.length > 1 ? "are" : "is"} in this case now</b>` : ""}</div></div>` +
+    `<div class="k-badges">${e.cloud ? `<span class="bd c">☁ Lab</span>` : `<span class="bd">📱 This device</span>`}${e.dcmName ? `<span class="bd g">DICOM ✓</span>` : `<span class="bd w">no DICOM</span>`}${k.flags ? `<span class="bd r">🚩 ${k.flags}</span>` : ""}${e.status === "finished" ? `<span class="bd g">finished</span>` : k.seg === 0 ? `<span class="bd w">not started</span>` : k.n && k.seg >= k.n ? `<span class="bd g">all frames segmented</span>` : ""}</div>`;
+  head.querySelector("h3").textContent = e.caseName || e.folderName || e.scanId;
+  const big = document.createElement("div"); big.className = "k-big";
+  big.innerHTML = `<div><b>${k.n || "?"}</b>frames in the pullback</div><div><b>${k.seg}</b>segmented <small>${pct0(k.seg, k.n)}%</small></div><div><b>${k.rev}</b>reviewed <small>${pct0(k.rev, k.n)}%</small></div>` +
+    `<div><b class="${k.flags ? "red" : ""}">${k.flags}</b>🚩 open flags${k.flagNums.length ? `<br><small>${k.flagNums.map(x => "F" + x).join(" · ")}</small>` : ""}</div>`;
+  const mat = document.createElement("div");
+  if (k.st) mat.innerHTML = `<div class="k-cap">PLAQUE COMPONENTS — frames where each one is traced</div><div class="k-mat2">` +
+    PLAQUE.map(pl => { const n = k.st.mat[pl.id] || 0; return `<span>${pl.label}</span><div class="bar"><i style="width:${pct0(n, k.n)}%;background:${pl.color}"></i></div><em><b>${n}</b> frames · ${pct0(n, k.n)}%</em>`; }).join("") + `</div>`;
+  else mat.innerHTML = `<div class="k-cap">PLAQUE COMPONENTS</div><div class="lbl">Counted the next time this case is opened.</div>`;
+  const info = document.createElement("div"); info.className = "lbl";
+  info.textContent = [e.dcmName ? `DICOM ${e.dcmName}${e.dcmBytes ? " · " + fmtBytes(e.dcmBytes) : ""}` : "No DICOM", e.firstNum ? `F${e.firstNum}–F${e.lastNum}` : "", e.frameBytes ? fmtBytes((e.frameBytes || 0) + (e.dcmBytes || 0)) + " in all" : "",
+    e.cloud && !e.onDevice ? "not on this device yet — Open downloads it" : ""].filter(Boolean).join(" · ");
+  box.append(back, head, big, mat, info);
+  if (e.legacy) { const w = document.createElement("div"); w.className = "warn"; w.textContent = "Images not kept on this device yet — Open asks for its folder this one time; after that it opens with one click."; box.appendChild(w); }
+  const acts = document.createElement("div"); acts.className = "acts k-acts";
+  const btn = (txt, title, fn, cls = "btn") => { const b = document.createElement("button"); b.className = cls; b.textContent = txt; b.title = title; b.onclick = fn; acts.appendChild(b); return b; };
+  btn(S.role === "reviewer" ? "Open to review →" : "Open case →", "Open this case", async () => {
+    if (!userName() && !(await askName())) return;
+    e.cloud ? cloudOpenCase(e) : openLibCase(e);
+  }, "btn primary");
+  btn("📊 Statistics", "Frames and % with Calcium, Fibrosis, Fibrolipid and Lipid", () => showStats(k.st ? Object.assign({}, k.st, { nFrames: k.n || k.st.nFrames }) : null, e.caseName || e.scanId));
   if (!e.legacy) {
-    btn(e.status === "finished" ? "↺ Ongoing" : "✓ Finished", e.status === "finished" ? "Move back to ongoing cases" : "Move to finished cases",
+    btn(e.status === "finished" ? "↺ Back to ongoing" : "✓ Mark finished", e.status === "finished" ? "Move back to ongoing cases" : "Move to finished cases",
       async () => { const st = e.status === "finished" ? "ongoing" : "finished"; await libUpdate(e.scanId, { status: st }); if (e.cloud) await cloudSetStatus(e, st); renderCases(); });
+    btn("✎ Rename", "Rename this case", async () => { if (await renameCase(e.scanId, e.caseName || e.folderName, !!e.cloud)) renderCases(); });
   }
-  if (!e.legacy) btn("✎", "Rename this case", async () => { if (await renameCase(e.scanId, e.caseName || e.folderName, !!e.cloud)) renderCases(); });
-  cloudCardExtras(e, d, btn);
-  if (e.cloud && !e.onDevice) { d.appendChild(acts); return d; }
+  box.appendChild(acts);
+  cloudCardExtras(e, box, (t, ti, fn) => btn(t, ti, fn));
+  const sp = document.createElement("span"); sp.className = "grow"; acts.appendChild(sp);
+  if (e.cloud && !e.onDevice) return;
   btn("🗑", e.cloud ? "Remove the copy on this device (the case stays in the lab cloud)" : "Remove this case from this device (images, DICOM and saved curves)", async () => {
     if (!(await ask(`Remove "${e.caseName || e.scanId}" from this device? Its images, DICOM and auto-saved curves are deleted here (export a JSON or 📦 case package first if you still need them).`, "Remove"))) return;
     await delCaseFiles(e.scanId).catch(() => {});
@@ -3346,9 +3499,7 @@ function caseCard(e) {
     await libMutate((list) => { const i = list.findIndex(x => x.scanId === e.scanId); if (i >= 0) list.splice(i, 1); });
     try { await idbSet("recent_cases", (await getRecent()).filter(x => x.scanId !== e.scanId)); } catch (err) {}
     renderCases(); toast("Case removed from this device");
-  });
-  d.appendChild(acts);
-  return d;
+  }, "btn ghost");
 }
 async function openLibCase(e) {
   if (e.legacy || !e.hasFrames) {   // images not kept yet: pick the folder once, right now, and go straight into the case
@@ -3470,9 +3621,10 @@ async function openCasePackage(file) {
 }
 
 function initCases() {
-  $("roleReviewer").onclick = () => chooseRole("reviewer");
-  $("roleSegment").onclick = () => chooseRole("segment");
-  $("casesBack").onclick = showRole;
+  initRole();
+  document.querySelectorAll("#casesScr .k-role button").forEach(b => b.onclick = () => setRole(b.dataset.role));
+  $("bWho").onclick = askName;
+  $("caseSearch").oninput = () => renderCases();
   $("newBack").onclick = () => showCases();
   document.querySelectorAll("#casesScr .case-tabs button").forEach(b => b.onclick = () => {
     if (b.dataset.ct === "new") { showNewCase(); return; }
@@ -3543,7 +3695,9 @@ function cloudInit() {
       updateCloudUI(); renderCloudDlg();
       CLOUD.authSeen = true; if (CLOUD.authReady) { CLOUD.authReady(); CLOUD.authReady = null; }
       if (PENDING_OPEN && cloudOn() && !OPENING_LINK) { $("cloudDlg").classList.add("hidden"); tryOpenPending(); }   // only if the link is not already being opened
-      if (!$("casesScr").classList.contains("hidden")) renderCases();
+      if (!u) { LAB.people.clear(); LAB.threads.clear(); LAB.unread = 0; }
+      if (!$("casesScr").classList.contains("hidden")) { renderCases(); renderWho(); }
+      labChatButton(); if (cloudOn()) labTick();
     });
   } catch (e) { console.warn(e); toast("☁ Lab cloud could not start: " + e.message, 6000); }
 }
@@ -3618,7 +3772,7 @@ async function cloudList() {
   if (!cloudOn()) return [];
   try {
     const l = await FB.listAll(cref("cases"));
-    const metas = await Promise.all(l.prefixes.map(p => cJSON(p.fullPath + "/meta.json").catch(() => null)));
+    const metas = await Promise.all(l.prefixes.filter(p => p.name !== "_lab").map(p => cJSON(p.fullPath + "/meta.json").catch(() => null)));
     CLOUD.cases = metas.filter(m => m && m.id && m.complete);
     CLOUD.listErr = ""; CLOUD.listed = true;
   } catch (e) { CLOUD.cases = []; CLOUD.listErr = "☁ " + cErr(e); CLOUD.listed = true; }
@@ -3683,6 +3837,7 @@ async function cloudUploadFiles({ id, frames, dcmFile, dcmName, state, base }, p
   const meta = Object.assign({}, base, { id, complete: true, frameNames: frames.map(f => f.name),
     frameBytes: frames.reduce((s, f) => s + f.size, 0), dcmName: dcmFile ? dcmName : "", dcmBytes: dcmFile ? dcmFile.size : 0,
     nEdited: Object.values(st.frames || {}).filter(x => x.edited).length, nReviewed: Object.values(st.frames || {}).filter(x => x.reviewed).length,
+    stats: stateStats(st, frames.length),
     createdBy: base.createdBy || cloudName(), createdAt: base.createdAt || Date.now(), updatedBy: cloudName(), updatedAt: Date.now() });
   await cPutJSON(`cases/${id}/meta.json`, meta);
   prog(total, total, "");
@@ -3817,7 +3972,7 @@ async function cloudPush() {
     CLOUD.stateGen = r.metadata.generation;
     try {
       const meta = await cJSON(`cases/${id}/meta.json`);
-      Object.assign(meta, { updatedBy: cloudName(), updatedAt: Date.now(), nEdited: S.frames.filter(f => f.edited).length, nReviewed: S.frames.filter(f => f.reviewed).length, caseName: S.caseName || meta.caseName });
+      Object.assign(meta, { updatedBy: cloudName(), updatedAt: Date.now(), nEdited: S.frames.filter(f => f.edited).length, nReviewed: S.frames.filter(f => f.reviewed).length, stats: liveStats(), caseName: S.caseName || meta.caseName });
       await cPutJSON(`cases/${id}/meta.json`, meta);
     } catch (e) {}
     if (CLOUD.id === id) setCloudState("☁ synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), "");
@@ -3956,134 +4111,483 @@ async function tryOpenPendingNow() {
 }
 
 // ============================================================================
-// IVUS Platform — case chat, 🚩 frame flags ("needs review"), attachments and 📷 screenshots
-// Lab-cloud cases: messages in cases/<id>/chat/<time>_<uid>.json, files in cases/<id>/chatfiles/…  (shared with the team)
-// Cases on this device only: messages kept in this browser (IndexedDB), files in the case's own file store.
+// IVUS Platform — case statistics: frames segmented / reviewed / flagged, and the frames where each
+// plaque component (Calcium, Fibrosis, Fibrolipid, Lipid) is traced. Shown on the Cases screen,
+// in Export ▾ → 📊 Case statistics, and downloadable as CSV or PDF.
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const PLAQUE = [
+  { id: "calcium", label: "Calcium", color: "#e5e7eb", pdf: "#9ca3af" },
+  { id: "fibrosis", label: "Fibrosis", color: "#22c55e", pdf: "#16a34a" },
+  { id: "fibrolipid", label: "Fibrolipid", color: "#e879f9", pdf: "#c026d3" },
+  { id: "lipid", label: "Lipid", color: "#818cf8", pdf: "#6366f1" },
+];
+// frames: [{num, curves:{id:[loops]}, reviewed, flag}]
+function caseStats(frames, nFrames) {
+  const s = { nFrames: nFrames || frames.length, nSeg: 0, nRev: 0, nFlags: 0, flagNums: [], anyPlaque: 0, mat: {}, at: Date.now() };
+  for (const p of PLAQUE) s.mat[p.id] = 0;
+  for (const f of frames) {
+    const cv = f.curves || {};
+    const has = (id) => (cv[id] || []).some(lp => lp && lp.length >= 3);
+    if (CLASSES.some(c => has(c.id))) s.nSeg++;
+    if (f.reviewed) s.nRev++;
+    if (f.flag && f.flag.open) { s.nFlags++; if (s.flagNums.length < 8) s.flagNums.push(f.num); }
+    let any = false;
+    for (const p of PLAQUE) if (has(p.id)) { s.mat[p.id]++; any = true; }
+    if (any) s.anyPlaque++;
+  }
+  return s;
+}
+const liveStats = () => caseStats(S.frames, S.frames.length);
+// stats from a saved state object (frames keyed by f0) — used when uploading a case
+function stateStats(st, nFrames, nums) {
+  const fr = Object.entries((st && st.frames) || {}).map(([k, d]) => Object.assign({ num: nums ? nums[+k] : +k + 1 }, d));
+  return caseStats(fr, nFrames);
+}
+const pct1 = (a, b) => b ? (a / b * 100).toFixed(1) : "0.0";
+const pct0 = (a, b) => b ? Math.round(a / b * 100) : 0;
+
+// ---------- the window ----------
+let STATS_SHOWN = null;
+function showStats(stats, caseName) {
+  if (!stats) { toast("No statistics yet — open the case once so its tracings can be counted", 5000); return; }
+  STATS_SHOWN = { s: stats, name: caseName };
+  const s = stats;
+  $("statsTitle").textContent = "📊 Case statistics · " + caseName;
+  $("statsWhen").textContent = "Counted on the tracings as they were at " + new Date(s.at || Date.now()).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  $("statsTop").innerHTML = `<div><b>${s.nFrames}</b>frames in the case</div><div><b>${s.nSeg}</b>frames segmented · ${pct0(s.nSeg, s.nFrames)}%</div><div><b>${s.anyPlaque || 0}</b>with any plaque component · ${pct0(s.anyPlaque || 0, s.nFrames)}%</div>`;
+  $("statsRows").innerHTML = PLAQUE.map(p => {
+    const n = (s.mat || {})[p.id] || 0;
+    return `<tr><td><span class="sw" style="background:${p.color}"></span><b>${p.label}</b></td><td><b>${n}</b></td>` +
+      `<td><span class="sbar"><i style="width:${pct0(n, s.nFrames)}%;background:${p.color}"></i></span>${pct1(n, s.nFrames)}%</td><td>${pct1(n, s.nSeg)}%</td></tr>`;
+  }).join("");
+  $("statsDlg").classList.remove("hidden");
+}
+function statsRows() {
+  const { s } = STATS_SHOWN;
+  return PLAQUE.map(p => { const n = s.mat[p.id] || 0; return [p.label, n, pct1(n, s.nFrames), pct1(n, s.nSeg)]; });
+}
+function statsCSV() {
+  const { s, name } = STATS_SHOWN;
+  const L = [`# IVUS Platform case statistics — Created by Raphael Arenas Pecora, MD`, `Case,${csvCell(name)}`, `Counted at,${new Date(s.at).toISOString()}`,
+    `Frames in the case,${s.nFrames}`, `Frames segmented,${s.nSeg},${pct1(s.nSeg, s.nFrames)}%`, `Frames reviewed,${s.nRev},${pct1(s.nRev, s.nFrames)}%`,
+    `Frames with any plaque component,${s.anyPlaque || 0},${pct1(s.anyPlaque || 0, s.nFrames)}%`, ``,
+    `Plaque component,Frames,% of all frames,% of segmented frames`, ...statsRows().map(r => r.join(","))];
+  download(`${safeName(name)}_Case_statistics_${stamp()}.csv`, new Blob([L.join("\r\n") + "\r\n"], { type: "text/csv" }));
+}
+function csvCell(t) { t = String(t); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+function statsPDF() {
+  const { s, name } = STATS_SHOWN, p = new PdfPage(), ink = "#1f1d3a", muted = "#6b6a99";
+  p.rect(0, 572, 792, 40, "#120f33");
+  p.text(36, 587, "IVUS PLATFORM", 13, "#ffffff", true); p.text(166, 587, "CDCI Simulations", 9, "#c4b5fd");
+  p.text(290, 587, "Case statistics · " + name, 12, "#ffffff", true);
+  p.text(36, 540, "Counted at " + new Date(s.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }), 9, muted);
+  const tiles = [[s.nFrames, "frames in the case"], [s.nSeg, `frames segmented · ${pct0(s.nSeg, s.nFrames)}%`], [s.nRev, `frames reviewed · ${pct0(s.nRev, s.nFrames)}%`], [s.anyPlaque || 0, `with any plaque · ${pct0(s.anyPlaque || 0, s.nFrames)}%`]];
+  tiles.forEach(([v, l], i) => { const x = 36 + i * 182; p.rect(x, 462, 170, 62, "#f4f2ff", "#ddd6fe", 0.8); p.text(x + 12, 496, String(v), 22, "#5b21b6", true); p.text(x + 12, 474, l, 9, ink); });
+  let y = 420;
+  p.text(36, y, "Plaque component", 9, muted, true); p.text(200, y, "Frames", 9, muted, true); p.text(270, y, "% of all frames", 9, muted, true); p.text(600, y, "% of segmented", 9, muted, true);
+  for (const pl of PLAQUE) {
+    y -= 34; const n = s.mat[pl.id] || 0;
+    p.rect(36, y - 2, 11, 11, pl.pdf); p.text(54, y, pl.label, 11, ink, true); p.text(200, y, String(n), 11, ink, true);
+    p.rect(270, y - 1, 260, 10, "#ede9fe"); p.rect(270, y - 1, 260 * (s.nFrames ? n / s.nFrames : 0), 10, pl.pdf);
+    p.text(540, y, pct1(n, s.nFrames) + "%", 11, ink); p.text(600, y, pct1(n, s.nSeg) + "%", 11, ink);
+    p.rect(36, y - 12, 720, 0.6, "#e5e7eb");
+  }
+  p.text(36, y - 40, "A frame counts once for a component when at least one closed tracing of that component is in the frame.", 8.5, muted);
+  p.text(36, y - 53, "Guidewire, wall (EEM), lumen, intima and calcium shadow are not counted as plaque components.", 8.5, muted);
+  p.text(36, 18, "Created with IVUS Platform · Created by Raphael Arenas Pecora, MD", 7.5, muted);
+  download(`${safeName(name)}_Case_statistics_${stamp()}.pdf`, buildPdf([p], [], [], `IVUS Platform case statistics - ${name}`));
+}
+async function statsCopy() {
+  const { s, name } = STATS_SHOWN;
+  const t = [`Case statistics · ${name}`, `Frames: ${s.nFrames} · segmented ${s.nSeg} (${pct1(s.nSeg, s.nFrames)}%)`, `Component\tFrames\t% of all\t% of segmented`, ...statsRows().map(r => r.join("\t"))].join("\n");
+  try { await navigator.clipboard.writeText(t); toast("⧉ Table copied"); } catch (e) { toast("This browser does not allow copying — use CSV instead", 4000); }
+}
+function initStats() {
+  $("statsClose").onclick = () => $("statsDlg").classList.add("hidden");
+  $("statsCsv").onclick = statsCSV; $("statsPdf").onclick = statsPDF; $("statsCopy").onclick = statsCopy;
+}
+
+// ============================================================================
+// IVUS Platform — chat: 📁 case chat (notes per frame, 🚩 flags for review), 👥 Everyone, ✉️ Direct and 🫂 Groups,
+// people with online / away / offline status, screenshots and file attachments.
+// Lab cloud layout (covered by the existing cases/** rules):
+//   cases/<id>/chat/<time>_<uid>.json · cases/<id>/chatfiles/…            (case chat)
+//   cases/_lab/people/<uid>.json                                          (who is in the lab, last seen, current case/frame)
+//   cases/_lab/threads/<all | dm_<uid>_<uid> | g_<time>_<uid>>/meta.json · msgs/<time>_<uid>.json · files/…
+// Cases kept on this device only: the case chat is stored in this browser (IndexedDB).
 // Flags live in the frame state (frames[f0].flag), so they sync and merge like tracings.
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
-const CHAT = { open: false, msgs: [], ids: new Set(), attach: [], linkFrame: true, flag: false, filter: "all", poll: 0, busy: false, urls: new Map(), caseId: "" };
+const CHAT = { open: false, tab: "case", thread: null, store: {}, msgs: [], ids: new Set(), attach: [], linkFrame: true, flag: false, filter: "all", poll: 0, busy: false, urls: new Map(), caseId: "" };
+const LAB = { people: new Map(), threads: new Map(), gmeta: {}, active: Date.now(), beatT: 0, tickT: 0, unread: 0, loaded: false };
 const chatCloud = () => !!(CLOUD.id && cloudOn() && CLOUD.id === S.scanId);
-const chatReadKey = () => "ivusplatform_chatread_" + S.scanId;
 const chatSafe = (s) => String(s).replace(/[^\w.\-]+/g, "_").slice(0, 80);
 const chatWho = () => { if (cloudOn()) return cloudName(); const n = (S.reviewer || LS.get("ivusstudio_user_name", "") || "").trim(); return n && n !== "unspecified" ? n : "Me"; };
+function chatMyId() { return (CLOUD.user && CLOUD.user.uid) || "local"; }
+const fmtWhen = (t) => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleString([], { dateStyle: "short", timeStyle: "short" }); };
+const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(t).toLocaleDateString([], { month: "short", day: "numeric" }); };
 
-// ---------- loading ----------
-async function chatLoad() {
-  if (!S.started) return;
-  if (CHAT.caseId !== S.scanId) { CHAT.msgs = []; CHAT.ids = new Set(); CHAT.caseId = S.scanId; }
-  const id = S.scanId;
+// ---------- people & status ----------
+const AV_COLORS = ["#7c3aed", "#0891b2", "#db2777", "#d97706", "#059669", "#2563eb", "#dc2626", "#9333ea", "#0d9488", "#ca8a04"];
+function avColor(id) { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return AV_COLORS[h % AV_COLORS.length]; }
+function initials(n) { const w = String(n || "?").replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean); return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0] || "")[1] || "")).toUpperCase(); }
+function personStatus(p) { const now = Date.now(); if (!p || now - (p.seen || 0) > 90000) return "off"; return now - (p.active || 0) > 300000 ? "away" : "on"; }
+function labAvatar(p, size = 24) {
+  const st = p.status || personStatus(p);
+  return `<span class="mav" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.38)}px;background:${avColor(p.uid || p.name)}" title="${esc(p.name || "")} · ${st === "on" ? "online" : st === "away" ? "away" : "offline"}">${esc(initials(p.name))}<i class="dot ${st}"></i></span>`;
+}
+function statusText(p) {
+  const st = personStatus(p);
+  if (st === "off") return p.seen ? "offline · last seen " + ago(p.seen) : "offline";
+  const where = p.caseName ? ` · ${p.caseName}${p.frame ? " · F" + p.frame : ""}` : "";
+  return (st === "on" ? "online" : "away · idle " + ago(p.active).replace(" ago", "")) + where;
+}
+function labPeopleIn(scanId) {   // used on the Cases screen: who else has this case open
+  return [...LAB.people.values()].filter(p => p.uid !== chatMyId() && p.caseId === scanId && personStatus(p) !== "off").map(p => Object.assign({ status: personStatus(p) }, p));
+}
+function labNoteActivity() { LAB.active = Date.now(); }
+async function labBeat() {
+  if (!cloudOn()) return;
+  const f = S.started ? S.frames[S.idx] : null, uid = chatMyId();
+  const me = { uid, name: cloudName(), email: CLOUD.user.email || "", seen: Date.now(), active: LAB.active, caseId: S.started ? S.scanId : "", caseName: S.started ? S.caseName : "", frame: f ? f.num : null };
+  LAB.people.set(uid, me);
+  try { await cPutJSON(`cases/_lab/people/${uid}.json`, me); } catch (e) {}
+}
+async function labLoadPeople() {
+  if (!cloudOn()) return;
   try {
-    if (chatCloud()) {
-      const l = await FB.listAll(cref(`cases/${id}/chat`));
-      const fresh = l.items.filter(x => !CHAT.ids.has(x.name));
+    const l = await FB.listAll(cref("cases/_lab/people"));
+    const ps = await Promise.all(l.items.map(x => cJSON(x.fullPath).catch(() => null)));
+    for (const p of ps) if (p && p.uid && p.uid !== chatMyId()) LAB.people.set(p.uid, p);
+  } catch (e) {}
+}
+async function labLoadThreads() {
+  if (!cloudOn()) return;
+  const me = chatMyId(), seen = new Set(["all"]);
+  try {
+    const l = await FB.listAll(cref("cases/_lab/threads"));
+    for (const p of l.prefixes) {
+      const id = p.name;
+      if (id.startsWith("dm_")) { const mem = id.slice(3).split("_"); if (mem.includes(me)) { seen.add(id); if (!LAB.threads.has(id)) LAB.threads.set(id, { id, type: "dm", members: mem }); } }
+      else if (id.startsWith("g_")) {
+        if (!LAB.gmeta[id]) LAB.gmeta[id] = await cJSON(`cases/_lab/threads/${id}/meta.json`).catch(() => null);
+        const g = LAB.gmeta[id];
+        if (g && (g.members || []).includes(me)) { seen.add(id); LAB.threads.set(id, Object.assign(LAB.threads.get(id) || {}, { id, type: "group", name: g.name, members: g.members })); }
+      }
+    }
+  } catch (e) {}
+  if (!LAB.threads.has("all")) LAB.threads.set("all", { id: "all", type: "all", name: "Everyone" });
+  for (const id of [...LAB.threads.keys()]) if (!seen.has(id)) LAB.threads.delete(id);
+  // newest message and unread count of each thread, from the file names (<time>_<uid>.json)
+  await Promise.all([...LAB.threads.values()].map(async (t) => {
+    try {
+      const items = (await FB.listAll(cref(`cases/_lab/threads/${t.id}/msgs`))).items.map(x => { const [at, uid] = x.name.replace(/\.json$/, "").split("_"); return { at: +at, uid }; });
+      const read = +LS.get("ivusplatform_read_t_" + t.id, "0") || 0;
+      t.last = items.reduce((m, x) => Math.max(m, x.at), 0);
+      t.unread = items.filter(x => x.at > read && x.uid !== me).length;
+    } catch (e) { t.unread = t.unread || 0; }
+  }));
+  LAB.unread = [...LAB.threads.values()].reduce((s, t) => s + (t.unread || 0), 0);
+  LAB.loaded = true;
+}
+async function labTick() {
+  clearTimeout(LAB.tickT);
+  if (cloudOn()) {
+    await labBeat(); await labLoadPeople(); await labLoadThreads();
+    chatBadge();
+    if (CHAT.open) { chatRenderPeople(); if (CHAT.tab !== "case" && !CHAT.thread) chatRender(); }
+    if (!$("casesScr").classList.contains("hidden") && typeof renderCaseDetail === "function") { labChatButton(); }
+  }
+  LAB.tickT = setTimeout(labTick, CHAT.open ? 20000 : 30000);
+}
+function labChatButton() {
+  const b = $("bLabChat"); if (!b) return;
+  b.classList.toggle("hidden", !cloudOn());
+  const n = LAB.unread, bd = $("labChatBadge");
+  bd.textContent = n > 9 ? "9+" : n; bd.classList.toggle("hidden", !n);
+}
+function threadTitle(t) {
+  if (t.type === "all") return { name: "Everyone", sub: "all participants in the lab" };
+  if (t.type === "group") return { name: t.name || "Group", sub: (t.members || []).map(u => (u === chatMyId() ? "You" : ((LAB.people.get(u) || {}).name || "?").split(/[\s@]/)[0])).join(", ") };
+  const other = (t.members || []).find(u => u !== chatMyId()) || chatMyId(), p = LAB.people.get(other) || { uid: other, name: "?" };
+  return { name: p.name, sub: statusText(p), person: p };
+}
+
+// ---------- message context: the case chat or a lab thread ----------
+function chatCtx() {
+  if (CHAT.tab === "case") return { key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat`, files: `cases/${S.scanId}/chatfiles`, local: !chatCloud(), read: "ivusplatform_chatread_" + S.scanId };
+  if (!CHAT.thread) return null;
+  const id = CHAT.thread.id;
+  return { key: "t:" + id, cloud: true, msgs: `cases/_lab/threads/${id}/msgs`, files: `cases/_lab/threads/${id}/files`, local: false, read: "ivusplatform_read_t_" + id, thread: CHAT.thread };
+}
+function chatStoreOf(key) { return CHAT.store[key] || (CHAT.store[key] = { msgs: [], ids: new Set() }); }
+async function chatLoad(ctx = chatCtx()) {
+  if (!ctx || (ctx.key.startsWith("case:") && !S.started)) return;
+  const sto = chatStoreOf(ctx.key);
+  try {
+    if (ctx.cloud) {
+      const l = await FB.listAll(cref(ctx.msgs));
+      const fresh = l.items.filter(x => !sto.ids.has(x.name));
       const got = await Promise.all(fresh.map(x => cJSON(x.fullPath).then(m => (m.key = x.name, m)).catch(() => null)));
-      for (const m of got) if (m) { CHAT.ids.add(m.key); CHAT.msgs.push(m); }
+      for (const m of got) if (m && !sto.ids.has(m.key)) { sto.ids.add(m.key); sto.msgs.push(m); }
     } else {
-      const list = (await idbGet("chat_" + id).catch(() => null)) || [];
-      for (const m of list) if (!CHAT.ids.has(m.key)) { CHAT.ids.add(m.key); CHAT.msgs.push(m); }
+      const list = (await idbGet("chat_" + S.scanId).catch(() => null)) || [];
+      for (const m of list) if (!sto.ids.has(m.key)) { sto.ids.add(m.key); sto.msgs.push(m); }
     }
   } catch (e) { if (CHAT.open) chatStatus("☁ " + cErr(e)); return; }
-  if (S.scanId !== id) return;
-  CHAT.msgs.sort((a, b) => a.at - b.at);
+  sto.msgs.sort((a, b) => a.at - b.at);
   chatBadge();
-  if (CHAT.open) chatRender();
+  const cur = chatCtx();
+  if (CHAT.open && cur && cur.key === ctx.key) chatRender();
 }
-function chatUnread() { const t = +LS.get(chatReadKey(), "0") || 0; return CHAT.msgs.filter(m => m.at > t && m.uid !== chatMyId()).length; }
-function chatMyId() { return (CLOUD.user && CLOUD.user.uid) || "local"; }
+function caseUnread() {
+  if (!S.started) return 0;
+  const sto = CHAT.store["case:" + S.scanId]; if (!sto) return 0;
+  const t = +LS.get("ivusplatform_chatread_" + S.scanId, "0") || 0;
+  return sto.msgs.filter(m => m.at > t && m.uid !== chatMyId()).length;
+}
 function chatBadge() {
-  const n = chatUnread(), b = $("chatBadge");
+  const cu = caseUnread(), n = cu + (cloudOn() ? LAB.unread : 0), b = $("chatBadge");
   if (b) { b.textContent = n > 9 ? "9+" : n; b.classList.toggle("hidden", !n || CHAT.open); }
   const open = S.frames.filter(f => f.flag && f.flag.open).length, fb = $("chatFlagCount");
   if (fb) fb.textContent = open ? `🚩 ${open} open` : "🚩 Flags";
+  const tabU = { case: cu, all: (LAB.threads.get("all") || {}).unread || 0, dm: 0, grp: 0 };
+  for (const t of LAB.threads.values()) { if (t.type === "dm") tabU.dm += t.unread || 0; if (t.type === "group") tabU.grp += t.unread || 0; }
+  document.querySelectorAll("#chatTabs button").forEach(x => { const em = x.querySelector("em"), u = tabU[x.dataset.tab] || 0; em.textContent = u > 9 ? "9+" : u; em.classList.toggle("hidden", !u); });
+  labChatButton();
 }
 
 // ---------- the drawer ----------
-function chatToggle(on) {
+function chatToggle(on, tab) {
   CHAT.open = on == null ? !CHAT.open : on;
   $("chatDrawer").classList.toggle("hidden", !CHAT.open);
   $("btnChat").classList.toggle("on", CHAT.open);
   clearInterval(CHAT.poll);
   if (CHAT.open) {
-    $("chatCase").textContent = S.caseName;
-    $("chatWhere").textContent = chatCloud() ? "☁ shared with the lab" : "📱 this device only — share the case to the lab cloud to chat with the team";
-    chatSetFrameChip(); chatRender(); chatLoad();
-    CHAT.poll = setInterval(chatLoad, chatCloud() ? 12000 : 60000);
-    setTimeout(() => $("chatText").focus(), 60);
+    if (tab) CHAT.tab = tab; else if (!S.started && CHAT.tab === "case") CHAT.tab = "all";
+    $("chatBack").textContent = S.started ? "‹ Back to case" : "‹ Back to cases";
+    chatShowTab(CHAT.tab, true);
+    CHAT.poll = setInterval(() => chatLoad(), 10000);
+    if (cloudOn()) labTick();
   }
   chatBadge();
 }
+function chatShowTab(tab, keepThread) {
+  if (tab !== CHAT.tab) CHAT.linkFrame = tab === "case";   // frame link on by default only in the case chat
+  CHAT.tab = tab; if (!keepThread || tab === "case" || tab === "all") CHAT.thread = tab === "all" ? (LAB.threads.get("all") || { id: "all", type: "all", name: "Everyone" }) : (keepThread ? CHAT.thread : null);
+  if (tab === "all") CHAT.thread = LAB.threads.get("all") || { id: "all", type: "all", name: "Everyone" };
+  if ((tab === "dm" || tab === "grp") && CHAT.thread && ((tab === "dm") !== (CHAT.thread.type === "dm"))) CHAT.thread = null;
+  document.querySelectorAll("#chatTabs button").forEach(b => { b.classList.toggle("on", b.dataset.tab === tab); if (b.dataset.tab === "case") b.classList.toggle("hidden", !S.started); });
+  $("chatCase").textContent = "Case"; $("chatCase").parentElement.title = S.started ? "Chat about " + S.caseName : "";
+  const box = $("chatList"); delete box.dataset.seen;
+  chatRenderPeople(); chatSetFrameChip(); chatRender(); chatLoad();
+}
+function chatOpenThread(t) { if (CHAT.tab === "case") CHAT.linkFrame = false; CHAT.thread = t; CHAT.tab = t.type === "dm" ? "dm" : t.type === "group" ? "grp" : "all"; chatShowTab(CHAT.tab, true); setTimeout(() => $("chatText").focus(), 60); }
+function chatOpenDM(uid) {
+  const id = "dm_" + [chatMyId(), uid].sort().join("_");
+  const t = LAB.threads.get(id) || { id, type: "dm", members: [chatMyId(), uid].sort() };
+  LAB.threads.set(id, t); chatOpenThread(t);
+}
+function chatRenderPeople() {
+  const box = $("chatPeople"), on = cloudOn();
+  box.classList.toggle("hidden", !on);
+  if (!on) return;
+  const me = LAB.people.get(chatMyId()) || { uid: chatMyId(), name: cloudName(), seen: Date.now(), active: Date.now() };
+  const order = { on: 0, away: 1, off: 2 };
+  const others = [...LAB.people.values()].filter(p => p.uid !== chatMyId()).sort((a, b) => order[personStatus(a)] - order[personStatus(b)] || (b.seen || 0) - (a.seen || 0));
+  const nOn = others.filter(p => personStatus(p) === "on").length + 1;
+  $("chatWhere").textContent = `☁ shared with the lab · ${nOn} online`;
+  box.innerHTML = "";
+  for (const p of [me, ...others]) {
+    const st = personStatus(p), d = document.createElement("button"); d.className = "pp";
+    d.title = p.uid === chatMyId() ? "You" : `${p.name} — ${statusText(p)}. Click to send a direct message.`;
+    d.innerHTML = labAvatar(p, 38) + `<span class="nm"></span><small>${p.uid === chatMyId() ? "you" : st === "on" ? "online" : st === "away" ? "away" : (p.seen ? ago(p.seen) : "offline")}</small>`;
+    d.querySelector(".nm").textContent = String(p.name || "?").split(/[\s@]/)[0];
+    if (p.uid !== chatMyId()) d.onclick = () => chatOpenDM(p.uid);
+    box.appendChild(d);
+  }
+  if (!others.length) box.insertAdjacentHTML("beforeend", `<span class="lbl pp-empty">Teammates appear here once they sign in to the lab cloud.</span>`);
+}
 function chatSetFrameChip() {
-  const f = curFrame(), c = $("chatFrameChip");
-  c.textContent = "📌 F" + f.num; c.classList.toggle("on", CHAT.linkFrame);
+  const showC = S.started && (CHAT.tab === "case" || CHAT.thread);
+  const c = $("chatFrameChip"); c.classList.toggle("hidden", !S.started);
+  if (S.started) { const f = curFrame(); c.textContent = "📌 F" + f.num; }
+  c.classList.toggle("on", CHAT.linkFrame && S.started);
+  $("chatFlagBtn").classList.toggle("hidden", CHAT.tab !== "case");
+  $("chatShot").classList.toggle("hidden", !S.started);
   $("chatFlagBtn").classList.toggle("on", CHAT.flag);
-  $("chatFlagBtn").textContent = CHAT.flag ? "🚩 Flag F" + f.num + " for review" : "🚩 Flag";
-  $("chatText").placeholder = CHAT.flag ? `What needs review on F${f.num}?` : "Write a message… (Enter to send, Shift+Enter for a new line)";
+  $("chatFlagBtn").textContent = CHAT.flag && S.started ? "🚩 Flag F" + curFrame().num + " for review" : "🚩 Flag";
+  const t = CHAT.thread ? threadTitle(CHAT.thread) : null;
+  $("chatText").placeholder = CHAT.flag && S.started ? `What needs review on F${curFrame().num}?` : CHAT.tab === "case" ? `Message about ${S.caseName}…` : t ? (CHAT.tab === "all" ? "Message everyone in the lab…" : `Message ${String(t.name).split(/[\s@]/)[0]}…`) : "Write a message…";
+  void showC;
 }
 function chatStatus(t) { const s = $("chatStatus"); s.textContent = t || ""; s.classList.toggle("hidden", !t); }
-const fmtWhen = (t) => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleString([], { dateStyle: "short", timeStyle: "short" }); };
+function chatSignInPrompt() {
+  return `<div class="chat-empty">Sign in to the ☁ Lab cloud to chat with your team — Everyone, direct messages and groups need it.<br><br><button class="btn sm primary" onclick="openCloudDlg && openCloudDlg()">☁ Sign in</button></div>`;
+}
 function chatRender() {
-  const box = $("chatList"), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-  const flagged = S.frames.filter(f => f.flag && f.flag.open);
-  $("chatFilterAll").classList.toggle("on", CHAT.filter === "all"); $("chatFilterFlags").classList.toggle("on", CHAT.filter === "flags");
-  box.innerHTML = "";
-  if (CHAT.filter === "flags") {
-    if (!flagged.length) box.innerHTML = `<div class="chat-empty">No frames are flagged for review. 🚩 Flag a frame from the box below, or with the 🚩 button.</div>`;
-    for (const f of flagged) {
-      const d = document.createElement("div"); d.className = "chat-flagrow";
-      d.innerHTML = `<button class="chip flagchip">🚩 F${f.num}</button><div class="fx"><div>${esc(f.flag.note || "Needs review")}</div><div class="lbl">${esc(f.flag.by || "")} · ${fmtWhen(f.flag.at)}</div></div><button class="btn sm">✓ Resolve</button>`;
-      d.querySelector(".flagchip").onclick = () => goFrame(S.frames.indexOf(f));
-      d.querySelector(".btn").onclick = () => chatResolve(f);
-      box.appendChild(d);
-    }
-    return;
+  const box = $("chatList"), sub = $("chatSub"), comp = $("chatCompose");
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  sub.innerHTML = ""; box.innerHTML = ""; comp.classList.remove("hidden");
+  // ----- case tab -----
+  if (CHAT.tab === "case") {
+    if (!S.started) { comp.classList.add("hidden"); box.innerHTML = `<div class="chat-empty">Open a case to use its chat.</div>`; return; }
+    sub.innerHTML = `<div class="chat-subtabs"><button class="${CHAT.filter === "all" ? "on" : ""}" data-f="all">All messages</button><button class="${CHAT.filter === "flags" ? "on" : ""}" data-f="flags"><span id="chatFlagCount">🚩 Flags</span></button><span class="lbl">${chatCloud() ? "☁ shared with the lab" : "📱 this device only"}</span></div>`;
+    sub.querySelectorAll("button").forEach(b => b.onclick = () => { CHAT.filter = b.dataset.f; chatRender(); });
+    chatBadge();
+    if (CHAT.filter === "flags") { comp.classList.add("hidden"); return chatRenderFlags(box); }
+    return chatRenderMsgs(box, chatStoreOf("case:" + S.scanId).msgs, "ivusplatform_chatread_" + S.scanId, atBottom,
+      `No messages yet for this case.<br>Write a note about a frame, attach a screenshot or a file, or 🚩 flag a frame that needs review.` + (chatCloud() ? "" : "<br><br><span class='lbl'>This case is on this device only — share it to the lab cloud to chat about it with the team.</span>"));
   }
-  if (!CHAT.msgs.length) box.innerHTML = `<div class="chat-empty">No messages yet for this case.<br>Write a note about a frame, attach a screenshot or a file, or 🚩 flag a frame that needs review.</div>`;
+  if (!cloudOn()) { comp.classList.add("hidden"); box.innerHTML = chatSignInPrompt(); return; }
+  // ----- lists: Direct / Groups -----
+  if (!CHAT.thread) {
+    comp.classList.add("hidden");
+    if (CHAT.tab === "dm") return chatRenderDMList(box);
+    return chatRenderGroupList(box);
+  }
+  // ----- a thread -----
+  const t = CHAT.thread, tt = threadTitle(t);
+  if (t.type !== "all") {
+    const h = document.createElement("div"); h.className = "chat-threadhd";
+    h.innerHTML = `<button class="bk" title="Back">‹</button>${t.type === "dm" ? labAvatar(tt.person, 34) : `<span class="mgrp">${(t.members || []).slice(0, 3).map(u => labAvatar(LAB.people.get(u) || { uid: u, name: "?" }, 26)).join("")}</span>`}<div><b></b><small></small></div>`;
+    h.querySelector("b").textContent = tt.name; h.querySelector("small").textContent = tt.sub;
+    h.querySelector(".bk").onclick = () => { CHAT.thread = null; chatRender(); };
+    sub.appendChild(h);
+  }
+  chatRenderMsgs(box, chatStoreOf("t:" + t.id).msgs, "ivusplatform_read_t_" + t.id, atBottom,
+    t.type === "all" ? "No messages yet. Write to everyone in the lab." : t.type === "dm" ? `Start a conversation with ${esc(String(tt.name).split(/[\s@]/)[0])}.` : "No messages yet in this group.", t);
+}
+function chatRenderFlags(box) {
+  const flagged = S.frames.filter(f => f.flag && f.flag.open);
+  if (!flagged.length) box.innerHTML = `<div class="chat-empty">No frames are flagged for review. 🚩 Flag a frame from the box below, or with the 🚩 button.</div>`;
+  for (const f of flagged) {
+    const d = document.createElement("div"); d.className = "chat-flagrow";
+    d.innerHTML = `<button class="chip flagchip">🚩 F${f.num}</button><div class="fx"><div>${esc(f.flag.note || "Needs review")}</div><div class="lbl">${esc(f.flag.by || "")} · ${fmtWhen(f.flag.at)}</div></div><button class="btn sm">✓ Resolve</button>`;
+    d.querySelector(".flagchip").onclick = () => goFrame(S.frames.indexOf(f));
+    d.querySelector(".btn").onclick = () => chatResolve(f);
+    box.appendChild(d);
+  }
+}
+function chatRenderDMList(box) {
+  const me = chatMyId(), dms = [...LAB.threads.values()].filter(t => t.type === "dm").sort((a, b) => (b.last || 0) - (a.last || 0));
+  const talked = new Set();
+  for (const t of dms) {
+    const tt = threadTitle(t); talked.add(tt.person.uid);
+    const sto = CHAT.store["t:" + t.id], lastMsg = sto && sto.msgs[sto.msgs.length - 1];
+    const r = document.createElement("button"); r.className = "mrow";
+    r.innerHTML = labAvatar(tt.person, 36) + `<span class="t"><b></b><span class="pv"></span></span><span class="tm">${t.last ? fmtWhen(t.last) : ""}</span>${t.unread ? `<span class="u">${t.unread}</span>` : ""}`;
+    r.querySelector("b").textContent = tt.person.name;
+    r.querySelector(".pv").textContent = lastMsg ? (lastMsg.uid === me ? "You: " : "") + (lastMsg.text || (lastMsg.files.length ? "📎 attachment" : "")) : statusText(tt.person);
+    r.onclick = () => chatOpenThread(t);
+    box.appendChild(r);
+  }
+  const rest = [...LAB.people.values()].filter(p => p.uid !== me && !talked.has(p.uid));
+  if (rest.length) {
+    box.insertAdjacentHTML("beforeend", `<div class="msec">Start a conversation</div>`);
+    for (const p of rest) {
+      const r = document.createElement("button"); r.className = "mrow";
+      r.innerHTML = labAvatar(p, 36) + `<span class="t"><b></b><span class="pv"></span></span>`;
+      r.querySelector("b").textContent = p.name; r.querySelector(".pv").textContent = statusText(p);
+      r.onclick = () => chatOpenDM(p.uid); box.appendChild(r);
+    }
+  }
+  if (!dms.length && !rest.length) box.innerHTML = `<div class="chat-empty">No teammates yet. Everyone who signs in to the lab cloud appears here.</div>`;
+}
+function chatRenderGroupList(box) {
+  const nb = document.createElement("button"); nb.className = "mnew"; nb.textContent = "＋ New group"; nb.onclick = chatNewGroup; box.appendChild(nb);
+  const gs = [...LAB.threads.values()].filter(t => t.type === "group").sort((a, b) => (b.last || 0) - (a.last || 0));
+  for (const t of gs) {
+    const sto = CHAT.store["t:" + t.id], lastMsg = sto && sto.msgs[sto.msgs.length - 1];
+    const r = document.createElement("button"); r.className = "mrow";
+    r.innerHTML = `<span class="mgrp">${(t.members || []).slice(0, 3).map(u => labAvatar(LAB.people.get(u) || { uid: u, name: "?" }, 28)).join("")}</span><span class="t"><b></b><span class="pv"></span></span><span class="tm">${t.last ? fmtWhen(t.last) : ""}</span>${t.unread ? `<span class="u">${t.unread}</span>` : ""}`;
+    r.querySelector("b").textContent = t.name || "Group";
+    r.querySelector(".pv").textContent = lastMsg ? `${String(lastMsg.by).split(/[\s@]/)[0]}: ${lastMsg.text || "📎 attachment"}` : threadTitle(t).sub;
+    r.onclick = () => chatOpenThread(t); box.appendChild(r);
+  }
+  if (!gs.length) box.insertAdjacentHTML("beforeend", `<div class="chat-empty">No groups yet. Create one to chat with several teammates at once.</div>`);
+}
+function chatRenderMsgs(box, msgs, readKey, atBottom, empty, thread) {
+  if (!msgs.length) box.innerHTML = `<div class="chat-empty">${empty}</div>`;
   let lastDay = "";
-  for (const m of CHAT.msgs) {
+  for (const m of msgs) {
     const day = new Date(m.at).toDateString();
     if (day !== lastDay) { const s = document.createElement("div"); s.className = "chat-day"; s.textContent = new Date(m.at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }); box.appendChild(s); lastDay = day; }
     const mine = m.uid === chatMyId(), d = document.createElement("div");
     d.className = "chat-msg" + (mine ? " mine" : "") + (m.kind === "flag" ? " flag" : m.kind === "resolve" ? " resolve" : "");
-    const fi = m.frame != null ? S.frames.findIndex(f => f.num === m.frame) : -1;
-    d.innerHTML = `<div class="hd"><b>${esc(m.by)}</b><span class="lbl">${fmtWhen(m.at)}</span>${m.frame != null ? `<button class="chip fchip">${m.kind === "flag" ? "🚩" : m.kind === "resolve" ? "✓" : "📌"} F${m.frame}</button>` : ""}</div>` +
+    const p = LAB.people.get(m.uid) || { uid: m.uid, name: m.by };
+    const sameCase = !m.caseId || m.caseId === S.scanId;
+    d.innerHTML = `<div class="hd">${thread ? labAvatar(p, 20) : ""}<b>${esc(String(m.by).split(/[\s@]/)[0] || m.by)}</b><span class="lbl">${fmtWhen(m.at)}</span>${m.frame != null ? `<button class="chip fchip">${m.kind === "flag" ? "🚩" : m.kind === "resolve" ? "✓" : "📌"} ${!sameCase && m.caseName ? esc(m.caseName) + " · " : ""}F${m.frame}</button>` : ""}</div>` +
       (m.text ? `<div class="tx"></div>` : "") + `<div class="att"></div>`;
     if (m.text) d.querySelector(".tx").textContent = m.text;
-    const fc = d.querySelector(".fchip"); if (fc) fc.onclick = () => { if (fi >= 0) goFrame(fi); else toast(`F${m.frame} is not in this case`); };
+    const fc = d.querySelector(".fchip");
+    if (fc) fc.onclick = () => {
+      const fi = S.started && sameCase ? S.frames.findIndex(f => f.num === m.frame) : -1;
+      if (fi >= 0) { goFrame(fi); if (isPhone()) chatToggle(false); }
+      else toast(m.caseName && !sameCase ? `F${m.frame} is in ${m.caseName} — open that case to go to the frame` : `F${m.frame} is not in this case`, 5000);
+    };
     const att = d.querySelector(".att");
     for (const a of m.files || []) {
       if (/^image\//.test(a.type)) {
         const im = document.createElement("img"); im.className = "chat-img"; im.alt = a.name; im.title = a.name + " — click to enlarge";
-        chatFileURL(m, a).then(u => { if (u) im.src = u; }); im.onclick = () => chatViewImage(m, a);
+        chatFileURL(a).then(u => { if (u) im.src = u; }); im.onclick = () => chatViewImage(m, a);
         att.appendChild(im);
       } else {
         const b = document.createElement("button"); b.className = "chip filechip"; b.textContent = "📎 " + a.name + " · " + fmtBytes(a.size || 0);
-        b.onclick = async () => { const blob = await chatFileBlob(m, a); if (blob) download(a.name, blob); };
+        b.onclick = async () => { const blob = await chatFileBlob(a); if (blob) download(a.name, blob); };
         att.appendChild(b);
       }
     }
     box.appendChild(d);
   }
   if (atBottom || !box.dataset.seen) { box.scrollTop = box.scrollHeight; box.dataset.seen = "1"; }
-  if (CHAT.msgs.length) LS.set(chatReadKey(), String(CHAT.msgs[CHAT.msgs.length - 1].at));
+  if (msgs.length) {
+    LS.set(readKey, String(msgs[msgs.length - 1].at));
+    if (thread) { const t = LAB.threads.get(thread.id); if (t && t.unread) { t.unread = 0; LAB.unread = [...LAB.threads.values()].reduce((s, x) => s + (x.unread || 0), 0); } }
+    chatBadge();
+  }
+}
+
+// ---------- groups ----------
+function chatNewGroup() {
+  const others = [...LAB.people.values()].filter(p => p.uid !== chatMyId());
+  if (!others.length) { toast("No teammates yet — they appear once they sign in to the lab cloud", 5000); return; }
+  $("grpName").value = "";
+  const box = $("grpMembers"); box.innerHTML = "";
+  for (const p of others) {
+    const l = document.createElement("label"); l.className = "ck";
+    l.innerHTML = `<input type="checkbox" value="${esc(p.uid)}" />${labAvatar(p, 26)}<span class="nm"></span><span class="grow"></span><span class="lbl">${esc(statusText(p).split(" · ")[0])}</span>`;
+    l.querySelector(".nm").textContent = p.name; box.appendChild(l);
+  }
+  $("grpDlg").classList.remove("hidden"); setTimeout(() => $("grpName").focus(), 50);
+}
+async function chatCreateGroup() {
+  const name = $("grpName").value.trim(), mem = [...$("grpMembers").querySelectorAll("input:checked")].map(x => x.value);
+  if (!name) { toast("Give the group a name"); $("grpName").focus(); return; }
+  if (!mem.length) { toast("Tick at least one teammate"); return; }
+  const at = Date.now(), id = `g_${at}_${chatMyId()}`, meta = { id, type: "group", name, members: [chatMyId(), ...mem], createdBy: cloudName(), createdAt: at };
+  try { await cPutJSON(`cases/_lab/threads/${id}/meta.json`, meta); } catch (e) { toast("Could not create the group: " + cErr(e), 6000); return; }
+  LAB.gmeta[id] = meta; const t = { id, type: "group", name, members: meta.members }; LAB.threads.set(id, t);
+  $("grpDlg").classList.add("hidden"); chatOpenThread(t);
 }
 
 // ---------- attachments ----------
-async function chatFileBlob(m, a) {
+async function chatFileBlob(a) {
   try {
     if (a.path) return await FB.getBlob(cref(a.path));
     return await filesStore("readonly", (st, set) => { const q = st.get(a.local); q.onsuccess = () => set(q.result || null); });
   } catch (e) { toast("Could not get the file: " + cErr(e), 5000); return null; }
 }
-async function chatFileURL(m, a) {
+async function chatFileURL(a) {
   const k = a.path || a.local; if (CHAT.urls.has(k)) return CHAT.urls.get(k);
-  const b = await chatFileBlob(m, a); if (!b) return null;
+  const b = await chatFileBlob(a); if (!b) return null;
   const u = URL.createObjectURL(b); CHAT.urls.set(k, u); return u;
 }
 async function chatViewImage(m, a) {
-  const u = await chatFileURL(m, a); if (!u) return;
+  const u = await chatFileURL(a); if (!u) return;
   $("chatViewImg").src = u; $("chatViewName").textContent = a.name + (m.frame != null ? " · F" + m.frame : "");
-  $("chatViewSave").onclick = async () => { const b = await chatFileBlob(m, a); if (b) download(a.name, b); };
+  $("chatViewSave").onclick = async () => { const b = await chatFileBlob(a); if (b) download(a.name, b); };
   $("chatViewer").classList.remove("hidden");
 }
 function chatAddFiles(list) {
@@ -4106,18 +4610,20 @@ function chatRenderAttach() {
 
 // ---------- sending ----------
 async function chatSend() {
-  if (CHAT.busy || !S.started) return;
-  const text = $("chatText").value.trim(), f = curFrame(), flag = CHAT.flag;
+  const ctx = chatCtx();
+  if (CHAT.busy || !ctx) return;
+  const text = $("chatText").value.trim(), f = S.started ? curFrame() : null, flag = CHAT.flag && ctx.key.startsWith("case:") && f;
   if (!text && !CHAT.attach.length && !flag) return;
   CHAT.busy = true; $("chatSend").disabled = true;
   const at = Date.now(), uid = chatMyId(), key = `${at}_${uid}.json`;
-  const msg = { key, at, uid, by: chatWho(), email: (CLOUD.user && CLOUD.user.email) || "", text, kind: flag ? "flag" : "msg", frame: (CHAT.linkFrame || flag) ? f.num : null, files: [] };
+  const msg = { key, at, uid, by: chatWho(), email: (CLOUD.user && CLOUD.user.email) || "", text, kind: flag ? "flag" : "msg", frame: f && (CHAT.linkFrame || flag) ? f.num : null, files: [] };
+  if (msg.frame != null && ctx.thread) Object.assign(msg, { caseId: S.scanId, caseName: S.caseName });
   try {
     for (const [i, a] of CHAT.attach.entries()) {
       const nm = `${at}_${i}_${chatSafe(a.name)}`;
-      if (chatCloud()) {
+      if (ctx.cloud) {
         chatStatus(`Uploading ${a.name}…`);
-        const path = `cases/${S.scanId}/chatfiles/${nm}`;
+        const path = `${ctx.files}/${nm}`;
         await FB.uploadBytes(cref(path), a.file, { contentType: a.type });
         msg.files.push({ name: a.name, type: a.type, size: a.file.size, path });
       } else {
@@ -4130,16 +4636,22 @@ async function chatSend() {
       f.flag = { open: true, by: msg.by, at, note: text || "Needs review" };
       f.touchedAt = at; clearTimeout(saveT); await saveNow(); renderTimeline(); updateInfo();
     }
-    await chatStore(msg);
+    if (ctx.thread && ctx.thread.type === "dm" && !LAB.threads.get(ctx.thread.id)?.metaSaved) {
+      await cPutJSON(`cases/_lab/threads/${ctx.thread.id}/meta.json`, { id: ctx.thread.id, type: "dm", members: ctx.thread.members }).catch(() => {});
+      ctx.thread.metaSaved = true;
+    }
+    await chatStore(msg, ctx);
+    if (ctx.thread) { const t = LAB.threads.get(ctx.thread.id) || ctx.thread; t.last = at; LAB.threads.set(t.id, t); }
     $("chatText").value = ""; CHAT.attach = []; CHAT.flag = false; chatRenderAttach(); chatSetFrameChip(); chatStatus("");
     chatRender(); $("chatList").scrollTop = $("chatList").scrollHeight; chatBadge();
   } catch (e) { chatStatus("Not sent: " + cErr(e)); }
   finally { CHAT.busy = false; $("chatSend").disabled = false; }
 }
-async function chatStore(msg) {
-  if (chatCloud()) await cPutJSON(`cases/${S.scanId}/chat/${msg.key}`, msg);
+async function chatStore(msg, ctx = chatCtx()) {
+  if (ctx.cloud) await cPutJSON(`${ctx.msgs}/${msg.key}`, msg);
   else { const list = (await idbGet("chat_" + S.scanId).catch(() => null)) || []; list.push(msg); await idbSet("chat_" + S.scanId, list); }
-  if (!CHAT.ids.has(msg.key)) { CHAT.ids.add(msg.key); CHAT.msgs.push(msg); }
+  const sto = chatStoreOf(ctx.key);
+  if (!sto.ids.has(msg.key)) { sto.ids.add(msg.key); sto.msgs.push(msg); }
 }
 async function chatResolve(f) {
   if (!f.flag) return;
@@ -4147,15 +4659,15 @@ async function chatResolve(f) {
   if (note === null) return;
   f.flag = Object.assign({}, f.flag, { open: false, resolvedBy: chatWho(), resolvedAt: at });
   f.touchedAt = at; clearTimeout(saveT); await saveNow(); renderTimeline(); updateInfo();
-  await chatStore({ key: `${at}_${chatMyId()}.json`, at, uid: chatMyId(), by: chatWho(), text: note || "Flag resolved", kind: "resolve", frame: f.num, files: [] }).catch(() => {});
+  const ctx = { key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat` };
+  await chatStore({ key: `${at}_${chatMyId()}.json`, at, uid: chatMyId(), by: chatWho(), text: note || "Flag resolved", kind: "resolve", frame: f.num, files: [] }, ctx).catch(() => {});
   chatRender(); chatBadge(); toast(`✓ Flag on F${f.num} resolved`);
 }
-// quick flag from the review bar / keyboard
-function chatQuickFlag() {
+function chatQuickFlag() {   // from the review bar / Frame tab
   if (!S.started) return;
   const f = curFrame();
-  if (f.flag && f.flag.open) { chatToggle(true); CHAT.filter = "flags"; chatRender(); return; }
-  CHAT.flag = true; CHAT.linkFrame = true; chatToggle(true); chatSetFrameChip();
+  if (f.flag && f.flag.open) { CHAT.filter = "flags"; chatToggle(true, "case"); return; }
+  CHAT.flag = true; CHAT.linkFrame = true; CHAT.filter = "all"; chatToggle(true, "case");
 }
 
 // ---------- 📷 screenshots ----------
@@ -4195,28 +4707,33 @@ async function takeScreenshot() {
 // ---------- wiring ----------
 function chatInit() {
   $("btnChat").onclick = () => chatToggle();
+  $("bLabChat").onclick = () => chatToggle(true, "all");
   $("chatClose").onclick = () => chatToggle(false);
+  $("chatBack").onclick = () => chatToggle(false);
+  document.querySelectorAll("#chatTabs button").forEach(b => b.onclick = () => chatShowTab(b.dataset.tab));
   $("chatSend").onclick = chatSend;
-  $("chatText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); chatSend(); } e.stopPropagation(); });
+  $("chatText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !isPhone()) { e.preventDefault(); chatSend(); } e.stopPropagation(); });
   $("chatFrameChip").onclick = () => { CHAT.linkFrame = !CHAT.linkFrame; chatSetFrameChip(); };
   $("chatFlagBtn").onclick = () => { CHAT.flag = !CHAT.flag; if (CHAT.flag) CHAT.linkFrame = true; chatSetFrameChip(); };
   $("chatFile").onclick = () => $("chatFileIn").click();
   $("chatFileIn").onchange = (e) => { chatAddFiles([...e.target.files]); e.target.value = ""; };
   $("chatShot").onclick = async () => { const f = curFrame(), b = await screenshotBlob(!S.hide); chatAddFiles([new File([b], `${safeName(S.caseName)}_F${f.num}.png`, { type: "image/png" })]); };
-  $("chatFilterAll").onclick = () => { CHAT.filter = "all"; chatRender(); };
-  $("chatFilterFlags").onclick = () => { CHAT.filter = "flags"; chatRender(); };
   $("chatViewClose").onclick = () => $("chatViewer").classList.add("hidden");
   $("btnShot").onclick = takeScreenshot; $("shotClose").onclick = () => $("shotDlg").classList.add("hidden");
   $("rbFlag").onclick = chatQuickFlag; $("bFlagFrame").onclick = chatQuickFlag;
+  $("grpCancel").onclick = () => $("grpDlg").classList.add("hidden"); $("grpCreate").onclick = chatCreateGroup;
   const drop = $("chatDrawer");
   drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("drag"); });
   drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
   drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("drag"); if (e.dataTransfer.files.length) chatAddFiles([...e.dataTransfer.files]); });
   $("chatText").addEventListener("paste", (e) => { const fs = [...(e.clipboardData || {}).files || []]; if (fs.length) { e.preventDefault(); chatAddFiles(fs); } });
+  for (const ev of ["pointerdown", "keydown", "wheel", "touchstart"]) addEventListener(ev, labNoteActivity, { passive: true, capture: true });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { labNoteActivity(); if (cloudOn()) labTick(); } });
+  setTimeout(labTick, 2500);
 }
 // called when a case opens / closes / the frame changes
-function chatOnCaseStart() { CHAT.msgs = []; CHAT.ids = new Set(); CHAT.caseId = S.scanId; CHAT.attach = []; CHAT.flag = false; chatRenderAttach(); chatToggle(false); setTimeout(chatLoad, 1500); clearInterval(CHAT.bg); CHAT.bg = setInterval(() => { if (!CHAT.open) chatLoad(); }, 45000); }
-function chatOnCaseClose() { chatToggle(false); clearInterval(CHAT.bg); for (const u of CHAT.urls.values()) URL.revokeObjectURL(u); CHAT.urls.clear(); }
+function chatOnCaseStart() { CHAT.caseId = S.scanId; CHAT.attach = []; CHAT.flag = false; CHAT.filter = "all"; CHAT.tab = "case"; chatRenderAttach(); chatToggle(false); setTimeout(() => chatLoad({ key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat`, local: !chatCloud() }), 1500); clearInterval(CHAT.bg); CHAT.bg = setInterval(() => { if (!CHAT.open && S.started) chatLoad({ key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat`, local: !chatCloud() }); }, 45000); if (cloudOn()) setTimeout(labBeat, 2000); setTimeout(() => { if (S.started) libTouch().catch(() => {}); }, 4000); }
+function chatOnCaseClose() { chatToggle(false); clearInterval(CHAT.bg); for (const u of CHAT.urls.values()) URL.revokeObjectURL(u); CHAT.urls.clear(); CHAT.tab = "all"; if (cloudOn()) setTimeout(labBeat, 500); }
 function chatOnFrame() { if (CHAT.open) chatSetFrameChip(); }
 
 // ============================================================================
@@ -4369,7 +4886,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.28", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.29", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -4589,7 +5106,7 @@ function endIntro(instant = false) {
   intro.done = true; cancelAnimationFrame(intro.raf); hbStop();
   removeEventListener("keydown", introKey);
   LS.set("ivusstudio_skip_intro", $("skipIntro").checked ? "1" : "0");
-  showRole();
+  showCases();
   if (instant) { $("intro").classList.add("hidden"); return; }
   $("intro").classList.add("fade");
   setTimeout(() => $("intro").classList.add("hidden"), 950);
@@ -4802,7 +5319,7 @@ function startApp() {
   setTimeout(chatOnCaseStart, 0);
   const v = parseFloat($("mmpp").value);
   S.mmpp = isFinite(v) && v > 0 ? v : 0.01749253;
-  S.reviewer = $("reviewer").value.trim() || LS.get("ivusstudio_user_name", "");
+  S.reviewer = $("reviewer").value.trim() || userName();
   S.caseName = $("caseName").value.trim() || S.folderName;
   if (S.restored && !S.imported) applySaved(S.restored);
   if (S.imported) applyImport(S.imported);
@@ -5049,6 +5566,17 @@ function makeZip(entries) {
   end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
   return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
 }
+// Export ▾ — a dropdown under the button on a computer, a sheet from the bottom on a phone
+// (it lives outside the top bar, which scrolls sideways on a phone and used to cut the menu off)
+function openExportMenu() {
+  const m = $("expMenu"), sheet = isPhone();
+  $("expCase").textContent = S.caseName ? "· " + S.caseName : "";
+  m.classList.toggle("sheet", sheet); $("expBack").classList.toggle("hidden", !sheet);
+  if (!sheet) { const r = $("btnExport").getBoundingClientRect(); m.style.top = (r.bottom + 6) + "px"; m.style.left = Math.max(8, Math.min(r.left, innerWidth - 300)) + "px"; }
+  else { m.style.top = ""; m.style.left = ""; }
+  m.classList.remove("hidden");
+}
+function closeExportMenu() { $("expMenu").classList.add("hidden"); $("expBack").classList.add("hidden"); }
 function exportCSV() { const r = csvEntries(); download(`CSV_Export_${safeName(S.caseName)}_${stamp()}.zip`, makeZip(r.entries)); toast(r.msg, 4500); }
 // JSON + CSV in one .zip
 function exportBoth() {
@@ -6266,10 +6794,14 @@ function wire() {
   $("bHelpClose").onclick = () => $("helpDlg").classList.add("hidden");
   $("helpDlg").onclick = (e) => { if (e.target.id === "helpDlg") $("helpDlg").classList.add("hidden"); };
   // top
-  $("btnExport").onclick = (e) => { e.stopPropagation(); $("expMenu").classList.toggle("hidden"); };
-  document.querySelectorAll("#expMenu [data-exp]").forEach(b => b.onclick = () => { $("expMenu").classList.add("hidden"); const k = b.dataset.exp; if (k === "json") exportJSON(); else if (k === "csv") exportCSV(); else exportBoth(); });
-  document.addEventListener("click", (e) => { if (!e.target.closest(".menu-wrap")) $("expMenu").classList.add("hidden"); });
-  chatInit();
+  $("btnExport").onclick = (e) => { e.stopPropagation(); $("expMenu").classList.contains("hidden") ? openExportMenu() : closeExportMenu(); };
+  document.querySelectorAll("#expMenu [data-exp]").forEach(b => b.onclick = () => {
+    closeExportMenu(); const k = b.dataset.exp;
+    if (k === "json") exportJSON(); else if (k === "csv") exportCSV(); else if (k === "both") exportBoth(); else if (k === "stats") showStats(liveStats(), S.caseName);
+  });
+  $("expBack").onclick = closeExportMenu;
+  document.addEventListener("click", (e) => { if (!e.target.closest("#expMenu") && !e.target.closest("#btnExport")) closeExportMenu(); });
+  chatInit(); initStats();
   $("btnLater").onclick = comeBackLater; $("btnClose").onclick = askCloseCase;
   $("btnMode").onclick = () => setMode(S.mode === "review" ? "edit" : "review");
   $("btnPanel").onclick = () => toggleSheet(); $("bSheetClose").onclick = () => toggleSheet(false);
@@ -6446,6 +6978,7 @@ function askCloseCase() {
 }
 async function closeCase(backup) {
   $("closeDlg").classList.add("hidden"); $("laterDlg").classList.add("hidden"); chatOnCaseClose();
+  if (S.started && S.scanId) await libTouch().catch(() => {});   // case statistics for the Cases screen
   clearTimeout(saveT); await saveNow();
   const finished = $("closeFinished").checked; $("closeFinished").checked = false;
   if (finished) await libUpdate(S.scanId, { status: "finished" });
