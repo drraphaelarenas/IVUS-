@@ -245,6 +245,9 @@ body.phone .sheet-head .grip { width: 44px; height: 5px; border-radius: 3px; bac
 body.phone #reviewBar { bottom: 8px; left: 8px; right: 8px; transform: none; gap: 5px; padding: 6px; justify-content: space-between; }
 body.phone #reviewBar .btn { padding: 10px 11px; font-size: 14px; flex-shrink: 0; }
 body.phone #rbInfo { flex: 1; min-width: 0; font-size: 10.5px; }
+body.phone #reviewBar { flex-wrap: wrap; row-gap: 4px; }
+body.phone #rbInfo { order: -1; flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 6px; }
+body.phone #reviewBar .btn { padding: 9px 8px; font-size: 13.5px; } body.phone #reviewBar { gap: 4px; justify-content: center; } body.phone .rb-mode .btn { padding: 9px 10px; }
 body.phone #rbInfo b { font-size: 15px; }
 body.phone #btnHelp0 { display: none; }
 @media (max-height: 500px) {   /* phone in landscape: give the image the room */
@@ -318,6 +321,38 @@ body.cmp #splitPane { border-right: 2px solid #2f2d66; }
 .cmp-lbl.ed { border: 1px solid #8b5cf6; }
 #cmpDiff { position: absolute; right: 12px; top: 10px; z-index: 6; background: rgba(20,19,47,.92); border: 1px solid #34326a; border-radius: 10px; padding: 8px 10px; font: 12px Inter, sans-serif; color: #e9e7ff; line-height: 1.55; pointer-events: none; }
 #cmpDiff .hd { font-weight: 700; } #cmpDiff b { color: #fbbf24; }
+/* v1.32 painting mode */
+.rb-mode { display: inline-flex; gap: 0; } .rb-mode .btn:first-child { border-radius: 11px 0 0 11px; } .rb-mode .btn:last-child { border-radius: 0 11px 11px 0; border-left: 0; }
+#reviewBar .rb-mode .btn.on, .btn.on#bDrawFrame { background: rgba(139, 92, 246, .32); border-color: #a78bfa; color: #fff; }
+#ptLayer { position: absolute; z-index: 6; cursor: crosshair; touch-action: none; }
+#ptBar { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 8; display: flex; flex-direction: column; gap: 5px; padding: 8px 6px;
+  background: rgba(20, 19, 47, .96); border: 1px solid #4c3fa0; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+#ptBar .t { width: 38px; height: 34px; border-radius: 9px; border: 1px solid #34326a; background: #1d1b44; color: #e9e7ff; font: 700 15px Inter, sans-serif; cursor: pointer; display: grid; place-items: center; }
+#ptBar .t.on { background: #6d28d9; border-color: #c4b5fd; }
+#ptBar .t.sz i { display: block; border-radius: 50%; background: #e9e7ff; }
+#ptBar .sw { width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; border: 2px solid #34326a; cursor: pointer; }
+#ptBar .sw.on { border-color: #fff; box-shadow: 0 0 0 2px #7c3aed; }
+#ptBar .sep { height: 1px; background: #34326a; margin: 2px 0; }
+#ptNotes { position: absolute; right: 12px; top: 12px; z-index: 8; width: 270px; max-height: 60%; overflow: auto; padding: 12px; background: #14132f; border: 1px solid #4c3fa0; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+#ptNotes h4 { margin: 0 0 2px; color: #fff; font: 700 13px Inter, sans-serif; }
+#ptNotes .n { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #262457; }
+#ptNotes .n .ic { width: 22px; text-align: center; font-weight: 800; } #ptNotes .n .tx { flex: 1; font-size: 12.5px; color: #e9e7ff; }
+#ptNotes .n small { display: block; color: #8f8cc4; font-size: 11px; }
+#ptNotes .acts { margin-top: 10px; gap: 6px; flex-wrap: wrap; }
+#ptObs { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  padding: 8px 12px; background: rgba(46, 16, 101, .96); border: 1px solid #a78bfa; border-radius: 12px; color: #f5f3ff; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.4); max-width: 92%; }
+body.paint #reviewBar #rbRev, body.paint #reviewBar #rbAll { opacity: .5; }
+.pane-head { margin: 16px 2px 8px; padding: 5px 10px; border-radius: 7px; background: rgba(139, 92, 246, .14); color: #c4b5fd; font: 800 11px Inter, sans-serif; letter-spacing: .14em; }
+.pdf-pics.col { flex-direction: column; align-items: flex-start; gap: 6px; }
+.cloud-auto { margin: 8px 0 12px; padding: 10px 12px; border-radius: 10px; background: rgba(34, 211, 238, .1); border: 1px solid rgba(34, 211, 238, .45); color: #cffafe; font-size: 13px; line-height: 1.45; text-align: left; }
+@media (max-width: 760px) {
+  .rb-mode .t { display: none; }
+  body.paint #reviewBar { display: none !important; }
+  #ptBar { left: 50%; top: auto; bottom: 10px; transform: translateX(-50%); flex-direction: row; flex-wrap: wrap; justify-content: center; width: calc(100% - 20px); max-width: 520px; padding: 6px; }
+  #ptBar .t { width: 34px; height: 32px; } #ptBar .sep { width: 1px; height: 26px; margin: 0 2px; }
+  #ptNotes { left: 10px; right: 10px; width: auto; top: 8px; max-height: 34%; }
+  #ptObs { top: 8px; font-size: 12px; }
+}
 #cmpBar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #14132f; border-top: 1px solid #34326a; flex-wrap: wrap; }
 #cmpBar .grow { flex: 1; } #cmpBar b { color: #fff; font: 700 13px Inter, sans-serif; }
 body.cmp .hud { display: none; }
@@ -717,19 +752,22 @@ em.tw { font-style: normal; }
       <div id="rbInfo"></div>
       <button class="btn" id="rbRev" title="Mark this frame reviewed (R)">✓ Reviewed</button>
       <button class="btn" id="rbFlag" title="🚩 Flag this frame for review — with a note, screenshot or file">🚩</button>
-      <button class="btn" id="rbCmp" title="⧉ Compare / edit: the current segmentation frozen on the left, edit on the right">⧉ Compare / edit</button>
+      <span class="rb-mode"><button class="btn" id="rbSeg" title="✎ Edit by segmenting: the current segmentation frozen on the left, edit the tracings on the right">✎<span class="t"> Edit by segmenting</span></button><button class="btn" id="rbDraw" title="🖌 Edit by drawing (Painting mode): draw lines, arrows, circles, paint or text over the frame — saved with the frame for whoever corrects it">🖌<span class="t"> Edit by drawing</span></button></span>
       <button class="btn" id="rbAll" title="Mark every frame of the case reviewed at once">✓✓ All</button>
       <button class="btn" id="rbMore" title="Frame details, note, layers">ⓘ</button>
       <button class="btn" id="rbNext" title="Next frame">▶</button>
     </div>
+    <div id="ptLayer" class="hidden"></div>
+    <div id="ptBar" class="hidden"></div>
+    <div id="ptNotes" class="hidden"></div>
+    <div id="ptObs" class="hidden"></div>
     <div id="toast"></div>
   </div>
 
   <div id="side">
     <div class="sheet-head"><span class="grip"></span><button class="btn sm" id="bSheetClose">✕ Close</button></div>
     <div class="tabs">
-      <button data-tab="layers" class="on">Layers</button>
-      <button data-tab="build">Build</button>
+      <button data-tab="layers" class="on">Layers &amp; Build</button>
       <button data-tab="image">Image</button>
       <button data-tab="frame">Frame</button>
     </div>
@@ -750,9 +788,7 @@ em.tw { font-style: normal; }
           <div class="row"><button class="btn sm" id="bClearGuides" title="Removes every line and arc guide on this frame (curves are not touched)">Clear guides · this frame</button><button class="btn sm" id="bClearGuidesAll" title="Removes every line and arc guide on ALL frames of the case (curves are not touched)">Clear guides · all frames</button></div>
           <div class="row"><label class="chk"><input type="checkbox" id="chkDelInput" /> Delete guides after Curve Boolean</label></div>
         </div>
-      </div>
-      <!-- BUILD -->
-      <div data-pane="build" class="hidden">
+        <div class="pane-head">BUILD</div>
         <div class="card"><h4>Rest → Fibrolipid <span class="sp"></span><label class="chk"><input type="checkbox" id="pvRest" /> Preview</label></h4>
           <div class="mini" style="margin-top:0">Fills the wall left after Lumen, Calcium, Fibrosis, Lipid, Intima, Guidewire and Calcium shadow. Replaces this frame's Fibrolipid.</div>
           <div class="row"><button class="btn sm" id="bRestF">This frame</button><button class="btn sm" id="bRestA">All frames</button></div>
@@ -797,7 +833,7 @@ em.tw { font-style: normal; }
         <div class="card"><h4>This frame</h4>
           <div class="legend-key" id="frameStats"></div>
           <div class="row"><input type="text" id="frameNote" placeholder="Note for this frame…" class="grow" style="width:auto" /></div>
-          <div class="row"><button class="btn sm" id="bClearFrame">Clear all curves</button><button class="btn sm" id="bMarkDone">Mark reviewed</button><button class="btn sm" id="bFlagFrame" title="Flag this frame for review in the case chat">🚩 Flag</button><button class="btn sm" id="bCmpFrame" title="Current segmentation frozen on the left, edit on the right">⧉ Compare / edit</button><button class="btn sm" id="bMarkAll" title="Mark every frame of the case reviewed at once">✓✓ Mark all reviewed</button></div>
+          <div class="row"><button class="btn sm" id="bClearFrame">Clear all curves</button><button class="btn sm" id="bMarkDone">Mark reviewed</button><button class="btn sm" id="bFlagFrame" title="Flag this frame for review in the case chat">🚩 Flag</button><button class="btn sm" id="bCmpFrame" title="Current segmentation frozen on the left, edit on the right">✎ Edit by segmenting</button><button class="btn sm" id="bDrawFrame" title="Draw notes on this frame for whoever corrects it">🖌 Edit by drawing</button><button class="btn sm" id="bMarkAll" title="Mark every frame of the case reviewed at once">✓✓ Mark all reviewed</button></div>
         </div>
         <div class="card"><h4>Case</h4><div class="legend-key" id="caseStats"></div></div>
         <div class="card"><h4>Measurements</h4><div class="mini" id="measList">Drag with the ruler tool (M). Right-click a ruler to remove it.</div></div>
@@ -881,6 +917,7 @@ em.tw { font-style: normal; }
 <div id="cloudDlg" class="dlg hidden"><div class="start-card cloud-card">
   <img src="" data-logo="1" alt="" />
   <h2>☁ Lab cloud</h2>
+  <div id="cloudAutoNote" class="cloud-auto hidden">☁ The IVUS Platform works with the lab cloud — sign in once on this device and it stays signed in. New cases are shared with the lab automatically.</div>
   <div id="cloudBody"></div>
   <div class="dlg-btns"><button class="btn" id="cloudClose">Close</button></div>
 </div></div>
@@ -930,7 +967,7 @@ em.tw { font-style: normal; }
     <div class="field">Which frames
       <select id="pdfWhich">
         <option value="all">All frames in the range</option>
-        <option value="any">Only frames with curves</option>
+        <option value="any" selected>Only frames with curves (segmented)</option>
         <option value="lw">Only frames with Lumen + Wall</option>
         <option value="lwp">Only frames with Lumen + Wall + plaque</option>
         <option value="every">Only frames with every layer traced</option>
@@ -954,6 +991,11 @@ em.tw { font-style: normal; }
       <select id="pdfAlpha"><option value="0.10">Very light (10%)</option><option value="0.16" selected>Light (16%)</option><option value="0.25">Medium (25%)</option><option value="0.38">Strong (38%)</option></select></div>
     <div class="field">Image quality
       <select id="pdfQ"><option value="std">Standard (smaller file)</option><option value="hi">High (larger file)</option></select></div>
+  </div>
+  <div class="pdf-sub">Options</div>
+  <div class="pdf-pics col">
+    <label class="chk"><input type="checkbox" id="pdfReport" /> 📊 Add the report page first (tiles, pullback map, plaque components, research team)</label>
+    <label class="chk"><input type="checkbox" id="pdfNotes" checked /> 🖌 Include drawing notes on the frame pages</label>
   </div>
   <div class="dlg-sum" id="pdfInfo" style="margin-top:12px"></div>
   <div class="dlg-btns" style="justify-content:flex-end"><button class="btn ghost" id="pdfCancel">Cancel</button><button class="btn primary" id="pdfGo">Create PDF</button></div>
@@ -3044,6 +3086,7 @@ function pdfKeep() {
     edited: (f) => f.edited,
     unreviewed: (f) => !f.reviewed,
   }[which] || (() => true);
+  if ($("pdfNotes").checked) return (f) => keep(f) || !!(f.notes && f.notes.length);   // frames with drawing notes are always included
   return keep;
 }
 function pdfFramesSelected() {
@@ -3086,14 +3129,14 @@ function pdfInfo() {
   }
   const per = pics.length * (hi ? 0.16 : 0.055) + 0.01;
   $("pdfInfo").innerHTML = !pics.length ? `<span style="color:#fbbf24">Choose at least one picture</span>` : fr.length
-    ? `report page + <b>${fr.length}</b> frame page(s) · about ${Math.max(1, Math.round(fr.length * per))} MB · ${fr.filter(f => f.edited).length} edited, ${fr.filter(f => f.reviewed).length} reviewed`
+    ? `${$("pdfReport").checked ? "report page + " : ""}<b>${fr.length}</b> frame page(s) · about ${Math.max(1, Math.round(fr.length * per))} MB · ${fr.filter(f => f.edited).length} edited, ${fr.filter(f => f.reviewed).length} reviewed`
     : `<span style="color:#fbbf24">No frames match these options</span>`;
   $("pdfInfo").innerHTML += missing;
   $("pdfGo").disabled = !fr.length || !pics.length;
 }
 function openPdfDialog() {
   if (!S.started) return;
-  if (!$("pdfFrom").value) { $("pdfFrom").value = S.frames[0].num; $("pdfTo").value = S.frames[S.frames.length - 1].num; }
+  if (!$("pdfFrom").value) { $("pdfFrom").value = S.frames[0].num; $("pdfTo").value = S.frames[S.frames.length - 1].num; $("pdfWhich").value = "any"; }
   pdfInfo();
   $("pdfDlg").classList.remove("hidden");
 }
@@ -3104,7 +3147,7 @@ function drawFrameTo(g, f, img, size, mode, alpha = 0.16) {
   g.fillStyle = "#000"; g.fillRect(0, 0, size, size);
   const k = size / IMG;
   if (img) g.drawImage(img, 0, 0, IMG_W * k, IMG_H * k);
-  if (mode === "raw") return;
+  if (mode === "raw") { if (PDF_NOTES) drawNotesOn(g, f, p => [p[0] * k, p[1] * k], k); return; }
   g.lineJoin = "round";
   for (const c of DRAW_ORDER_CLASSES) {   // back to front: the layer drawn last shows its colour on shared borders
     for (const lp of f.curves[c.id]) {
@@ -3115,7 +3158,9 @@ function drawFrameTo(g, f, img, size, mode, alpha = 0.16) {
       g.strokeStyle = c.color; g.lineWidth = Math.max(1.2, 1.6 * k); g.stroke();
     }
   }
+  if (PDF_NOTES) drawNotesOn(g, f, p => [p[0] * k, p[1] * k], k);   // reviewers' drawing notes
 }
+let PDF_NOTES = false;
 function canvasJpeg(cv, q) {
   const b64 = cv.toDataURL("image/jpeg", q).split(",")[1], bin = atob(b64), u = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
@@ -3218,8 +3263,10 @@ async function makeReviewPdf() {
   let imgId = 0;
   const fA = frames[0].num, fB = frames[frames.length - 1].num, listed = pdfMode === "list";
   const framePages = frames.map(() => new PdfPage());
-  const reportPage = new PdfPage();
-  pages.push(reportPage, ...framePages);   // page 1 = report, then one page per frame (no thumbnail index)
+  const withReport = $("pdfReport").checked;   // optional page 1: the review report
+  PDF_NOTES = $("pdfNotes").checked;            // reviewers' drawing notes on the pictures
+  const reportPage = withReport ? new PdfPage() : null;
+  pages.push(...(withReport ? [reportPage] : []), ...framePages);
   const violet = "#5b21b6", ink = "#1f1d3a", muted = "#6b6a99";
   const header = (p, title, sub) => {
     p.rect(0, 572, 792, 40, "#120f33");
@@ -3247,7 +3294,7 @@ async function makeReviewPdf() {
       const p = framePages[i], status = f.reviewed ? "reviewed" : f.edited ? "edited" : "original";
       header(p, `Frame F${f.num}`, `${S.caseName} · page ${i + 1} of ${frames.length} (F${fA}–F${fB})`);
       // navigation links
-      const nav = [["‹ Report", reportPage], ["‹ Previous", framePages[i - 1]], ["Next ›", framePages[i + 1]]];
+      const nav = [...(withReport ? [["‹ Report", reportPage]] : []), ["‹ Previous", framePages[i - 1]], ["Next ›", framePages[i + 1]]];
       let nx = 36;
       for (const [lbl, to] of nav) {
         const w = textW(lbl, 9, true) + 14;
@@ -3281,19 +3328,22 @@ async function makeReviewPdf() {
         if (k % 4 === 3) { col++; ry = 150; } else ry -= 13;
       });
       if (f.note) p.text(36, 92, "Note: " + f.note.slice(0, 140), 8.5, ink);
+      if (PDF_NOTES && f.notes && f.notes.length) {
+        const st = f.noteState || {}, by = [...new Set(f.notes.map(n => n.by).filter(Boolean))].join(", ");
+        p.text(36, f.note ? 80 : 92, `Drawing notes: ${f.notes.length}${by ? " by " + by : ""}${st.open ? " · to correct" : st.doneBy ? " · observation done by " + st.doneBy : ""}` + (f.notes.some(n => n.text) ? " · " + f.notes.filter(n => n.text).map(n => "'" + n.text + "'").join("  ").slice(0, 110) : ""), 8.5, "#7c3aed");
+      }
       legend(p, 36, 64);
       p.text(36, 44, `Pixel size ${S.mmpp} mm · reviewer ${S.reviewer || "—"} · exported ${new Date().toLocaleString()}`, 7.5, muted);
       outline.push({ title: `F${f.num}` + (f.edited ? " · edited" : "") + (f.reviewed ? " · reviewed" : ""), page: p });
     }
-    drawReportPage(reportPage, frames, pages.length, header);
-    outline.unshift({ title: "Report", page: reportPage });
+    if (withReport) { drawReportPage(reportPage, frames, pages.length, header); outline.unshift({ title: "Report", page: reportPage }); }
     const blob = buildPdf(pages, images, outline, `IVUS Platform review - ${S.caseName} F${fA}-F${fB}`);
     download(`${safeName(S.caseName)}_Review_${listed ? frames.length + "_selected_frames" : "F" + fA + "-F" + fB}.pdf`, blob);
     $("pdfDlg").classList.add("hidden");
     toast(`Review PDF: ${frames.length} frames (${(blob.size / 1048576).toFixed(1)} MB)`, 4000);
   } catch (err) {
     $("pdfInfo").innerHTML = `<span style="color:#f87171">PDF failed: ${err.message}</span>`;
-  } finally { $("pdfGo").disabled = false; }
+  } finally { $("pdfGo").disabled = false; PDF_NOTES = false; }
 }
 
 // ---------- page 1: the review report ----------
@@ -3802,6 +3852,7 @@ function cloudInit() {
     CLOUD.st.maxOperationRetryTime = 60000; CLOUD.st.maxUploadRetryTime = 300000;
     FB.onAuthStateChanged(CLOUD.auth, (u) => {
       CLOUD.user = u; CLOUD.listed = false; CLOUD.cases = []; CLOUD.listErr = "";
+      if (u && CLOUD.autoDlg) { CLOUD.autoDlg = false; $("cloudDlg").classList.add("hidden"); toast(`☁ Signed in to the lab cloud as ${u.email || u.displayName || "you"} — new cases are shared with the lab`, 4500); }
       updateCloudUI(); renderCloudDlg();
       CLOUD.authSeen = true; if (CLOUD.authReady) { CLOUD.authReady(); CLOUD.authReady = null; }
       if (PENDING_OPEN && cloudOn() && !OPENING_LINK) { $("cloudDlg").classList.add("hidden"); tryOpenPending(); }   // only if the link is not already being opened
@@ -3822,7 +3873,18 @@ function updateCloudUI() {
 }
 
 // ---------- sign-in dialog ----------
-function openCloudDlg() { renderCloudDlg(); $("cloudDlg").classList.remove("hidden"); }
+function openCloudDlg(auto) { auto = auto === true;
+  CLOUD.autoDlg = auto; $("cloudAutoNote").classList.toggle("hidden", !auto);
+  renderCloudDlg(); $("cloudDlg").classList.remove("hidden");
+}
+// v1.32: the lab cloud is on by default — after the intro, anyone not signed in on this device gets the sign-in
+async function cloudAutoSignIn() {
+  if (!cloudPossible() || !cloudCfg()) return;
+  for (let i = 0; i < 40 && !CLOUD.authSeen; i++) await new Promise(r => setTimeout(r, 200));
+  if (!CLOUD.authSeen || CLOUD.user || PENDING_OPEN || S.started) return;
+  if (!$("cloudDlg").classList.contains("hidden")) return;
+  openCloudDlg(true);
+}
 function renderCloudDlg() {
   const box = $("cloudBody"); if (!box) return;
   const cfg = cloudCfg();
@@ -4147,7 +4209,7 @@ function applyRemoteFrames(merged, mine) {   // put the frames that teammates ch
     if (i === S.idx && (S.drag || S.draw)) continue;
     const f = S.frames[i];
     f.curves = Object.assign(emptyCurves(), d.curves || {});
-    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0, flag: d.flag || null, editedBy: d.editedBy || "", reviewedBy: d.reviewedBy || "" });
+    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0, flag: d.flag || null, editedBy: d.editedBy || "", reviewedBy: d.reviewedBy || "", notes: d.notes || [], noteState: d.noteState || null });
     if (merged.guides && merged.guides[k]) S.guides[k] = merged.guides[k];
     n++;
   }
@@ -4864,6 +4926,7 @@ function cmpTake() { if (!CMP.snap.has(S.idx)) CMP.snap.set(S.idx, cmpSnapOf(cur
 function cmpChanged(i = S.idx) { const s = CMP.snap.get(i); return !!s && JSON.stringify(s.curves) !== JSON.stringify(S.frames[i].curves); }
 function startCompare() {
   if (!S.started || CMP.on) return;
+  if (PT.on) stopPaint();
   CMP.on = true; CMP.snap.clear();
   CMP.prev = { mode: S.mode, split: S.split, side: S.splitSide, frac: S.splitFrac };
   if (dcm.popup && !dcm.popup.closed) { /* the DICOM window stays as it is */ }
@@ -4874,7 +4937,7 @@ function startCompare() {
   cmpTake();
   if (S.mode !== "edit") setMode("edit"); else setTimeout(() => { layoutSplit(); fitView(); }, 30);
   setTimeout(() => { layoutSplit(); fitView(); cmpUpdate(); }, 60);
-  toast("⧉ Left: the current segmentation (frozen). Right: edit any tracing.", 4000);
+  toast("⧉ Left: the current segmentation (frozen). Right: edit any tracing.", 4000); ptModeButtons();
 }
 function closeCompare() {
   if (!CMP.on) return;
@@ -4886,6 +4949,7 @@ function closeCompare() {
   S.splitSide = p.side || "right"; S.splitFrac = p.frac || 0.5;
   if (p.split) { S.split = true; layoutSplit(); fitView(); renderDicom(); } else setSplit(false);
   setMode(p.mode === "review" ? "review" : "edit");
+  ptModeButtons();
   if (kept.length) toast(`Your edits are kept (${kept.map(i => "F" + S.frames[i].num).join(", ")}) — not marked reviewed`, 5000);
 }
 function cmpOnFrame() { if (!CMP.on) return; cmpTake(); cmpUpdate(); }
@@ -5127,7 +5191,7 @@ async function qvGo(step) {
   QV.i = Math.max(0, Math.min(QV.nums.length - 1, QV.i + step)); QV.undo = null; await qvLoad();
 }
 function initReview2() {
-  $("rbCmp").onclick = startCompare; $("bCmpFrame").onclick = startCompare;
+  $("bCmpFrame").onclick = startCompare;
   $("cmpClose").onclick = closeCompare; $("cmpDiscard").onclick = cmpDiscard; $("cmpOk").onclick = cmpOK; $("cmpApply").onclick = cmpApply;
   $("cmpPrev").onclick = () => { if (S.idx > 0) goFrame(S.idx - 1); }; $("cmpNext").onclick = () => { if (S.idx < S.frames.length - 1) goFrame(S.idx + 1); };
   $("tagBack").onclick = closeTagMenu;
@@ -5141,6 +5205,202 @@ function initReview2() {
   const c = $("qvCv"); for (const ev of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) c.addEventListener(ev, qvPointer);
   addEventListener("resize", () => { if (!$("qv").classList.contains("hidden")) qvDraw(); });
   $("btnReturn").onclick = goBackToReturn;
+}
+
+// ============================================================================
+// IVUS Platform v1.32 — 🖌 Edit by drawing (Painting mode)
+// Reviewers draw on a frame (pen, line, arrow, circle, rectangle, paint, text, eraser) without touching
+// the tracings. The drawings are saved with the frame (frames[f0].notes, synced like tracings) and the
+// frame is flagged for correction; whoever corrects it sees the notes and presses “✓ Observation done”.
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const PT = { on: false, tool: "pen", color: "#ef4444", size: 2, cur: null, hide: false };
+const PT_COLORS = ["#ef4444", "#facc15", "#22d3ee", "#ffffff"];
+const PT_SIZES = [2, 4, 7];
+const PT_ICON = { pen: "✏️", line: "／", arrow: "↗", circle: "◯", rect: "▭", paint: "🖍", text: "T" };
+const PT_NAME = { pen: "Pen", line: "Line", arrow: "Arrow", circle: "Circle", rect: "Rectangle", paint: "Paint", text: "Text" };
+const notesOf = (f) => (f && f.notes) || [];
+const notesOpen = (f) => !!(f && f.noteState && f.noteState.open && notesOf(f).length);
+
+// ---------- drawing the notes (screen canvas, PDF pictures) ----------
+function drawNotesOn(g, f, map, k) {
+  const ns = notesOf(f); if (!ns.length) return;
+  g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.setLineDash([]);
+  for (const n of ns) {
+    const w = (PT_SIZES[n.size] || 2) * 1.6 * Math.max(0.6, Math.min(2, k)), P = n.pts.map(map);
+    g.strokeStyle = n.color; g.fillStyle = n.color;
+    if (n.type === "paint") { g.globalAlpha = 0.38; g.lineWidth = w * 4.5; } else { g.globalAlpha = 1; g.lineWidth = w; }
+    if (n.type === "text") {
+      const fs = Math.round((12 + 4 * n.size) * Math.max(0.7, Math.min(1.8, k)));
+      g.font = `700 ${fs}px Inter, Helvetica, sans-serif`; g.lineWidth = Math.max(2, fs / 5); g.strokeStyle = "rgba(0,0,0,.75)";
+      g.strokeText(n.text, P[0][0], P[0][1]); g.fillStyle = n.color; g.fillText(n.text, P[0][0], P[0][1]);
+      continue;
+    }
+    g.beginPath();
+    if (n.type === "pen" || n.type === "paint") P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+    else if (n.type === "line" || n.type === "arrow") { g.moveTo(P[0][0], P[0][1]); g.lineTo(P[1][0], P[1][1]); }
+    else if (n.type === "rect") g.rect(Math.min(P[0][0], P[1][0]), Math.min(P[0][1], P[1][1]), Math.abs(P[1][0] - P[0][0]), Math.abs(P[1][1] - P[0][1]));
+    else if (n.type === "circle") g.ellipse((P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2, Math.abs(P[1][0] - P[0][0]) / 2 + 0.5, Math.abs(P[1][1] - P[0][1]) / 2 + 0.5, 0, 0, Math.PI * 2);
+    g.stroke();
+    if (n.type === "arrow") {
+      const a = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]), h = 6 + w * 2.4;
+      g.beginPath(); g.moveTo(P[1][0], P[1][1]); g.lineTo(P[1][0] - h * Math.cos(a - 0.45), P[1][1] - h * Math.sin(a - 0.45));
+      g.moveTo(P[1][0], P[1][1]); g.lineTo(P[1][0] - h * Math.cos(a + 0.45), P[1][1] - h * Math.sin(a + 0.45)); g.stroke();
+    }
+  }
+  g.restore();
+}
+function drawNotesScreen(g) {
+  if (!S.started) return;
+  const f = curFrame();
+  const show = PT.on || (notesOpen(f) && !PT.hide);
+  if (!show) return;
+  const tmp = PT.cur ? Object.assign({}, f, { notes: [...notesOf(f), PT.cur] }) : f;
+  drawNotesOn(g, tmp, toScr, S.view.s);
+}
+
+// ---------- painting mode ----------
+function startPaint() {
+  if (!S.started) return;
+  if (CMP.on) closeCompare();
+  PT.on = true; PT.hide = false;
+  document.body.classList.add("paint");
+  $("ptBar").classList.remove("hidden"); $("ptNotes").classList.remove("hidden"); $("ptLayer").classList.remove("hidden");
+  ptPlaceLayer(); ptRenderBar(); ptRenderNotes(); ptModeButtons(); render(); ptBanner();
+  toast("🖌 Drawing mode — your drawings are saved with this frame; the tracings are not changed", 4000);
+}
+function stopPaint() {
+  if (!PT.on) return;
+  PT.on = false; PT.cur = null;
+  document.body.classList.remove("paint");
+  for (const id of ["ptBar", "ptNotes", "ptLayer"]) $(id).classList.add("hidden");
+  ptModeButtons(); render(); ptBanner();
+}
+function ptModeButtons() {
+  $("rbSeg").classList.toggle("on", CMP.on); $("rbDraw").classList.toggle("on", PT.on);
+}
+function ptPlaceLayer() {
+  const L = $("ptLayer");
+  L.style.left = cv.offsetLeft + "px"; L.style.top = cv.offsetTop + "px"; L.style.width = cv.clientWidth + "px"; L.style.height = cv.clientHeight + "px";
+}
+function ptRenderBar() {
+  const b = $("ptBar");
+  b.innerHTML = Object.keys(PT_ICON).map(t => `<button class="t${PT.tool === t ? " on" : ""}" data-t="${t}" title="${PT_NAME[t]}">${PT_ICON[t]}</button>`).join("") +
+    `<button class="t${PT.tool === "erase" ? " on" : ""}" data-t="erase" title="Eraser — click a drawing to remove it">⌫</button><div class="sep"></div>` +
+    PT_COLORS.map(c => `<button class="sw${PT.color === c ? " on" : ""}" data-c="${c}" style="background:${c}" title="Colour"></button>`).join("") +
+    `<div class="sep"></div>` + PT_SIZES.map((s, i) => `<button class="t sz${PT.size === i ? " on" : ""}" data-s="${i}" title="Size"><i style="width:${4 + i * 4}px;height:${4 + i * 4}px"></i></button>`).join("") +
+    `<div class="sep"></div><button class="t" data-a="undo" title="Undo the last drawing">↶</button><button class="t" data-a="close" title="Leave drawing mode">✕</button>`;
+  b.querySelectorAll("[data-t]").forEach(x => x.onclick = () => { PT.tool = x.dataset.t; ptRenderBar(); });
+  b.querySelectorAll("[data-c]").forEach(x => x.onclick = () => { PT.color = x.dataset.c; ptRenderBar(); });
+  b.querySelectorAll("[data-s]").forEach(x => x.onclick = () => { PT.size = +x.dataset.s; ptRenderBar(); });
+  b.querySelector('[data-a="undo"]').onclick = ptUndo; b.querySelector('[data-a="close"]').onclick = stopPaint;
+}
+function ptRenderNotes() {
+  const f = curFrame(), ns = notesOf(f), box = $("ptNotes");
+  const st = f.noteState || {};
+  box.innerHTML = `<h4>🖌 Drawing notes · F${f.num}</h4><div class="lbl">Saved with this frame — whoever corrects it sees them</div>` +
+    (ns.length ? ns.map((n, i) => `<div class="n"><span class="ic" style="color:${n.color}">${n.type === "text" ? "T" : PT_ICON[n.type] || "•"}</span><div class="tx">${esc(PT_NAME[n.type] || n.type)}${n.text ? ` · “${esc(n.text)}”` : ""}<small>${esc(n.by || "")} · ${new Date(n.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small></div><button class="btn sm ghost" data-del="${i}" title="Remove">✕</button></div>`).join("")
+      : `<div class="lbl" style="margin-top:8px">Nothing drawn yet. Pick a tool on the left and draw on the frame.</div>`) +
+    `<div class="row acts">${st.open ? `<span class="lbl">🚩 flagged for correction${st.by ? " by " + esc(st.by) : ""}</span>` : `<button class="btn sm primary" id="ptFlag"${ns.length ? "" : " disabled"}>✓ Save notes &amp; flag for correction</button>`}<button class="btn sm" id="ptClear"${ns.length ? "" : " disabled"}>Clear all</button></div>`;
+  box.querySelectorAll("[data-del]").forEach(x => x.onclick = () => { f.notes.splice(+x.dataset.del, 1); ptChanged(f); });
+  const fl = $("ptFlag"); if (fl) fl.onclick = ptFlagForCorrection;
+  $("ptClear").onclick = async () => { if (await ask(`Remove all ${ns.length} drawing note(s) on F${f.num}?`, "Remove")) { f.notes = []; if (f.noteState) f.noteState.open = false; ptChanged(f); } };
+}
+function ptChanged(f) {
+  f.touchedAt = Date.now(); scheduleSave(); render(); ptRenderNotes(); updateInfo(); renderTimeline(); ptBanner();
+}
+function ptUndo() { const f = curFrame(); if (!notesOf(f).length) return; f.notes.pop(); ptChanged(f); }
+async function ptFlagForCorrection() {
+  const f = curFrame(), n = notesOf(f).length; if (!n) return;
+  const now = Date.now(), who = whoAmI();
+  f.noteState = { open: true, by: who, at: now };
+  f.flag = { open: true, by: who, at: now, note: `🖌 ${n} drawing note${n > 1 ? "s" : ""} — please correct` };
+  ptChanged(f); clearTimeout(saveT); await saveNow();
+  try { await chatStore({ key: `${now}_${chatMyId()}.json`, at: now, uid: chatMyId(), by: who, text: `🖌 ${n} drawing note${n > 1 ? "s" : ""} on this frame — please correct`, kind: "flag", frame: f.num, files: [] }, { key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat` }); } catch (e) {}
+  toast(`🚩 F${f.num} flagged for correction with ${n} drawing note${n > 1 ? "s" : ""}`, 4000);
+}
+async function ptObservationDone() {
+  const f = curFrame(); if (!notesOpen(f)) return;
+  const now = Date.now(), who = whoAmI();
+  f.noteState = Object.assign({}, f.noteState, { open: false, doneBy: who, doneAt: now });
+  if (f.flag && f.flag.open && /^🖌/.test(f.flag.note || "")) f.flag = Object.assign({}, f.flag, { open: false, resolvedBy: who, resolvedAt: now });
+  ptChanged(f); clearTimeout(saveT); await saveNow();
+  try { await chatStore({ key: `${now}_${chatMyId()}.json`, at: now, uid: chatMyId(), by: who, text: "Drawing notes addressed — observation done", kind: "resolve", frame: f.num, files: [] }, { key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat` }); } catch (e) {}
+  toast(`✓ Observation done on F${f.num}`);
+}
+// banner for whoever corrects the frame
+function ptBanner() {
+  const b = $("ptObs"); if (!b || !S.started) return;
+  const f = curFrame(), on = notesOpen(f) && !PT.on;
+  b.classList.toggle("hidden", !on);
+  if (!on) return;
+  const n = notesOf(f).length, by = (f.noteState && f.noteState.by) || (f.notes[0] && f.notes[0].by) || "A reviewer";
+  b.innerHTML = `🖌 <b>${esc(String(by).split(/[\s@]/)[0])} left ${n} drawing note${n > 1 ? "s" : ""} on F${f.num}</b><span class="lbl">correct the tracing, then</span>` +
+    `<button class="btn sm primary" id="ptDone">✓ Observation done</button><button class="btn sm" id="ptHide">${PT.hide ? "👁 Show notes" : "👁 Hide notes"}</button>`;
+  $("ptDone").onclick = ptObservationDone;
+  $("ptHide").onclick = () => { PT.hide = !PT.hide; render(); ptBanner(); };
+}
+function ptOnFrame() { PT.cur = null; if (PT.on) ptRenderNotes(); ptBanner(); }
+
+// ---------- pointer input on the layer above the canvas ----------
+function ptEvt(e) { const r = cv.getBoundingClientRect(); return toImg(e.clientX - r.left, e.clientY - r.top); }
+function ptNear(f, p) {   // the drawing closest to p (image px), for the eraser
+  let best = -1, bd = 14 / S.view.s;
+  notesOf(f).forEach((n, i) => {
+    let d = Infinity;
+    const P = n.type === "circle" || n.type === "rect" ? (() => { const [a, b] = n.pts; return [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]], [a[0], a[1]]]; })() : n.pts;
+    if (P.length === 1) d = Math.hypot(P[0][0] - p[0], P[0][1] - p[1]) - 10;
+    for (let k = 1; k < P.length; k++) d = Math.min(d, segDist(p, P[k - 1], P[k]));
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L));
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+async function ptDown(e) {
+  if (!PT.on || e.button > 0) return;
+  e.preventDefault();
+  const f = curFrame(), p = ptEvt(e);
+  if (PT.tool === "erase") { const i = ptNear(f, p); if (i >= 0) { f.notes.splice(i, 1); ptChanged(f); } return; }
+  if (PT.tool === "text") {
+    const t = await askText("Text to place on the frame:", "", "Add");
+    if (!t || !t.trim()) return;
+    f.notes = notesOf(f).concat([{ type: "text", color: PT.color, size: PT.size, pts: [p], text: t.trim().slice(0, 120), by: whoAmI(), at: Date.now() }]);
+    ptChanged(f); return;
+  }
+  PT.cur = { type: PT.tool, color: PT.color, size: PT.size, pts: PT.tool === "pen" || PT.tool === "paint" ? [p] : [p, p], by: whoAmI(), at: Date.now() };
+  $("ptLayer").setPointerCapture(e.pointerId);
+  render();
+}
+function ptMove(e) {
+  if (!PT.cur) return;
+  const p = ptEvt(e), c = PT.cur;
+  if (c.type === "pen" || c.type === "paint") { const q = c.pts[c.pts.length - 1]; if (Math.hypot(q[0] - p[0], q[1] - p[1]) * S.view.s > 2) c.pts.push(p); }
+  else c.pts[1] = p;
+  render();
+}
+function ptUp() {
+  const c = PT.cur; if (!c) return;
+  PT.cur = null;
+  const f = curFrame(), P = c.pts, span = Math.hypot(P[P.length - 1][0] - P[0][0], P[P.length - 1][1] - P[0][1]) * S.view.s;
+  if ((c.type === "pen" || c.type === "paint") ? P.length < 2 : span < 4) { render(); return; }
+  c.pts = c.pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]);
+  f.notes = notesOf(f).concat([c]);
+  ptChanged(f);
+}
+function initPaint() {
+  const L = $("ptLayer");
+  L.addEventListener("pointerdown", ptDown); L.addEventListener("pointermove", ptMove);
+  L.addEventListener("pointerup", ptUp); L.addEventListener("pointercancel", ptUp);
+  L.addEventListener("wheel", (e) => { e.preventDefault(); cv.dispatchEvent(new WheelEvent("wheel", e)); }, { passive: false });
+  L.addEventListener("contextmenu", (e) => e.preventDefault());
+  $("rbDraw").onclick = () => PT.on ? stopPaint() : startPaint();
+  $("rbSeg").onclick = () => { if (PT.on) stopPaint(); CMP.on ? closeCompare() : startCompare(); ptModeButtons(); };
+  $("bDrawFrame").onclick = () => PT.on ? stopPaint() : startPaint();
+  addEventListener("resize", () => { if (PT.on) setTimeout(ptPlaceLayer, 60); });
 }
 
 // ============================================================================
@@ -5293,7 +5553,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.31", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.32", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -5513,7 +5773,7 @@ function endIntro(instant = false) {
   intro.done = true; cancelAnimationFrame(intro.raf); hbStop();
   removeEventListener("keydown", introKey);
   LS.set("ivusstudio_skip_intro", $("skipIntro").checked ? "1" : "0");
-  showCases();
+  showCases(); cloudAutoSignIn();
   if (instant) { $("intro").classList.add("hidden"); return; }
   $("intro").classList.add("fade");
   setTimeout(() => $("intro").classList.add("hidden"), 950);
@@ -5742,7 +6002,7 @@ function startApp() {
   updateRecent();
   const fromLib = S.fromLibrary; S.fromLibrary = false;
   setTimeout(saveCaseToLibrary, 400);   // keep frames + DICOM on this device: next time the case opens with one click
-  if (!fromLib && cloudOn() && $("shareCloud").checked) setTimeout(cloudUploadCurrent, 1500);   // new case: share it with the lab
+  if (!fromLib && cloudOn()) setTimeout(cloudUploadCurrent, 1500);   // v1.32: new cases are always shared with the lab   // new case: share it with the lab
   else if (fromLib && cloudOn() && !CLOUD.id) libGet().then(l => { const e = l.find(x => x.scanId === S.scanId); if (e && e.cloudId && S.scanId === e.scanId) cloudLink(e.cloudId); });
   if (dcm.meta) { $("dicomCard").classList.remove("collapsed"); renderDicom(); }
   toast("Welcome to IVUS Platform — press ? for keys");
@@ -5770,8 +6030,8 @@ function stateObject() {   // everything that is saved for a case (auto-save, an
   const frames = {};
   for (const f of S.frames) {
     const has = CLASSES.some(c => f.curves[c.id].length);
-    if (!has && !f.edited && !f.note && !f.reviewed && !f.touchedAt && !f.flag) continue;
-    frames[f.f0] = { curves: f.curves, edited: f.edited, classes: f.classes, note: f.note, reviewed: f.reviewed, editedAt: f.editedAt, touchedAt: f.touchedAt || 0, reviewedAt: f.reviewedAt || 0, flag: f.flag || null, editedBy: f.editedBy || "", reviewedBy: f.reviewedBy || "" };
+    if (!has && !f.edited && !f.note && !f.reviewed && !f.touchedAt && !f.flag && !(f.notes && f.notes.length)) continue;
+    frames[f.f0] = { curves: f.curves, edited: f.edited, classes: f.classes, note: f.note, reviewed: f.reviewed, editedAt: f.editedAt, touchedAt: f.touchedAt || 0, reviewedAt: f.reviewedAt || 0, flag: f.flag || null, editedBy: f.editedBy || "", reviewedBy: f.reviewedBy || "", notes: f.notes || [], noteState: f.noteState || null };
   }
   const guides = {}; for (const k in S.guides) if (S.guides[k].length) guides[k] = S.guides[k];
   return { frames, guides, measures: S.measures, editOrder: S.editOrder.map(i => S.frames[i].f0), mmpp: S.mmpp, reviewer: S.reviewer, caseName: S.caseName, savedAt: Date.now() };
@@ -5792,7 +6052,7 @@ function applySaved(sv) {
     const i = idxByF0(+k); if (i < 0) continue;
     const f = S.frames[i], d = sv.frames[k];
     f.curves = Object.assign(emptyCurves(), d.curves || {});
-    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0, flag: d.flag || null, editedBy: d.editedBy || "", reviewedBy: d.reviewedBy || "" });
+    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0, flag: d.flag || null, editedBy: d.editedBy || "", reviewedBy: d.reviewedBy || "", notes: d.notes || [], noteState: d.noteState || null });
   }
   S.guides = sv.guides || {}; S.measures = sv.measures || {};
   S.editOrder = (sv.editOrder || []).map(idxByF0).filter(i => i >= 0);
@@ -6050,6 +6310,7 @@ function goFrame(i) {
   const f = curFrame();
   ensureImage(f);
   if (CMP.on) setTimeout(cmpOnFrame, 0);
+  setTimeout(ptOnFrame, 0);
   for (const d of [1, -1, 2, 3]) { const g = S.frames[i + d]; if (g) ensureImage(g); }
   $("frameNote").value = f.note || "";
   updateInfo(); render(); renderTimeline(); renderDicom(); chatOnFrame();
@@ -6059,7 +6320,7 @@ function updateInfo() {
   $("fLbl").textContent = "F" + f.num;
   $("fPos").textContent = (S.idx + 1) + " / " + S.frames.length;
   const st = $("fState");
-  st.textContent = (f.flag && f.flag.open ? "🚩 " : "") + (f.reviewed ? "reviewed" : f.edited ? "edited" : "original");
+  st.textContent = notesOpen(f) ? `🖌 ${notesOf(f).length} to fix` : (f.flag && f.flag.open ? "🚩 " : "") + (f.reviewed ? "reviewed" : f.edited ? "edited" : "original");
   st.title = f.flag && f.flag.open ? "Flagged for review by " + (f.flag.by || "?") + ": " + (f.flag.note || "") : "";
   st.classList.toggle("edited", f.edited || f.reviewed);
   $("hudCls").textContent = clsMeta(S.active).label;
@@ -6264,6 +6525,8 @@ function render() {
   // push brush
   if (S.tool === "push" && S.mouse) { g.beginPath(); g.arc(S.mouse[0], S.mouse[1], S.brushR, 0, Math.PI * 2); g.strokeStyle = "rgba(255,255,255,.6)"; g.setLineDash([3, 3]); g.lineWidth = 1; g.stroke(); g.setLineDash([]); }
   $("hudZoom").textContent = Math.round(v.s * 100) + "%";
+  drawNotesScreen(g);
+  if (PT.on) ptPlaceLayer();
   if (CMP.on) drawCmpRef();
 }
 function drawInProgress(g) {
@@ -7211,7 +7474,7 @@ function wire() {
   });
   $("expBack").onclick = closeExportMenu;
   document.addEventListener("click", (e) => { if (!e.target.closest("#expMenu") && !e.target.closest("#btnExport")) closeExportMenu(); });
-  chatInit(); initStats(); initReview2();
+  chatInit(); initStats(); initReview2(); initPaint();
   $("btnLater").onclick = comeBackLater; $("btnClose").onclick = askCloseCase;
   $("btnMode").onclick = () => setMode(S.mode === "review" ? "edit" : "review");
   $("btnPanel").onclick = () => toggleSheet(); $("bSheetClose").onclick = () => toggleSheet(false);
@@ -7332,7 +7595,7 @@ function wire() {
   $("btnPdf").onclick = openPdfDialog;
   $("pdfCancel").onclick = () => $("pdfDlg").classList.add("hidden");
   $("pdfAll").onclick = () => { $("pdfFrom").value = S.frames[0].num; $("pdfTo").value = S.frames[S.frames.length - 1].num; pdfInfo(); };
-  for (const id of ["pdfFrom", "pdfTo", "pdfWhich", "pdfStep", "pdfStepN", "pdfPicRaw", "pdfPicLines", "pdfPicFill", "pdfAlpha", "pdfQ"]) $(id).oninput = $(id).onchange = pdfInfo;
+  for (const id of ["pdfFrom", "pdfTo", "pdfWhich", "pdfStep", "pdfStepN", "pdfPicRaw", "pdfPicLines", "pdfPicFill", "pdfAlpha", "pdfQ", "pdfReport", "pdfNotes"]) $(id).oninput = $(id).onchange = pdfInfo;
   $("pdfGo").onclick = makeReviewPdf;
   document.querySelectorAll(".pdf-mode button").forEach(b => b.onclick = () => setPdfMode(b.dataset.pm));
   $("pdfList").oninput = pdfInfo;
@@ -7434,8 +7697,8 @@ async function closeCase(backup) {
   initCases();
   cloudInit();
   $("caseLbl").onclick = () => { if (S.started) renameCase(S.scanId, S.caseName, !!CLOUD.id); };
-  $("bCloud").onclick = openCloudDlg; $("cloudClose").onclick = () => $("cloudDlg").classList.add("hidden");
-  $("shareCloudRow").classList.toggle("hidden", !cloudPossible());
+  $("bCloud").onclick = () => openCloudDlg(); $("cloudClose").onclick = () => $("cloudDlg").classList.add("hidden");
+  $("shareCloudRow").classList.add("hidden");
   $("loopTgt").value = LS.get("ivusstudio_loop_tgt", "dicom"); $("loopMode").value = LOOP.mode = LS.get("ivusstudio_loop_mode", "rock");
   loopSetFps(parseInt(LS.get("ivusstudio_loop_fps", "8"), 10) || 8);
   if (IN_FRAME) $("bDcmPop").classList.add("hidden");   // separate windows are blocked inside embedded pages
