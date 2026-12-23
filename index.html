@@ -309,6 +309,42 @@ body.phone #banner { bottom: 76px; font-size: 11.5px; }
 .menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: #e9e7ff; font: 600 13px Inter, system-ui, sans-serif; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
 .menu button:hover { background: rgba(124,58,237,.3); }
 .menu button small { display: block; font-weight: 400; color: #9a98c8; font-size: 11.5px; margin-top: 2px; }
+/* v1.30: compare / edit */
+#cmpRefCv { display: none; position: absolute; inset: 0; }
+body.cmp #cmpRefCv { display: block; } body.cmp #dcmSplitCv, body.cmp #splitPane .split-tools { display: none; }
+body.cmp #splitPane { border-right: 2px solid #2f2d66; }
+.cmp-lbl { position: absolute; top: 10px; left: 12px; z-index: 6; font: 800 14px Inter, sans-serif; color: #fff; background: rgba(0,0,0,.6); padding: 6px 10px; border-radius: 9px; pointer-events: none; }
+.cmp-lbl small { display: block; font: 500 11px Inter, sans-serif; color: #c9c7ef; }
+.cmp-lbl.ed { border: 1px solid #8b5cf6; }
+#cmpDiff { position: absolute; right: 12px; top: 10px; z-index: 6; background: rgba(20,19,47,.92); border: 1px solid #34326a; border-radius: 10px; padding: 8px 10px; font: 12px Inter, sans-serif; color: #e9e7ff; line-height: 1.55; pointer-events: none; }
+#cmpDiff .hd { font-weight: 700; } #cmpDiff b { color: #fbbf24; }
+#cmpBar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #14132f; border-top: 1px solid #34326a; flex-wrap: wrap; }
+#cmpBar .grow { flex: 1; } #cmpBar b { color: #fff; font: 700 13px Inter, sans-serif; }
+body.cmp .hud { display: none; }
+body.phone #cmpBar .cmp-hint { display: none; } body.phone #cmpBar .btn { font-size: 12px; padding: 6px 9px; }
+body.phone .cmp-lbl small { display: none; } body.phone .cmp-lbl { font-size: 12px; padding: 4px 8px; } body.phone #cmpDiff { top: 8px; right: 8px; font-size: 10.5px; padding: 5px 7px; z-index: 8; } #cmpEditLbl, #cmpDiff { z-index: 8; }
+/* v1.30: tagged frame menu + quick view */
+#tagBack { position: fixed; inset: 0; z-index: 97; background: transparent; }
+body.phone #tagBack { background: rgba(0,0,0,.55); }
+#tagMenu { position: fixed; z-index: 98; width: 360px; background: #14132f; border: 1px solid #34326a; border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.6); padding: 10px; color: #e9e7ff; font: 13px Inter, sans-serif; }
+#tagMenu.sheet { left: 8px !important; right: 8px; top: auto !important; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; border-radius: 18px; }
+#tagMenu h4 { margin: 4px 6px 2px; font: 800 15px Inter, sans-serif; } #tagMenu .s { margin: 0 6px 8px; color: #9a98c8; font-size: 12px; }
+#tagMenu .o { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 12px; width: 100%; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+#tagMenu .o:hover { background: #221f55; } #tagMenu .o .ic { font-size: 18px; width: 24px; text-align: center; }
+#tagMenu .o b { display: block; font-size: 13.5px; } #tagMenu .o small { display: block; color: #9a98c8; font-size: 12px; line-height: 1.35; margin-top: 2px; }
+#tagMenu .cx { display: block; width: 100%; text-align: center; padding: 10px; margin-top: 4px; border: 0; border-top: 1px solid #25244d; background: none; color: #c9c7ef; font: 600 13px Inter, sans-serif; cursor: pointer; }
+#qv { position: fixed; top: 64px; right: 10px; bottom: 10px; width: 480px; z-index: 62; background: #11102a; border: 1px solid #34326a; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 60px rgba(0,0,0,.55); color: #e9e7ff; font: 13px Inter, sans-serif; }
+.qv-hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #25244d; }
+.qv-hd .qv-t { flex: 1; min-width: 0; } .qv-hd b { font-size: 14px; } .qv-back { display: none; }
+.qv-tb { display: flex; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #25244d; align-items: center; flex-wrap: wrap; }
+.qv-tb .chip:disabled { opacity: .4; }
+#qvCv { flex: 1; width: 100%; min-height: 0; background: #000; touch-action: none; }
+.qv-bar { display: flex; gap: 6px; padding: 10px; flex-wrap: wrap; border-top: 1px solid #25244d; }
+body.phone #qv { inset: 0; width: auto; border-radius: 0; top: 0; right: 0; bottom: 0; z-index: 75; }
+body.phone .qv-hd { padding-top: calc(10px + env(safe-area-inset-top)); background: #1a1940; }
+body.phone .qv-back { display: inline-flex; background: #7c3aed; color: #fff; border: 0; border-radius: 999px; padding: 8px 14px; font: 700 13px Inter, sans-serif; }
+body.phone #qvClose, body.phone #qvWin { display: none; } body.phone .qv-bar { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+#btnReturn { background: #7c3aed; color: #fff; border-color: #7c3aed; }
 /* v1.29: export menu outside the top bar; bottom sheet on a phone */
 #expMenu { position: fixed; z-index: 95; }
 #expMenu .menu-title, #expMenu .menu-cancel { display: none; }
@@ -627,6 +663,7 @@ em.tw { font-style: normal; }
   <div id="top">
     <div class="brand"><img src="" data-logo="1" alt="" /><div>IVUS PLATFORM<small>CDCI SIMULATIONS</small></div></div>
     <div class="case" id="caseLbl" title="Click to rename this case" style="cursor:pointer"></div>
+    <button class="btn sm hidden" id="btnReturn">↩ Back</button>
     <div class="frameinfo"><span id="fLbl">—</span><span class="pill" id="fPos">—</span><span class="pill" id="fState">—</span></div>
     <span id="saveState"></span>
     <span id="cloudState" class="hidden"></span><span id="cloudOthers" class="hidden"></span>
@@ -667,8 +704,12 @@ em.tw { font-style: normal; }
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="splitBar" class="hidden" title="Drag to resize · double-click to reset"></div>
-    <div id="splitPane" class="hidden"><canvas id="dcmSplitCv"></canvas>
+    <div id="splitPane" class="hidden"><canvas id="dcmSplitCv"></canvas><canvas id="cmpRefCv"></canvas><div id="cmpRefLbl" class="cmp-lbl hidden"></div>
       <div class="split-tools"><button class="btn sm" id="bSplitSide" title="Put the DICOM on the left or on the right of the image">⇄ DICOM on the right</button><button class="btn sm" id="bSplitClose" title="Back to the side panel">✕ Close split</button></div></div>
+    <div id="cmpEditLbl" class="cmp-lbl ed hidden">✎ Your edit<small>drag the dots to change the curves — updates in real time</small></div>
+    <div id="cmpDiff" class="hidden"></div>
+    <div id="cmpBar" class="hidden"><button class="btn sm" id="cmpPrev" title="Previous frame (both sides)">◀</button><b id="cmpF"></b><button class="btn sm" id="cmpNext" title="Next frame (both sides)">▶</button><span class="lbl cmp-hint">◀ ▶ move both sides together</span><span class="grow"></span>
+      <button class="btn sm" id="cmpDiscard">Discard edit</button><button class="btn sm" id="cmpOk">✓ Current is OK — mark reviewed</button><button class="btn sm primary" id="cmpApply">Apply my edit &amp; mark reviewed</button><button class="btn sm ghost" id="cmpClose">✕ Close</button></div>
     <div class="hud"><span class="chip">Active <b id="hudCls">Lumen</b></span><span class="chip" id="hudZoom">100%</span><span class="chip" id="hudPos"></span></div>
     <div id="banner" class="hidden"></div>
     <div id="reviewBar" class="hidden">
@@ -676,6 +717,7 @@ em.tw { font-style: normal; }
       <div id="rbInfo"></div>
       <button class="btn" id="rbRev" title="Mark this frame reviewed (R)">✓ Reviewed</button>
       <button class="btn" id="rbFlag" title="🚩 Flag this frame for review — with a note, screenshot or file">🚩</button>
+      <button class="btn" id="rbCmp" title="⧉ Compare / edit: the current segmentation frozen on the left, edit on the right">⧉ Compare / edit</button>
       <button class="btn" id="rbAll" title="Mark every frame of the case reviewed at once">✓✓ All</button>
       <button class="btn" id="rbMore" title="Frame details, note, layers">ⓘ</button>
       <button class="btn" id="rbNext" title="Next frame">▶</button>
@@ -755,7 +797,7 @@ em.tw { font-style: normal; }
         <div class="card"><h4>This frame</h4>
           <div class="legend-key" id="frameStats"></div>
           <div class="row"><input type="text" id="frameNote" placeholder="Note for this frame…" class="grow" style="width:auto" /></div>
-          <div class="row"><button class="btn sm" id="bClearFrame">Clear all curves</button><button class="btn sm" id="bMarkDone">Mark reviewed</button><button class="btn sm" id="bFlagFrame" title="Flag this frame for review in the case chat">🚩 Flag</button><button class="btn sm" id="bMarkAll" title="Mark every frame of the case reviewed at once">✓✓ Mark all reviewed</button></div>
+          <div class="row"><button class="btn sm" id="bClearFrame">Clear all curves</button><button class="btn sm" id="bMarkDone">Mark reviewed</button><button class="btn sm" id="bFlagFrame" title="Flag this frame for review in the case chat">🚩 Flag</button><button class="btn sm" id="bCmpFrame" title="Current segmentation frozen on the left, edit on the right">⧉ Compare / edit</button><button class="btn sm" id="bMarkAll" title="Mark every frame of the case reviewed at once">✓✓ Mark all reviewed</button></div>
         </div>
         <div class="card"><h4>Case</h4><div class="legend-key" id="caseStats"></div></div>
         <div class="card"><h4>Measurements</h4><div class="mini" id="measList">Drag with the ruler tool (M). Right-click a ruler to remove it.</div></div>
@@ -802,6 +844,13 @@ em.tw { font-style: normal; }
         <div class="menu-sep"></div><button data-exp="stats">📊 Case statistics<small>frames &amp; % with Calcium, Fibrosis, Fibrolipid, Lipid — view, CSV or PDF</small></button>
         <button class="menu-cancel" data-exp="cancel">Cancel</button>
       </div>
+<div id="tagBack" class="hidden"></div><div id="tagMenu" class="hidden"></div>
+<div id="qv" class="hidden">
+  <div class="qv-hd"><button class="btn qv-back" id="qvBack">‹ Back</button><div class="qv-t"><b id="qvTitle"></b><div class="lbl" id="qvSub"></div></div><button class="btn sm ghost" id="qvWin" title="Open this case at this frame in a new window">↗</button><button class="btn sm ghost" id="qvClose" title="Close">✕</button></div>
+  <div class="qv-tb"><button class="chip" id="qvCheck">👁 Check</button><button class="chip" id="qvEdit">✎ Edit</button><button class="chip" id="qvPrev">◀</button><button class="chip" id="qvNext">▶</button><span class="lbl" id="qvHint"></span></div>
+  <canvas id="qvCv"></canvas>
+  <div class="qv-bar"><button class="btn sm primary" id="qvOk">✓ Looks good — mark reviewed</button><button class="btn sm hidden" id="qvSave">💾 Save edit</button><button class="btn sm ghost hidden" id="qvUndo">↺ Undo edit</button><button class="btn sm" id="qvReply">💬 Reply</button></div>
+</div>
 <!-- case chat -->
 <div id="chatDrawer" class="hidden">
   <div class="chat-head">
@@ -3171,7 +3220,8 @@ async function makeReviewPdf() {
   const PER_INDEX = 32, nIndex = Math.ceil(frames.length / PER_INDEX);
   const indexPages = Array.from({ length: nIndex }, () => new PdfPage());
   const framePages = frames.map(() => new PdfPage());
-  pages.push(...indexPages, ...framePages);
+  const reportPage = new PdfPage();
+  pages.push(reportPage, ...indexPages, ...framePages);
   const violet = "#5b21b6", ink = "#1f1d3a", muted = "#6b6a99";
   const header = (p, title, sub) => {
     p.rect(0, 572, 792, 40, "#120f33");
@@ -3201,7 +3251,7 @@ async function makeReviewPdf() {
       const p = framePages[i], status = f.reviewed ? "reviewed" : f.edited ? "edited" : "original";
       header(p, `Frame F${f.num}`, `${S.caseName} · page ${i + 1} of ${frames.length} (F${fA}–F${fB})`);
       // navigation links
-      const nav = [["‹ Index", indexPages[Math.floor(i / PER_INDEX)]], ["‹ Previous", framePages[i - 1]], ["Next ›", framePages[i + 1]]];
+      const nav = [["‹ Report", reportPage], ["‹ Index", indexPages[Math.floor(i / PER_INDEX)]], ["‹ Previous", framePages[i - 1]], ["Next ›", framePages[i + 1]]];
       let nx = 36;
       for (const [lbl, to] of nav) {
         const w = textW(lbl, 9, true) + 14;
@@ -3242,7 +3292,8 @@ async function makeReviewPdf() {
     // ---- index pages: thumbnails linking to each frame page ----
     for (let k = 0; k < nIndex; k++) {
       const p = indexPages[k];
-      header(p, k === 0 ? `Review · ${S.caseName}` : `Index (continued)`, `Index ${k + 1} of ${nIndex}`);
+      header(p, k === 0 ? `Frame index · ${S.caseName}` : `Frame index (continued)`, `Index ${k + 1} of ${nIndex}`);
+      if (k === 0) { const w = textW("‹ Report", 9, true) + 14; p.rect(756 - w, 548, w, 16, "#ede9fe", "#a78bfa", 0.6); p.text(756 - w + 7, 553, "‹ Report", 9, violet, true); p.link(756 - w, 548, w, 16, reportPage); }
       if (k === 0) {
         const ne = frames.filter(f => f.edited).length, nr = frames.filter(f => f.reviewed).length;
         p.text(36, 552, `Frames F${fA}–F${fB} · ${frames.length} frame(s) · ${ne} edited · ${nr} reviewed · pixel ${S.mmpp} mm · reviewer ${S.reviewer || "—"}`, 9.5, ink);
@@ -3260,6 +3311,8 @@ async function makeReviewPdf() {
       legend(p, 36, 40);
     }
     for (const f of frames) delete f._pdfSeg;
+    drawReportPage(reportPage, frames, pages.length, header);
+    outline.unshift({ title: "Report", page: reportPage }, { title: "Frame index", page: indexPages[0] });
     const blob = buildPdf(pages, images, outline, `IVUS Platform review - ${S.caseName} F${fA}-F${fB}`);
     download(`${safeName(S.caseName)}_Review_${listed ? frames.length + "_selected_frames" : "F" + fA + "-F" + fB}.pdf`, blob);
     $("pdfDlg").classList.add("hidden");
@@ -3267,6 +3320,89 @@ async function makeReviewPdf() {
   } catch (err) {
     $("pdfInfo").innerHTML = `<span style="color:#f87171">PDF failed: ${err.message}</span>`;
   } finally { $("pdfGo").disabled = false; for (const f of frames) delete f._pdfSeg; }
+}
+
+// ---------- page 1: the review report ----------
+function pdfWrap(t, size, maxW, bold) {
+  const out = []; let line = "";
+  for (const w of String(t).split(" ")) { const tr = line ? line + " " + w : w; if (textW(tr, size, bold) > maxW && line) { out.push(line); line = w; } else line = tr; }
+  if (line) out.push(line); return out;
+}
+function pdfHeading(p, y, title, w = 720) {   // soft band: lavender band with a violet bar on the left
+  p.rect(36, y - 6, w, 19, "#ede9fe"); p.rect(36, y - 6, 4, 19, "#7c3aed");
+  p.text(47, y, title, 10, "#4c1d95", true);
+}
+function drawReportPage(p, frames, nPages, header) {
+  const ink = "#1f1d3a", muted = "#6b6a99", violet = "#5b21b6";
+  header(p, `Review report · ${S.caseName}`, `Page 1 of ${nPages}`);
+  const all = S.frames, nAll = all.length, live = liveStats(), inPdf = caseStats(frames, frames.length);
+  const fA = frames[0].num, fB = frames[frames.length - 1].num, contiguous = S.frames.indexOf(frames[frames.length - 1]) - S.frames.indexOf(frames[0]) + 1 === frames.length;
+  // meta line
+  let x = 36;
+  const meta = [["Created ", new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })], ["by ", whoAmI() || "—"],
+    ["Pullback ", `F${all[0].num}–F${all[nAll - 1].num} · ${nAll} frames · ${(+S.mmpp).toFixed(4)} mm/px`], ["DICOM ", dcm.name || "not loaded"]];
+  for (const [a, b] of meta) { p.text(x, 548, a, 9, muted); x += textW(a, 9); p.text(x, 548, b, 9, ink, true); x += textW(b, 9, true) + 18; }
+  // tiles
+  const flagNums = live.flagNums.map(n => "F" + n).join(" · ");
+  const tiles = [[nAll, "frames in the case", ""], [live.nSeg, "segmented so far", pct0(live.nSeg, nAll) + "%"],
+    [frames.length, "frames in this PDF", contiguous ? `F${fA}–F${fB}` : "selected frames"], [live.nRev, "checked / reviewed", pct0(live.nRev, nAll) + "%"],
+    [live.nFlags, "open flags", flagNums]];
+  tiles.forEach(([v, l, sub], i) => {
+    const tx = 36 + i * 146, red = i === 4 && v > 0;
+    p.rect(tx, 466, 136, 64, "#f4f2ff", "#ddd6fe", 0.8);
+    p.text(tx + 10, 503, String(v), 20, red ? "#dc2626" : violet, true);
+    p.text(tx + 10, 488, l, 8.5, "#4b4a73");
+    if (sub) p.text(tx + 10, 476, sub.length > 30 ? sub.slice(0, 29) + "…" : sub, 8.5, red ? "#dc2626" : "#7c3aed", true);
+  });
+  // pullback map
+  pdfHeading(p, 438, "PULLBACK MAP — status of every frame (frames in this PDF outlined)");
+  const mx = 36, mw = 720, my = 404, mh = 18, fw = mw / nAll, inSet = new Set(frames.map(f => f.num));
+  const segd = (f) => CLASSES.some(c => (f.curves[c.id] || []).some(lp => lp.length >= 3));
+  const col = (f) => f.flag && f.flag.open ? "#dc2626" : f.reviewed ? "#10b981" : segd(f) ? "#8b5cf6" : "#e5e7eb";
+  let i0 = 0;   // runs of one colour as single rectangles (small file)
+  for (let i = 1; i <= nAll; i++) if (i === nAll || col(all[i]) !== col(all[i0])) { p.rect(mx + i0 * fw, my, (i - i0) * fw, mh, col(all[i0])); i0 = i; }
+  p.rect(mx, my, mw, mh, null, "#cfcfe0", 0.6);
+  let r0 = -1;
+  for (let i = 0; i <= nAll; i++) {
+    const on = i < nAll && inSet.has(all[i].num);
+    if (on && r0 < 0) r0 = i;
+    if (!on && r0 >= 0) { p.rect(mx + r0 * fw, my - 2, (i - r0) * fw, mh + 4, null, "#111111", 1.3); r0 = -1; }
+  }
+  for (let t = 0; t <= 4; t++) { const k = Math.min(nAll - 1, Math.round(t * (nAll - 1) / 4)), lbl = "F" + all[k].num, lx = mx + (t / 4) * mw - (t === 4 ? textW(lbl, 7.5) : t ? textW(lbl, 7.5) / 2 : 0); p.text(lx, 394, lbl, 7.5, "#9b9ab8"); }
+  let lx = 36;
+  for (const [c, l] of [["#10b981", "reviewed"], ["#8b5cf6", "segmented, not reviewed"], ["#e5e7eb", "not segmented"], ["#dc2626", "flagged"]]) { p.rect(lx, 379, 8, 8, c); p.text(lx + 11, 380, l, 8, "#4b4a73"); lx += 22 + textW(l, 8); }
+  p.rect(lx, 378, 46, 10, null, "#111111", 1.1); p.text(lx + 5, 380, "in this PDF", 7.5, "#4b4a73");
+  // plaque components
+  const TW = 450;
+  pdfHeading(p, 350, "PLAQUE COMPONENTS — frames where each material is traced", TW);
+  const cx = [36, 150, 240, 380];
+  ["COMPONENT", "WHOLE CASE", "% OF CASE", "IN THIS PDF"].forEach((h, i) => p.text(cx[i] + 4, 328, h, 7.5, muted, true));
+  p.rect(36, 322, TW, 0.7, "#d4d4dc");
+  PLAQUE.forEach((pl, i) => {
+    const y = 306 - i * 19, n = live.mat[pl.id] || 0, nP = inPdf.mat[pl.id] || 0;
+    p.rect(40, y - 1, 8, 8, pl.pdf); p.text(53, y, pl.label, 9.5, ink);
+    p.text(cx[1] + 4, y, String(n), 9.5, ink);
+    p.rect(cx[2] + 4, y, 80, 6, "#ede9fe"); p.rect(cx[2] + 4, y, 80 * (nAll ? n / nAll : 0), 6, pl.pdf); p.text(cx[2] + 90, y, pct1(n, nAll) + "%", 9.5, ink);
+    p.text(cx[3] + 4, y, `${nP} · ${pct0(nP, frames.length)}%`, 9.5, ink);
+    p.rect(36, y - 7, TW, 0.5, "#eeeeF2");
+  });
+  // research team — task assignments
+  pdfHeading(p, 210, "RESEARCH TEAM — Task assignments", TW);
+  const seg = {}, rev = {};
+  for (const f of all) {
+    if (segd(f)) { const k = f.edited ? (f.editedBy || "not recorded") : "imported tracings"; seg[k] = (seg[k] || 0) + 1; }
+    if (f.reviewed) { const k = f.reviewedBy || "not recorded"; rev[k] = (rev[k] || 0) + 1; }
+  }
+  const list = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n} frame${n === 1 ? "" : "s"})`).join(", ") || "—";
+  const last = all.reduce((m, f) => { const t = Math.max(f.editedAt || 0, f.reviewedAt || 0); return t > m.t ? { t, by: f.reviewedAt >= (f.editedAt || 0) ? f.reviewedBy : f.editedBy } : m; }, { t: 0, by: "" });
+  let ty = 190;
+  for (const [lbl, txt] of [["Segmented by ", list(seg)], ["Reviewed by ", list(rev)], ["Last change ", last.t ? new Date(last.t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + (last.by ? " · " + last.by : "") : "—"]]) {
+    p.text(36, ty, lbl, 9.5, ink, true);
+    const lines = pdfWrap(txt, 9.5, TW - textW(lbl, 9.5, true), false);
+    lines.forEach((ln, j) => p.text(36 + (j ? 0 : textW(lbl, 9.5, true)), ty - j * 13, ln, 9.5, ink));
+    ty -= 13 * lines.length + 4;
+  }
+  p.text(36, 30, "Frames link to their pages in the frame index (page 2); each frame page links back to this report.", 7.5, "#9b9ab8");
 }
 
 // ============================================================================
@@ -4037,7 +4173,7 @@ function applyRemoteFrames(merged, mine) {   // put the frames that teammates ch
     if (i === S.idx && (S.drag || S.draw)) continue;
     const f = S.frames[i];
     f.curves = Object.assign(emptyCurves(), d.curves || {});
-    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0, flag: d.flag || null });
+    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0, flag: d.flag || null, editedBy: d.editedBy || "", reviewedBy: d.reviewedBy || "" });
     if (merged.guides && merged.guides[k]) S.guides[k] = merged.guides[k];
     n++;
   }
@@ -4080,7 +4216,7 @@ function openPendingFrame() {
   const i = S.frames.findIndex(f => f.num === L.f);
   PENDING_OPEN = null;
   if (i < 0) { toast(`Frame F${L.f} is not in this case`, 5000); return true; }
-  goFrame(i); toast(`Opened F${L.f} from the Review PDF`, 3000);
+  goFrame(i); toast(L.msg || `Opened F${L.f} from the Review PDF`, 3500);
   return true;
 }
 async function tryOpenPending() {
@@ -4365,9 +4501,9 @@ function chatToggle(on, tab) {
   $("btnChat").classList.toggle("on", CHAT.open);
   clearInterval(CHAT.poll);
   if (CHAT.open) {
-    if (tab) CHAT.tab = tab; else if (!S.started && CHAT.tab === "case") CHAT.tab = "all";
+    const t = tab || (!S.started && CHAT.tab === "case" ? "all" : CHAT.tab);
     $("chatBack").textContent = S.started ? "‹ Back to case" : "‹ Back to cases";
-    chatShowTab(CHAT.tab, true);
+    chatShowTab(t, true);
     CHAT.poll = setInterval(() => chatLoad(), 10000);
     if (cloudOn()) labTick();
   }
@@ -4523,6 +4659,7 @@ function chatRenderMsgs(box, msgs, readKey, atBottom, empty, thread) {
     if (m.text) d.querySelector(".tx").textContent = m.text;
     const fc = d.querySelector(".fchip");
     if (fc) fc.onclick = () => {
+      if (!sameCase && m.caseId) { tagMenu(m, fc); return; }   // a frame of another case: open beside / new window / switch
       const fi = S.started && sameCase ? S.frames.findIndex(f => f.num === m.frame) : -1;
       if (fi >= 0) { goFrame(fi); if (isPhone()) chatToggle(false); }
       else toast(m.caseName && !sameCase ? `F${m.frame} is in ${m.caseName} — open that case to go to the frame` : `F${m.frame} is not in this case`, 5000);
@@ -4732,9 +4869,305 @@ function chatInit() {
   setTimeout(labTick, 2500);
 }
 // called when a case opens / closes / the frame changes
-function chatOnCaseStart() { CHAT.caseId = S.scanId; CHAT.attach = []; CHAT.flag = false; CHAT.filter = "all"; CHAT.tab = "case"; chatRenderAttach(); chatToggle(false); setTimeout(() => chatLoad({ key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat`, local: !chatCloud() }), 1500); clearInterval(CHAT.bg); CHAT.bg = setInterval(() => { if (!CHAT.open && S.started) chatLoad({ key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat`, local: !chatCloud() }); }, 45000); if (cloudOn()) setTimeout(labBeat, 2000); setTimeout(() => { if (S.started) libTouch().catch(() => {}); }, 4000); }
+function chatOnCaseStart() { setTimeout(returnBtn, 0); CHAT.caseId = S.scanId; CHAT.attach = []; CHAT.flag = false; CHAT.filter = "all"; CHAT.tab = "case"; chatRenderAttach(); chatToggle(false); setTimeout(() => chatLoad({ key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat`, local: !chatCloud() }), 1500); clearInterval(CHAT.bg); CHAT.bg = setInterval(() => { if (!CHAT.open && S.started) chatLoad({ key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat`, local: !chatCloud() }); }, 45000); if (cloudOn()) setTimeout(labBeat, 2000); setTimeout(() => { if (S.started) libTouch().catch(() => {}); }, 4000); }
 function chatOnCaseClose() { chatToggle(false); clearInterval(CHAT.bg); for (const u of CHAT.urls.values()) URL.revokeObjectURL(u); CHAT.urls.clear(); CHAT.tab = "all"; if (cloudOn()) setTimeout(labBeat, 500); }
 function chatOnFrame() { if (CHAT.open) chatSetFrameChip(); }
+
+// ============================================================================
+// IVUS Platform v1.30 —
+//  • ⧉ Compare / edit (review mode): left = the current segmentation, frozen as the reference;
+//    right = the normal editor, where the reviewer edits any tracing. ◀ ▶ move both sides together.
+//  • Frames tagged in the chat from ANOTHER case: a menu — open beside my case (quick view: check or edit),
+//    open in a new window, or save my case and switch (with a “↩ Back to …” button).
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const whoAmI = () => (cloudOn() && cloudName()) || (S.reviewer && S.reviewer !== "unspecified" ? S.reviewer : "") || LS.get("ivusstudio_user_name", "") || "";
+
+// ---------------------------------------------------------------- compare / edit
+const CMP = { on: false, snap: new Map(), prev: null };
+const cmpSnapOf = (f) => ({ curves: JSON.parse(JSON.stringify(f.curves)), edited: f.edited, editedAt: f.editedAt || 0, classes: [...(f.classes || [])], editedBy: f.editedBy || "" });
+function cmpTake() { if (!CMP.snap.has(S.idx)) CMP.snap.set(S.idx, cmpSnapOf(curFrame())); }
+function cmpChanged(i = S.idx) { const s = CMP.snap.get(i); return !!s && JSON.stringify(s.curves) !== JSON.stringify(S.frames[i].curves); }
+function startCompare() {
+  if (!S.started || CMP.on) return;
+  CMP.on = true; CMP.snap.clear();
+  CMP.prev = { mode: S.mode, split: S.split, side: S.splitSide, frac: S.splitFrac };
+  if (dcm.popup && !dcm.popup.closed) { /* the DICOM window stays as it is */ }
+  S.split = true; S.splitSide = "left"; S.splitFrac = 0.5;
+  $("splitPane").classList.remove("hidden"); $("splitBar").classList.add("hidden");
+  document.body.classList.add("cmp");
+  $("cmpBar").classList.remove("hidden"); $("cmpRefLbl").classList.remove("hidden"); $("cmpEditLbl").classList.remove("hidden"); $("cmpDiff").classList.remove("hidden");
+  cmpTake();
+  if (S.mode !== "edit") setMode("edit"); else setTimeout(() => { layoutSplit(); fitView(); }, 30);
+  setTimeout(() => { layoutSplit(); fitView(); cmpUpdate(); }, 60);
+  toast("⧉ Left: the current segmentation (frozen). Right: edit any tracing.", 4000);
+}
+function closeCompare() {
+  if (!CMP.on) return;
+  const kept = [...CMP.snap.keys()].filter(i => cmpChanged(i));
+  CMP.on = false; CMP.snap.clear();
+  document.body.classList.remove("cmp");
+  for (const id of ["cmpBar", "cmpRefLbl", "cmpEditLbl", "cmpDiff"]) $(id).classList.add("hidden");
+  const p = CMP.prev || {};
+  S.splitSide = p.side || "right"; S.splitFrac = p.frac || 0.5;
+  if (p.split) { S.split = true; layoutSplit(); fitView(); renderDicom(); } else setSplit(false);
+  setMode(p.mode === "review" ? "review" : "edit");
+  if (kept.length) toast(`Your edits are kept (${kept.map(i => "F" + S.frames[i].num).join(", ")}) — not marked reviewed`, 5000);
+}
+function cmpOnFrame() { if (!CMP.on) return; cmpTake(); cmpUpdate(); }
+function cmpUpdate() {
+  if (!CMP.on) return;
+  const f = curFrame(), s = CMP.snap.get(S.idx) || cmpSnapOf(f);
+  $("cmpF").textContent = `F${f.num}` + (f.reviewed ? " · reviewed" : "");
+  const by = s.editedBy || (f.edited ? "" : "imported tracing");
+  $("cmpRefLbl").innerHTML = `🔒 Current segmentation — reference<small>frozen · F${f.num}${by ? " · " + esc(by) : ""} · cannot be changed here</small>`;
+  const areas = (cv) => { const a = (id) => (cv[id] || []).reduce((t, lp) => t + (lp.length >= 3 ? loopAreaMm2(lp) : 0), 0); const L = a("lumen"), E = a("eem"); return { L, E, PB: L && E ? (E - L) / E * 100 : 0 }; };
+  const A = areas(s.curves), B = areas(f.curves), changed = cmpChanged();
+  const row = (lbl, a, b, unit, d = 2) => {
+    if (!a && !b) return "";
+    const diff = Math.abs(b - a) > (unit === "%" ? 0.05 : 0.005);
+    const pc = a && unit !== "%" ? ` (${b >= a ? "+" : ""}${((b - a) / a * 100).toFixed(1)}%)` : "";
+    return `<div>${lbl} ${diff ? `<b>${a.toFixed(d)} → ${b.toFixed(d)} ${unit}${pc}</b>` : `${b.toFixed(d)} ${unit}`}</div>`;
+  };
+  $("cmpDiff").innerHTML = `<div class="hd">Changes vs current</div>` + (changed
+    ? row("Lumen area", A.L, B.L, "mm²") + row("EEM area", A.E, B.E, "mm²") + row("Plaque burden", A.PB, B.PB, "%", 1) + (S.frames[S.idx].curves && JSON.stringify(s.curves.lumen) === JSON.stringify(f.curves.lumen) && JSON.stringify(s.curves.eem) === JSON.stringify(f.curves.eem) ? `<div class="lbl">plaque components changed</div>` : "")
+    : `<div class="lbl">No changes yet — drag the dots to edit</div>`);
+  $("cmpDiscard").disabled = !changed;
+  $("cmpApply").textContent = changed ? "Apply my edit & mark reviewed" : "Apply & mark reviewed";
+}
+// the frozen reference, drawn with the same zoom and position as the editor
+function drawCmpRef() {
+  if (!CMP.on) return;
+  const rc = $("cmpRefCv"), pane = $("splitPane"), w = pane.clientWidth, h = pane.clientHeight, d = devicePixelRatio || 1;
+  if (!w || !h) return;
+  if (rc.width !== Math.round(w * d) || rc.height !== Math.round(h * d)) { rc.width = Math.round(w * d); rc.height = Math.round(h * d); rc.style.width = w + "px"; rc.style.height = h + "px"; }
+  const g = rc.getContext("2d"), f = curFrame(), s = CMP.snap.get(S.idx) || cmpSnapOf(f), v = S.view;
+  const ox = (w - CW) / 2, oy = (h - CH) / 2;
+  g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = "#000"; g.fillRect(0, 0, w, h);
+  if (f.img && f.img.complete) { g.save(); g.imageSmoothingEnabled = S.disp.enh ? true : v.s < 3; g.imageSmoothingQuality = "high"; g.drawImage(displayImage(f), v.x + ox, v.y + oy, IMG_W * v.s, IMG_H * v.s); g.restore(); }
+  if (S.hide) return;
+  g.lineJoin = "round";
+  for (const c of DRAW_ORDER_CLASSES) {
+    if (!S.visible[c.id]) continue;
+    for (const lp of s.curves[c.id] || []) {
+      if (lp.length < 3) continue;
+      const dense = evalClosedCatmullRom(lp, 14);
+      g.beginPath(); dense.forEach((p, i) => { const x = p[0] * v.s + v.x + ox, y = p[1] * v.s + v.y + oy; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath();
+      if (S.fill && !["lumen", "eem"].includes(c.id)) { g.fillStyle = hexA(c.color, 0.22); g.fill(); }
+      else if (S.fill && c.id === "lumen") { g.fillStyle = hexA(c.color, 0.07); g.fill(); }
+      g.lineWidth = 1.8; g.strokeStyle = c.color; g.stroke();
+    }
+  }
+  $("cmpEditLbl").style.left = S.splitV ? "12px" : (pane.offsetLeft + pane.offsetWidth + 14) + "px";
+  clearTimeout(CMP.ut); CMP.ut = setTimeout(cmpUpdate, 60);
+}
+function cmpRestore(f, s) {
+  f.curves = JSON.parse(JSON.stringify(s.curves)); f.edited = s.edited; f.editedAt = s.editedAt; f.classes = [...s.classes]; f.editedBy = s.editedBy;
+  f.touchedAt = Date.now(); if (typeof invalidate === "function") invalidate(); scheduleSave(); render(); updateInfo(); renderTimeline();
+}
+function cmpDiscard() { const f = curFrame(), s = CMP.snap.get(S.idx); if (!s || !cmpChanged()) return; cmpRestore(f, s); toast(`Edit on F${f.num} discarded`); cmpUpdate(); }
+function cmpMarkReviewed(f) { f.reviewed = true; f.reviewedAt = Date.now(); f.reviewedBy = whoAmI(); f.touchedAt = f.reviewedAt; scheduleSave(); updateInfo(); renderTimeline(); }
+function cmpNext() { if (S.idx < S.frames.length - 1) goFrame(S.idx + 1); else toast("That was the last frame of the case"); }
+async function cmpOK() {
+  const f = curFrame(), s = CMP.snap.get(S.idx);
+  if (s && cmpChanged()) { if (!(await ask(`Your edit on F${f.num} will be discarded and the current segmentation marked reviewed. Continue?`, "✓ Current is OK"))) return; cmpRestore(f, s); }
+  cmpMarkReviewed(f); CMP.snap.delete(S.idx); toast(`✓ F${f.num} reviewed — current segmentation kept`); cmpNext(); cmpUpdate();
+}
+function cmpApply() {
+  const f = curFrame(), changed = cmpChanged();
+  cmpMarkReviewed(f); CMP.snap.delete(S.idx); toast(changed ? `✓ Edit applied — F${f.num} reviewed` : `✓ F${f.num} reviewed`); cmpNext(); cmpUpdate();
+}
+
+// ---------------------------------------------------------------- frames tagged from another case
+let RETURN = null;
+try { RETURN = JSON.parse(LS.get("ivusplatform_return", "null")); } catch (e) { RETURN = null; }
+function setReturn(r) { RETURN = r; LS.set("ivusplatform_return", JSON.stringify(r)); returnBtn(); }
+function returnBtn() {
+  const b = $("btnReturn"); if (!b) return;
+  const on = !!(RETURN && S.started && RETURN.id !== S.scanId);
+  b.classList.toggle("hidden", !on);
+  if (on) { b.textContent = `↩ Back to ${RETURN.name} · F${RETURN.f}`; b.title = `Go back to ${RETURN.name} at F${RETURN.f} (this case is saved)`; }
+}
+async function goBackToReturn() {
+  const r = RETURN; if (!r) return;
+  setReturn(null);
+  PENDING_OPEN = { id: r.id, f: r.f, msg: `↩ Back to ${r.name} · F${r.f}` };
+  await tryOpenPending();
+}
+async function switchToTagged(m) {
+  if (S.started) setReturn({ id: S.scanId, name: S.caseName, f: curFrame().num });
+  if (CHAT.open) chatToggle(false);
+  if (CMP.on) closeCompare();
+  PENDING_OPEN = { id: m.caseId, f: m.frame, msg: `Opened F${m.frame} of ${m.caseName || "the tagged case"}` };
+  await tryOpenPending();
+}
+function frameUrl(id, num) {
+  const base = /^https?:$/.test(location.protocol) && !IN_FRAME ? location.origin + location.pathname : PLATFORM_URL;
+  return base + "#open=" + encodeURIComponent(id) + "&f=" + num;
+}
+function closeTagMenu() { $("tagMenu").classList.add("hidden"); $("tagBack").classList.add("hidden"); }
+function tagMenu(m, anchor) {
+  const phone = isPhone(), menu = $("tagMenu");
+  const p = LAB.people.get(m.uid), who = String((p && p.name) || m.by || "").split(/[\s@]/)[0];
+  const here = S.started ? `you are in ${esc(S.caseName)} (F${curFrame().num}, saved)` : "no case open";
+  menu.innerHTML = `<h4>📌 F${m.frame} · ${esc(m.caseName || "another case")}</h4><div class="s">Tagged by ${esc(who)} · ${here}</div>` +
+    `<button class="o" data-a="beside"><span class="ic">⧉</span><span><b>${phone ? "Quick view — come back with one tap" : "Open beside my case"}</b><small>${phone ? `Opens F${m.frame} full screen to check or edit; ‹ Back returns you here` : `A side window shows F${m.frame} with its segmentation; check it or edit it there. ${S.started ? "Your case stays open." : ""}`}</small></span></button>` +
+    (phone ? "" : `<button class="o" data-a="window"><span class="ic">↗</span><span><b>Open in a new window</b><small>${esc(m.caseName || "The case")} opens at F${m.frame} in its own browser window — put it on your second screen.</small></span></button>`) +
+    `<button class="o" data-a="switch"><span class="ic">💾</span><span><b>${S.started ? "Save my case and switch" : `Open ${esc(m.caseName || "the case")} at F${m.frame}`}</b><small>${S.started ? `${esc(S.caseName)} is saved at F${curFrame().num}. A “↩ Back to ${esc(S.caseName)}” button takes you back later.` : "Opens the case in this window."}</small></span></button>` +
+    `<button class="cx" data-a="cancel">Cancel</button>`;
+  menu.classList.toggle("sheet", phone);
+  if (!phone) {
+    const r = anchor.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(r.left - 370, innerWidth - 380)) + "px";
+    menu.style.top = Math.max(8, Math.min(r.top - 10, innerHeight - 330)) + "px";
+  } else { menu.style.left = ""; menu.style.top = ""; }
+  $("tagBack").classList.remove("hidden"); menu.classList.remove("hidden");
+  menu.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+    closeTagMenu();
+    const a = b.dataset.a;
+    if (a === "beside") quickView(m.caseId, m.frame, m);
+    else if (a === "window") { const w = window.open(frameUrl(m.caseId, m.frame), "_blank"); if (!w) toast("The browser blocked the new window — allow pop-ups for this site", 6000); }
+    else if (a === "switch") switchToTagged(m);
+  });
+}
+
+// ---------------------------------------------------------------- quick view (another case, beside mine)
+const QV = { id: "", m: null, st: null, names: [], nums: [], i: 0, img: null, imgs: new Map(), cur: null, edit: false, dirty: false, msg: null, drag: null, busy: false };
+async function quickView(id, num, msg) {
+  if (!cloudOn()) { toast("Sign in to the ☁ Lab cloud to open frames of other cases", 5000); return; }
+  Object.assign(QV, { id, m: null, st: null, msg, edit: false, dirty: false, cur: null, img: null });
+  QV.imgs.clear();
+  $("qv").classList.remove("hidden"); document.body.classList.add("qv-open");
+  if (isPhone() && CHAT.open) chatToggle(false);
+  $("qvTitle").textContent = "Loading…"; $("qvSub").textContent = ""; qvDraw();
+  try { QV.m = await cJSON(`cases/${id}/meta.json`); }
+  catch (e) { toast("That case is not in the lab cloud (or you have no access to it)", 6000); closeQuickView(); return; }
+  try { QV.st = await cJSON(`cases/${id}/state.json`); } catch (e) { QV.st = { frames: {} }; }
+  const list = (QV.m.frameNames || []).map((n, i) => ({ n, num: frameNumberFromName(n, i) })).sort((a, b) => a.num - b.num);
+  QV.names = list.map(x => x.n); QV.nums = list.map(x => x.num);
+  QV.i = QV.nums.indexOf(num);
+  if (QV.i < 0) { toast(`F${num} is not in ${QV.m.caseName || "that case"}`, 5000); QV.i = 0; }
+  $("qvBack").textContent = S.started ? `‹ Back to ${S.caseName}` : "‹ Back";
+  await qvLoad();
+}
+function closeQuickView(force) {
+  if (QV.dirty && !force) { ask("Discard your unsaved edit on this frame?", "Discard").then(ok => { if (ok) closeQuickView(true); }); return; }
+  $("qv").classList.add("hidden"); document.body.classList.remove("qv-open");
+  QV.img = null; QV.imgs.clear(); QV.dirty = false;
+}
+async function qvLoad() {
+  const num = QV.nums[QV.i], name = QV.names[QV.i];
+  $("qvTitle").textContent = `${QV.m.caseName || QV.id} · F${num}`;
+  const d = (QV.st.frames || {})[String(num - 1)] || {};
+  QV.cur = Object.assign(emptyCurves(), JSON.parse(JSON.stringify(d.curves || {})));
+  QV.dirty = false; QV.edit = QV.edit && true;
+  qvStatus(d);
+  qvButtons(); qvDraw();
+  try {
+    let im = QV.imgs.get(name);
+    if (!im) { const b = await FB.getBlob(cref(`cases/${QV.id}/frames/${name}`)); im = await createImageBitmap(b); QV.imgs.set(name, im); }
+    if (QV.nums[QV.i] === num) { QV.img = im; qvDraw(); }
+  } catch (e) { toast("Could not load the image: " + cErr(e), 5000); }
+}
+function qvStatus(d) {
+  const st = d.reviewed ? `reviewed${d.reviewedBy ? " by " + d.reviewedBy : ""}` : d.edited ? `edited${d.editedBy ? " by " + d.editedBy : ""}` : "original";
+  $("qvSub").textContent = `${st}${d.flag && d.flag.open ? " · 🚩 flagged" : ""} · beside your case`;
+}
+function qvButtons() {
+  $("qvCheck").classList.toggle("on", !QV.edit); $("qvEdit").classList.toggle("on", QV.edit);
+  $("qvPrev").disabled = QV.i <= 0; $("qvNext").disabled = QV.i >= QV.nums.length - 1;
+  $("qvPrev").textContent = QV.i > 0 ? `◀ F${QV.nums[QV.i - 1]}` : "◀"; $("qvNext").textContent = QV.i < QV.nums.length - 1 ? `F${QV.nums[QV.i + 1]} ▶` : "▶";
+  $("qvSave").classList.toggle("hidden", !QV.dirty); $("qvSave").textContent = `💾 Save edit to ${QV.m ? QV.m.caseName || "the case" : "the case"}`;
+  $("qvUndo").classList.toggle("hidden", !QV.dirty);
+  const who = QV.msg ? String(((LAB.people.get(QV.msg.uid) || {}).name) || QV.msg.by || "").split(/[\s@]/)[0] : "";
+  $("qvReply").classList.toggle("hidden", !QV.msg); $("qvReply").textContent = `💬 Reply to ${who}`;
+  $("qvHint").textContent = QV.edit ? "Drag the dots to change any curve" : "";
+}
+function qvGeom() {
+  const c = $("qvCv"), r = c.getBoundingClientRect(), d = devicePixelRatio || 1, size = Math.min(r.width, r.height);
+  const iw = QV.img ? QV.img.width : 512, ih = QV.img ? QV.img.height : 512, k = size / Math.max(iw, ih);
+  return { c, d, r, size, k, ox: (r.width - iw * k) / 2, oy: (r.height - ih * k) / 2 };
+}
+function qvDraw() {
+  const { c, d, r, k, ox, oy } = qvGeom();
+  if (!r.width) return;
+  if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+  const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = "#000"; g.fillRect(0, 0, r.width, r.height);
+  if (!QV.img) { g.fillStyle = "#9a98c8"; g.font = "13px Inter, sans-serif"; g.fillText("Loading the frame…", 16, 26); }
+  else g.drawImage(QV.img, ox, oy, QV.img.width * k, QV.img.height * k);
+  if (!QV.cur) return;
+  g.lineJoin = "round";
+  for (const cl of DRAW_ORDER_CLASSES) for (const lp of QV.cur[cl.id] || []) {
+    if (lp.length < 3) continue;
+    const dense = evalClosedCatmullRom(lp, 14);
+    g.beginPath(); dense.forEach((p, i) => i ? g.lineTo(ox + p[0] * k, oy + p[1] * k) : g.moveTo(ox + p[0] * k, oy + p[1] * k)); g.closePath();
+    if (!["lumen", "eem"].includes(cl.id)) { g.fillStyle = hexA(cl.color, 0.2); g.fill(); }
+    g.lineWidth = 1.8; g.strokeStyle = cl.color; g.stroke();
+  }
+  if (QV.edit) for (const cl of DRAW_ORDER_CLASSES) for (const lp of QV.cur[cl.id] || []) for (const p of lp) {
+    g.beginPath(); g.arc(ox + p[0] * k, oy + p[1] * k, isPhone() ? 6 : 4.5, 0, 7); g.fillStyle = "#0b1020"; g.fill(); g.lineWidth = 2; g.strokeStyle = cl.color; g.stroke();
+  }
+}
+function qvPointer(e) {
+  if (!QV.edit || !QV.cur || !QV.img) return;
+  const { r, k, ox, oy } = qvGeom(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (e.type === "pointerdown") {
+    let best = null, bd = (isPhone() ? 22 : 12) ** 2;
+    for (const cl of CLASSES) (QV.cur[cl.id] || []).forEach((lp, li) => lp.forEach((p, pi) => {
+      const dx = ox + p[0] * k - x, dy = oy + p[1] * k - y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = { id: cl.id, li, pi }; }
+    }));
+    if (best) { QV.drag = best; e.target.setPointerCapture(e.pointerId); e.preventDefault(); if (!QV.undo) QV.undo = JSON.parse(JSON.stringify(QV.cur)); }
+  } else if (e.type === "pointermove" && QV.drag) {
+    const t = QV.drag; QV.cur[t.id][t.li][t.pi] = [(x - ox) / k, (y - oy) / k];
+    if (!QV.dirty) { QV.dirty = true; qvButtons(); }
+    qvDraw(); e.preventDefault();
+  } else if (QV.drag) { QV.drag = null; }
+}
+async function qvWrite(patch, what) {
+  if (QV.busy) return; QV.busy = true;
+  const num = QV.nums[QV.i], k = String(num - 1), now = Date.now();
+  try {
+    let fresh; try { fresh = await cJSON(`cases/${QV.id}/state.json`); } catch (e) { fresh = QV.st || { frames: {} }; }
+    fresh.frames = fresh.frames || {};
+    fresh.frames[k] = Object.assign({ curves: emptyCurves(), classes: [], note: "", edited: false, reviewed: false, editedAt: 0, reviewedAt: 0 }, fresh.frames[k] || {}, patch, { touchedAt: now });
+    fresh.savedAt = now;
+    await cPutJSON(`cases/${QV.id}/state.json`, fresh);
+    QV.st = fresh;
+    try { const m = await cJSON(`cases/${QV.id}/meta.json`); Object.assign(m, { updatedAt: now, updatedBy: whoAmI(), stats: stateStats(fresh, (m.frameNames || []).length) }); await cPutJSON(`cases/${QV.id}/meta.json`, m); } catch (e) {}
+    qvStatus(fresh.frames[k]); toast(what, 3500);
+    return true;
+  } catch (e) { toast("Not saved: " + cErr(e), 6000); return false; }
+  finally { QV.busy = false; }
+}
+async function qvReviewed() {
+  if (QV.dirty && !(await ask("Mark it reviewed without your unsaved edit? (Save the edit first to keep it.)", "Mark reviewed"))) return;
+  const now = Date.now();
+  if (await qvWrite({ reviewed: true, reviewedAt: now, reviewedBy: whoAmI() }, `✓ F${QV.nums[QV.i]} of ${QV.m.caseName} marked reviewed`)) { QV.dirty = false; await qvLoad(); }
+}
+async function qvSave() {
+  const now = Date.now(), classes = CLASSES.filter(c => (QV.cur[c.id] || []).some(lp => lp.length >= 3)).map(c => c.id);
+  if (await qvWrite({ curves: QV.cur, edited: true, editedAt: now, editedBy: whoAmI(), classes }, `💾 Edit saved to ${QV.m.caseName} · F${QV.nums[QV.i]}`)) { QV.dirty = false; QV.undo = null; qvButtons(); }
+}
+async function qvGo(step) {
+  if (QV.dirty && !(await ask("Discard your unsaved edit on this frame?", "Discard"))) return;
+  QV.i = Math.max(0, Math.min(QV.nums.length - 1, QV.i + step)); QV.undo = null; await qvLoad();
+}
+function initReview2() {
+  $("rbCmp").onclick = startCompare; $("bCmpFrame").onclick = startCompare;
+  $("cmpClose").onclick = closeCompare; $("cmpDiscard").onclick = cmpDiscard; $("cmpOk").onclick = cmpOK; $("cmpApply").onclick = cmpApply;
+  $("cmpPrev").onclick = () => { if (S.idx > 0) goFrame(S.idx - 1); }; $("cmpNext").onclick = () => { if (S.idx < S.frames.length - 1) goFrame(S.idx + 1); };
+  $("tagBack").onclick = closeTagMenu;
+  $("qvClose").onclick = () => closeQuickView(); $("qvBack").onclick = () => closeQuickView();
+  $("qvCheck").onclick = () => { QV.edit = false; qvButtons(); qvDraw(); }; $("qvEdit").onclick = () => { QV.edit = true; qvButtons(); qvDraw(); };
+  $("qvPrev").onclick = () => qvGo(-1); $("qvNext").onclick = () => qvGo(1);
+  $("qvOk").onclick = qvReviewed; $("qvSave").onclick = qvSave;
+  $("qvUndo").onclick = () => { if (QV.undo) { QV.cur = QV.undo; QV.undo = null; QV.dirty = false; qvButtons(); qvDraw(); } };
+  $("qvWin").onclick = () => { const w = window.open(frameUrl(QV.id, QV.nums[QV.i]), "_blank"); if (!w) toast("The browser blocked the new window — allow pop-ups for this site", 6000); };
+  $("qvReply").onclick = () => { if (isPhone()) closeQuickView(); chatToggle(true); setTimeout(() => $("chatText").focus(), 80); };
+  const c = $("qvCv"); for (const ev of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) c.addEventListener(ev, qvPointer);
+  addEventListener("resize", () => { if (!$("qv").classList.contains("hidden")) qvDraw(); });
+  $("btnReturn").onclick = goBackToReturn;
+}
 
 // ============================================================================
 // IVUS Platform — touch, phone layout and Review / Edit modes
@@ -4782,7 +5215,7 @@ function updateReviewBar() {
   $("rbRev").textContent = f.reviewed ? "✓ Reviewed" : ph ? "Review ✓" : "Mark reviewed";
 }
 function toggleReviewed() {
-  const f = curFrame(); f.reviewed = !f.reviewed; f.reviewedAt = Date.now(); scheduleSave(); updateInfo(); renderTimeline();
+  const f = curFrame(); f.reviewed = !f.reviewed; f.reviewedAt = Date.now(); f.reviewedBy = whoAmI(); scheduleSave(); updateInfo(); renderTimeline();
   toast(f.reviewed ? `F${f.num} marked reviewed` : "Review mark removed");
 }
 // mark every frame reviewed at once (or clear them all when everything is already reviewed)
@@ -4794,7 +5227,7 @@ async function markAllReviewed() {
   } else if (!(await ask(`Mark all ${n} frames of “${S.caseName}” reviewed? (${done} already are.)`, "✓✓ Mark all reviewed"))) return;
   if (CLOUD.id) await cloudPull().catch(() => {});   // take in teammates' latest changes first
   const on = done !== n, now = Date.now();
-  for (const f of S.frames) if (f.reviewed !== on) { f.reviewed = on; f.reviewedAt = now; }
+  for (const f of S.frames) if (f.reviewed !== on) { f.reviewed = on; f.reviewedAt = now; f.reviewedBy = on ? whoAmI() : ""; }
   clearTimeout(saveT); await saveNow(); updateInfo(); renderTimeline(); if (typeof updateReviewBar === "function") updateReviewBar();
   toast(on ? `✓✓ All ${n} frames marked reviewed` : "Review marks removed from all frames", 4000);
 }
@@ -4886,7 +5319,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.29", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.30", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -5364,7 +5797,7 @@ function stateObject() {   // everything that is saved for a case (auto-save, an
   for (const f of S.frames) {
     const has = CLASSES.some(c => f.curves[c.id].length);
     if (!has && !f.edited && !f.note && !f.reviewed && !f.touchedAt && !f.flag) continue;
-    frames[f.f0] = { curves: f.curves, edited: f.edited, classes: f.classes, note: f.note, reviewed: f.reviewed, editedAt: f.editedAt, touchedAt: f.touchedAt || 0, reviewedAt: f.reviewedAt || 0, flag: f.flag || null };
+    frames[f.f0] = { curves: f.curves, edited: f.edited, classes: f.classes, note: f.note, reviewed: f.reviewed, editedAt: f.editedAt, touchedAt: f.touchedAt || 0, reviewedAt: f.reviewedAt || 0, flag: f.flag || null, editedBy: f.editedBy || "", reviewedBy: f.reviewedBy || "" };
   }
   const guides = {}; for (const k in S.guides) if (S.guides[k].length) guides[k] = S.guides[k];
   return { frames, guides, measures: S.measures, editOrder: S.editOrder.map(i => S.frames[i].f0), mmpp: S.mmpp, reviewer: S.reviewer, caseName: S.caseName, savedAt: Date.now() };
@@ -5385,7 +5818,7 @@ function applySaved(sv) {
     const i = idxByF0(+k); if (i < 0) continue;
     const f = S.frames[i], d = sv.frames[k];
     f.curves = Object.assign(emptyCurves(), d.curves || {});
-    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0, flag: d.flag || null });
+    Object.assign(f, { edited: !!d.edited, classes: d.classes || [], note: d.note || "", reviewed: !!d.reviewed, editedAt: d.editedAt || 0, touchedAt: d.touchedAt || 0, reviewedAt: d.reviewedAt || 0, flag: d.flag || null, editedBy: d.editedBy || "", reviewedBy: d.reviewedBy || "" });
   }
   S.guides = sv.guides || {}; S.measures = sv.measures || {};
   S.editOrder = (sv.editOrder || []).map(idxByF0).filter(i => i >= 0);
@@ -5642,6 +6075,7 @@ function goFrame(i) {
   S.idx = i; S.sel = -1; boolState.key = null; boolState.hover = null;
   const f = curFrame();
   ensureImage(f);
+  if (CMP.on) setTimeout(cmpOnFrame, 0);
   for (const d of [1, -1, 2, 3]) { const g = S.frames[i + d]; if (g) ensureImage(g); }
   $("frameNote").value = f.note || "";
   updateInfo(); render(); renderTimeline(); renderDicom(); chatOnFrame();
@@ -5683,7 +6117,7 @@ function restoreSnap(u) {
 function undo() { const u = S.undo.pop(); if (!u) { toast("Nothing to undo"); return; } S.redo.push(snapshotLike(u)); restoreSnap(u); toast("Undo"); }
 function redo() { const u = S.redo.pop(); if (!u) { toast("Nothing to redo"); return; } S.undo.push(snapshotLike(u)); restoreSnap(u); toast("Redo"); }
 function markEdited(f, cids, quiet = false) {
-  f.edited = true; f.editedAt = Date.now();
+  f.edited = true; f.editedAt = Date.now(); f.editedBy = whoAmI();
   for (const c of [].concat(cids || [])) if (c && !f.classes.includes(c)) f.classes.push(c);
   const i = S.frames.indexOf(f);
   const j = S.editOrder.indexOf(i); if (j >= 0) S.editOrder.splice(j, 1);
@@ -5856,6 +6290,7 @@ function render() {
   // push brush
   if (S.tool === "push" && S.mouse) { g.beginPath(); g.arc(S.mouse[0], S.mouse[1], S.brushR, 0, Math.PI * 2); g.strokeStyle = "rgba(255,255,255,.6)"; g.setLineDash([3, 3]); g.lineWidth = 1; g.stroke(); g.setLineDash([]); }
   $("hudZoom").textContent = Math.round(v.s * 100) + "%";
+  if (CMP.on) drawCmpRef();
 }
 function drawInProgress(g) {
   const dr = S.draw; if (!dr) return;
@@ -6461,7 +6896,8 @@ function layoutSplit() {
 }
 function setBig(on) { $("app").classList.toggle("dcm-big", on); $("bDcmBig").classList.toggle("on", on); if (on) { $("dicomCard").classList.remove("collapsed"); $("bDcmFold").textContent = "▾"; } setTimeout(() => { if (S.split) layoutSplit(); else resizeStage(); renderDicom(); renderTimeline(); }, 30); }
 function renderDicom() {
-  if (S.split) drawDicomTo(splitCv, splitCtx);
+  if (S.split && CMP.on) drawCmpRef();
+  else if (S.split) drawDicomTo(splitCv, splitCtx);
   else if (!$("dicomCard").classList.contains("collapsed")) drawDicomTo(dcv, dctx);
   if (dcm.popup && !dcm.popup.closed) { const pc = dcm.popup.document.getElementById("pc"); if (pc) { drawDicomTo(pc, pc.getContext("2d"), dcm.popup.devicePixelRatio); popSync(); } }
 }
@@ -6801,7 +7237,7 @@ function wire() {
   });
   $("expBack").onclick = closeExportMenu;
   document.addEventListener("click", (e) => { if (!e.target.closest("#expMenu") && !e.target.closest("#btnExport")) closeExportMenu(); });
-  chatInit(); initStats();
+  chatInit(); initStats(); initReview2();
   $("btnLater").onclick = comeBackLater; $("btnClose").onclick = askCloseCase;
   $("btnMode").onclick = () => setMode(S.mode === "review" ? "edit" : "review");
   $("btnPanel").onclick = () => toggleSheet(); $("bSheetClose").onclick = () => toggleSheet(false);
@@ -6909,7 +7345,7 @@ function wire() {
     if (!(await ask(`Remove all curves on F${f.num}?`))) return;
     pushUndo(); f.curves = emptyCurves(); invalidate(); markEdited(f, []); render();
   };
-  $("bMarkDone").onclick = () => { const f = curFrame(); f.reviewed = !f.reviewed; f.reviewedAt = Date.now(); scheduleSave(); updateInfo(); renderTimeline(); toast(f.reviewed ? `F${f.num} marked reviewed` : "Review mark removed"); };
+  $("bMarkDone").onclick = () => { const f = curFrame(); f.reviewed = !f.reviewed; f.reviewedAt = Date.now(); f.reviewedBy = whoAmI(); scheduleSave(); updateInfo(); renderTimeline(); toast(f.reviewed ? `F${f.num} marked reviewed` : "Review mark removed"); };
   // timeline
   let tlDown = false;
   tl.addEventListener("mousedown", (e) => { tlDown = true; tlPick(e); });
