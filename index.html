@@ -674,7 +674,7 @@ em.tw { font-style: normal; }
       </div>
     <button class="btn sm" id="btnShot" title="📷 Screenshot of this frame with its tracings — save, copy or send to the case chat">📷</button>
     <button class="btn sm" id="btnChat" title="Case chat: notes per frame, 🚩 flags for review, screenshots and files">💬 Chat<span id="chatBadge" class="badge hidden"></span></button>
-    <button class="btn sm" id="btnPdf" title="Review PDF of a frame range — images with the segmentation, an index with links to every frame">📄 Review PDF</button>
+    <button class="btn sm" id="btnPdf" title="Review PDF of a frame range — a report page, then one page per frame with its segmentation">📄 Review PDF</button>
     <button class="btn sm" id="btnPkg" title="Download the whole case — images, DICOM and curves — as one .zip, to open on another device">📦 Case package</button>
     <button class="btn sm" id="btnLater" title="Save everything (auto-save + JSON backup) and pause — safe to close the browser">⏸ Come back later</button>
     <button class="btn sm" id="btnClose" title="Save and close this case — back to the start screen to open another one">✕ Close case</button>
@@ -976,7 +976,7 @@ em.tw { font-style: normal; }
     <kbd>K</kbd><span>Show / hide the points on the curves (curves only)</span>
     <kbd>D</kbd><span>Split view: DICOM next to the image (drag the divider; ⤢ in the DICOM panel = larger panel)</span>
     <kbd>O</kbd><span>Start / stop the loop over a frame range (DICOM panel → ⇄ Loop a range) · <kbd>[ ]</kbd> while looping = slower / faster</span>
-    <kbd>P</kbd><span>Review PDF of a frame range (index page links to every frame)</span>
+    <kbd>P</kbd><span>Review PDF of a frame range (report page + one page per frame)</span>
     <kbd>M H</kbd><span>Measure (mm) · Pan</span>
     <kbd>← →</kbd><span>Previous / next frame</span>
     <kbd>J</kbd><span>Go to a frame number · <kbd>E</kbd> last edited frame</span>
@@ -3014,7 +3014,7 @@ function tintCanvas(cv, mask, sz, hex) {
 }
 
 // ============================================================================
-// IVUS Platform — Review PDF (frame images + segmentation, index with links)
+// IVUS Platform — Review PDF (report page + one page per frame with its segmentation)
 // Created by Raphael Arenas Pecora, MD
 // Self-contained PDF writer: JPEG images (DCTDecode), Helvetica text,
 // internal link annotations and bookmarks (outline) for every frame.
@@ -3086,7 +3086,7 @@ function pdfInfo() {
   }
   const per = pics.length * (hi ? 0.16 : 0.055) + 0.01;
   $("pdfInfo").innerHTML = !pics.length ? `<span style="color:#fbbf24">Choose at least one picture</span>` : fr.length
-    ? `<b>${fr.length}</b> frame page(s) + ${Math.ceil(fr.length / 32)} index page(s) · about ${Math.max(1, Math.round(fr.length * per))} MB · ${fr.filter(f => f.edited).length} edited, ${fr.filter(f => f.reviewed).length} reviewed`
+    ? `report page + <b>${fr.length}</b> frame page(s) · about ${Math.max(1, Math.round(fr.length * per))} MB · ${fr.filter(f => f.edited).length} edited, ${fr.filter(f => f.reviewed).length} reviewed`
     : `<span style="color:#fbbf24">No frames match these options</span>`;
   $("pdfInfo").innerHTML += missing;
   $("pdfGo").disabled = !fr.length || !pics.length;
@@ -3217,11 +3217,9 @@ async function makeReviewPdf() {
   const images = [], pages = [], outline = [];
   let imgId = 0;
   const fA = frames[0].num, fB = frames[frames.length - 1].num, listed = pdfMode === "list";
-  const PER_INDEX = 32, nIndex = Math.ceil(frames.length / PER_INDEX);
-  const indexPages = Array.from({ length: nIndex }, () => new PdfPage());
   const framePages = frames.map(() => new PdfPage());
   const reportPage = new PdfPage();
-  pages.push(reportPage, ...indexPages, ...framePages);
+  pages.push(reportPage, ...framePages);   // page 1 = report, then one page per frame (no thumbnail index)
   const violet = "#5b21b6", ink = "#1f1d3a", muted = "#6b6a99";
   const header = (p, title, sub) => {
     p.rect(0, 572, 792, 40, "#120f33");
@@ -3245,13 +3243,11 @@ async function makeReviewPdf() {
       const im = await loadImageFile(f.file).catch(() => null);
       const shots = pics.map(mode => { drawFrameTo(g, f, im, px, mode, alpha); const x = { id: ++imgId, w: px, h: px, data: canvasJpeg(cv, q), mode }; images.push(x); return x; });
       if (im) URL.revokeObjectURL(im.src);
-      // index thumbnails reuse the most informative picture of the page (no extra file size)
-      f._pdfSeg = shots.find(x => x.mode === "fill") || shots.find(x => x.mode === "lines") || shots[0];
       // ---- frame page ----
       const p = framePages[i], status = f.reviewed ? "reviewed" : f.edited ? "edited" : "original";
       header(p, `Frame F${f.num}`, `${S.caseName} · page ${i + 1} of ${frames.length} (F${fA}–F${fB})`);
       // navigation links
-      const nav = [["‹ Report", reportPage], ["‹ Index", indexPages[Math.floor(i / PER_INDEX)]], ["‹ Previous", framePages[i - 1]], ["Next ›", framePages[i + 1]]];
+      const nav = [["‹ Report", reportPage], ["‹ Previous", framePages[i - 1]], ["Next ›", framePages[i + 1]]];
       let nx = 36;
       for (const [lbl, to] of nav) {
         const w = textW(lbl, 9, true) + 14;
@@ -3289,37 +3285,15 @@ async function makeReviewPdf() {
       p.text(36, 44, `Pixel size ${S.mmpp} mm · reviewer ${S.reviewer || "—"} · exported ${new Date().toLocaleString()}`, 7.5, muted);
       outline.push({ title: `F${f.num}` + (f.edited ? " · edited" : "") + (f.reviewed ? " · reviewed" : ""), page: p });
     }
-    // ---- index pages: thumbnails linking to each frame page ----
-    for (let k = 0; k < nIndex; k++) {
-      const p = indexPages[k];
-      header(p, k === 0 ? `Frame index · ${S.caseName}` : `Frame index (continued)`, `Index ${k + 1} of ${nIndex}`);
-      if (k === 0) { const w = textW("‹ Report", 9, true) + 14; p.rect(756 - w, 548, w, 16, "#ede9fe", "#a78bfa", 0.6); p.text(756 - w + 7, 553, "‹ Report", 9, violet, true); p.link(756 - w, 548, w, 16, reportPage); }
-      if (k === 0) {
-        const ne = frames.filter(f => f.edited).length, nr = frames.filter(f => f.reviewed).length;
-        p.text(36, 552, `Frames F${fA}–F${fB} · ${frames.length} frame(s) · ${ne} edited · ${nr} reviewed · pixel ${S.mmpp} mm · reviewer ${S.reviewer || "—"}`, 9.5, ink);
-        p.text(36, 539, "Click a frame to open its page. Each frame page links back here and to the previous / next frame; the bookmarks panel lists every frame.", 8, muted);
-      } else p.text(36, 552, "Click a frame to open its page.", 9, muted);
-      const COLS = 8, cw = 90, th = 78, top = 520;
-      frames.slice(k * PER_INDEX, (k + 1) * PER_INDEX).forEach((f, j) => {
-        const i = k * PER_INDEX + j, cx = 36 + (j % COLS) * cw, cy = top - Math.floor(j / COLS) * 112 - th;
-        p.image(f._pdfSeg, cx, cy, th, th);
-        p.rect(cx, cy, th, th, null, f.reviewed ? "#059669" : f.edited ? "#d97706" : "#c7c7d6", f.edited || f.reviewed ? 1.6 : 0.6);
-        p.text(cx, cy - 12, `F${f.num}`, 9, violet, true);
-        if (f.edited || f.reviewed) p.text(cx + 34, cy - 12, f.reviewed ? "reviewed" : "edited", 7, f.reviewed ? "#059669" : "#b45309");
-        p.link(cx, cy - 16, th, th + 16, framePages[i]);
-      });
-      legend(p, 36, 40);
-    }
-    for (const f of frames) delete f._pdfSeg;
     drawReportPage(reportPage, frames, pages.length, header);
-    outline.unshift({ title: "Report", page: reportPage }, { title: "Frame index", page: indexPages[0] });
+    outline.unshift({ title: "Report", page: reportPage });
     const blob = buildPdf(pages, images, outline, `IVUS Platform review - ${S.caseName} F${fA}-F${fB}`);
     download(`${safeName(S.caseName)}_Review_${listed ? frames.length + "_selected_frames" : "F" + fA + "-F" + fB}.pdf`, blob);
     $("pdfDlg").classList.add("hidden");
     toast(`Review PDF: ${frames.length} frames (${(blob.size / 1048576).toFixed(1)} MB)`, 4000);
   } catch (err) {
     $("pdfInfo").innerHTML = `<span style="color:#f87171">PDF failed: ${err.message}</span>`;
-  } finally { $("pdfGo").disabled = false; for (const f of frames) delete f._pdfSeg; }
+  } finally { $("pdfGo").disabled = false; }
 }
 
 // ---------- page 1: the review report ----------
@@ -3341,7 +3315,7 @@ function drawReportPage(p, frames, nPages, header) {
   let x = 36;
   const meta = [["Created ", new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })], ["by ", whoAmI() || "—"],
     ["Pullback ", `F${all[0].num}–F${all[nAll - 1].num} · ${nAll} frames · ${(+S.mmpp).toFixed(4)} mm/px`], ["DICOM ", dcm.name || "not loaded"]];
-  for (const [a, b] of meta) { p.text(x, 548, a, 9, muted); x += textW(a, 9); p.text(x, 548, b, 9, ink, true); x += textW(b, 9, true) + 18; }
+  for (const [a, b] of meta) { p.text(x, 548, a, 9, muted); x += textW(a.trim(), 9) + 5 + (a.match(/[A-Z]/g) || []).length * 1.6; p.text(x, 548, b, 9, ink, true); x += textW(b, 9, true) + 18; }
   // tiles
   const flagNums = live.flagNums.map(n => "F" + n).join(" · ");
   const tiles = [[nAll, "frames in the case", ""], [live.nSeg, "segmented so far", pct0(live.nSeg, nAll) + "%"],
@@ -3402,7 +3376,7 @@ function drawReportPage(p, frames, nPages, header) {
     lines.forEach((ln, j) => p.text(36 + (j ? 0 : textW(lbl, 9.5, true)), ty - j * 13, ln, 9.5, ink));
     ty -= 13 * lines.length + 4;
   }
-  p.text(36, 30, "Frames link to their pages in the frame index (page 2); each frame page links back to this report.", 7.5, "#9b9ab8");
+  p.text(36, 30, "Frame pages follow this report, one per frame; each links back here (‹ Report) and to the previous / next frame.", 7.5, "#9b9ab8");
 }
 
 // ============================================================================
@@ -5319,7 +5293,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.30", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.31", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
