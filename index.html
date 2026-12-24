@@ -117,8 +117,9 @@ button, input, select { font: inherit; color: inherit; }
   grid-template-areas: "top top top" "tools stage side" "time time side"; }
 #top { grid-area: top; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-bottom: 1px solid var(--line);
   background: linear-gradient(90deg, rgba(91, 33, 182, .35), rgba(8, 9, 26, .2) 40%, rgba(14, 116, 144, .18)); }
-#top .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .12em; font-size: 14px; }
+#top .brand { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .12em; font-size: 14px; }
 #top .brand img { height: 28px; }
+#top .pill, #top .btn { white-space: nowrap; flex: none; } #saveState { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #top .brand small { display: block; font-weight: 400; color: var(--muted); letter-spacing: .16em; font-size: 9.5px; }
 #top .case { color: var(--muted); font-size: 12px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #top .frameinfo { margin: 0 auto; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
@@ -321,6 +322,23 @@ body.cmp #splitPane { border-right: 2px solid #2f2d66; }
 .cmp-lbl.ed { border: 1px solid #8b5cf6; }
 #cmpDiff { position: absolute; right: 12px; top: 10px; z-index: 6; background: rgba(20,19,47,.92); border: 1px solid #34326a; border-radius: 10px; padding: 8px 10px; font: 12px Inter, sans-serif; color: #e9e7ff; line-height: 1.55; pointer-events: none; }
 #cmpDiff .hd { font-weight: 700; } #cmpDiff b { color: #fbbf24; }
+/* v1.34 cleaner workspace */
+.ico { display: inline-block; vertical-align: -3px; flex: none; }
+.fold-hd { cursor: pointer; user-select: none; } .chev::before { content: "▾"; font-style: normal; color: var(--muted); font-size: 12px; } .folded .chev::before { content: "▸"; } .chev { font-style: normal; }
+[data-fold].folded > *:not(.fold-hd) { display: none !important; } .card.folded { padding-bottom: 2px; }
+.pane-head.fold-hd { display: flex; align-items: center; gap: 8px; } .pane-head.fold-hd .lbl { flex: 1; text-transform: none; letter-spacing: 0; font-weight: 500; }
+#saveState, #cloudState { font-size: 14px !important; font-weight: 700; } #saveState.warn, #cloudState.warn { font-size: 11.5px !important; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: rgba(248,113,113,.14); border: 1px solid rgba(248,113,113,.5); overflow: visible; flex: none; }
+body.phone #saveState.warn { display: inline-flex; }
+#updBar { position: fixed; left: 72px; bottom: 84px; z-index: 90; display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 16px; background: #1a1940; border: 1px solid #a78bfa; border-radius: 14px; box-shadow: 0 12px 34px rgba(0,0,0,.5); color: #fff; font-size: 13.5px; white-space: nowrap; }
+#saveState.warn, #cloudState.warn { color: #fca5a5 !important; }
+.msg-act { margin-left: auto; display: inline-flex; gap: 2px; opacity: 0; transition: opacity .12s; } .chat-msg:hover .msg-act, .chat-msg:focus-within .msg-act { opacity: 1; } .chat-msg.editing .msg-act { display: none; }
+.msg-act button { background: none; border: 0; color: #b9b7e0; padding: 3px 5px; border-radius: 6px; cursor: pointer; } .msg-act button:hover { background: rgba(255,255,255,.12); color: #fff; }
+@media (hover: none) { .msg-act { opacity: .75; } .msg-act button { padding: 7px 9px; } }
+.chat-msg.editing { width: 92%; } .msg-edit textarea { width: 100%; box-sizing: border-box; resize: vertical; background: #0f0e28; color: #fff; border: 1px solid #6d5bd0; border-radius: 8px; padding: 7px 9px; font: 13px/1.4 Inter, sans-serif; } body.phone .msg-edit textarea { font-size: 16px; }
+#bLoopFold { display: none; }
+body.phone #bLoopFold { display: inline-flex; } body.phone #dcmBody:not(.loop-open) .loop-box { display: none; }
+body.phone #dcmBox { height: 210px !important; }
+body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: calc(58px + env(safe-area-inset-top)); }
 /* v1.32 painting mode */
 .rb-mode { display: inline-flex; gap: 0; } .rb-mode .btn:first-child { border-radius: 11px 0 0 11px; } .rb-mode .btn:last-child { border-radius: 0 11px 11px 0; border-left: 0; }
 #reviewBar .rb-mode .btn.on, .btn.on#bDrawFrame { background: rgba(139, 92, 246, .32); border-color: #a78bfa; color: #fff; }
@@ -696,7 +714,7 @@ em.tw { font-style: normal; }
 <!-- ============ APP ============ -->
 <div id="app" class="hidden">
   <div id="top">
-    <div class="brand"><img src="" data-logo="1" alt="" /><div>IVUS PLATFORM<small>CDCI SIMULATIONS</small></div></div>
+    <div class="brand"><img src="" data-logo="1" alt="" /><div>IVUS PLATFORM</div></div>
     <div class="case" id="caseLbl" title="Click to rename this case" style="cursor:pointer"></div>
     <button class="btn sm hidden" id="btnReturn">↩ Back</button>
     <div class="frameinfo"><span id="fLbl">—</span><span class="pill" id="fPos">—</span><span class="pill" id="fState">—</span></div>
@@ -705,13 +723,10 @@ em.tw { font-style: normal; }
     <button class="btn sm" id="btnMode" title="Switch between Review (browse, check, mark reviewed) and Edit (all segmentation tools)">👁 Review</button>
     <button class="btn sm" id="btnPanel" title="Layers, build tools, frame info and DICOM">☰ Panel</button>
     <button class="btn sm" id="btnImport">Import</button>
-    <div class="menu-wrap"><button class="btn sm" id="btnExport" title="Export the tracings: JSON, CSV or both">⤓ Export ▾</button>
+    <div class="menu-wrap"><button class="btn sm" id="btnExport" title="Export: JSON, CSV, case package, Review PDF or case statistics">⤓ Export ▾</button>
       </div>
     <button class="btn sm" id="btnShot" title="📷 Screenshot of this frame with its tracings — save, copy or send to the case chat">📷</button>
     <button class="btn sm" id="btnChat" title="Case chat: notes per frame, 🚩 flags for review, screenshots and files">💬 Chat<span id="chatBadge" class="badge hidden"></span></button>
-    <button class="btn sm" id="btnPdf" title="Review PDF of a frame range — a report page, then one page per frame with its segmentation">📄 Review PDF</button>
-    <button class="btn sm" id="btnPkg" title="Download the whole case — images, DICOM and curves — as one .zip, to open on another device">📦 Case package</button>
-    <button class="btn sm" id="btnLater" title="Save everything (auto-save + JSON backup) and pause — safe to close the browser">⏸ Come back later</button>
     <button class="btn sm" id="btnClose" title="Save and close this case — back to the start screen to open another one">✕ Close case</button>
     <button class="btn sm ghost" id="btnHelp">?</button>
   </div>
@@ -778,17 +793,17 @@ em.tw { font-style: normal; }
           <div class="row"><label class="chk"><input type="checkbox" id="chkFill" checked /> Translucent fill</label><span class="grow"></span>
             <label class="chk"><input type="checkbox" id="chkSnap" checked /> Snap to edges</label></div>
         </div>
-        <div class="card"><h4>Selected curve</h4>
+        <div class="card hidden" id="selCard"><h4>Selected curve</h4>
           <div class="row"><button class="btn sm" id="bStraight">→ Straight</button><button class="btn sm" id="bCurved">→ Curved</button><button class="btn sm" id="bDelCurve">Delete</button></div>
           <div class="row"><span class="lbl">Relabel as</span><select id="relabelTo"></select><button class="btn sm" id="bRelabel">Apply</button></div>
           <div class="mini">Ctrl/⌘ + click an edge = switch one segment straight ↔ curved. Square handles = straight.</div>
         </div>
-        <div class="card"><h4>Guides</h4>
+        <div class="card" data-fold="guides"><h4 class="fold-hd">Guides <span class="sp"></span><i class="chev"></i></h4>
           <div class="row"><span class="lbl">Arc radius</span><input type="number" id="arcR" step="0.05" min="0" placeholder="3-pt" /><span class="lbl">mm</span></div>
           <div class="row"><button class="btn sm" id="bClearGuides" title="Removes every line and arc guide on this frame (curves are not touched)">Clear guides · this frame</button><button class="btn sm" id="bClearGuidesAll" title="Removes every line and arc guide on ALL frames of the case (curves are not touched)">Clear guides · all frames</button></div>
           <div class="row"><label class="chk"><input type="checkbox" id="chkDelInput" /> Delete guides after Curve Boolean</label></div>
         </div>
-        <div class="pane-head">BUILD</div>
+        <div data-fold="build" class="fold-box"><div class="pane-head fold-hd">BUILD<span class="lbl">fill · intima · precision · copy</span><i class="chev"></i></div>
         <div class="card"><h4>Rest → Fibrolipid <span class="sp"></span><label class="chk"><input type="checkbox" id="pvRest" /> Preview</label></h4>
           <div class="mini" style="margin-top:0">Fills the wall left after Lumen, Calcium, Fibrosis, Lipid, Intima, Guidewire and Calcium shadow. Replaces this frame's Fibrolipid.</div>
           <div class="row"><button class="btn sm" id="bRestF">This frame</button><button class="btn sm" id="bRestA">All frames</button></div>
@@ -806,6 +821,7 @@ em.tw { font-style: normal; }
           <div class="row"><button class="btn sm" id="bCopy">Copy frame</button><button class="btn sm" id="bPastePrev">← Paste</button><button class="btn sm" id="bPasteNext">Paste →</button></div>
           <div class="row"><span class="lbl">Paste to F</span><input type="number" id="pFrom" /><span class="lbl">–</span><input type="number" id="pTo" /><button class="btn sm" id="bPasteRange">Paste</button></div>
           <div class="mini" id="clipInfo">Clipboard empty</div>
+        </div>
         </div>
       </div>
       <!-- IMAGE -->
@@ -846,7 +862,7 @@ em.tw { font-style: normal; }
         <div id="dcmBox"><canvas id="dcmCv"></canvas></div>
         <div class="row"><button class="btn sm on" id="bDcmSync">Synced</button><button class="btn sm" id="bDcmPrev">◀</button><button class="btn sm" id="bDcmPlay">▶</button><button class="btn sm" id="bDcmNext">▶|</button>
           <button class="btn sm" id="bDcmZo">−</button><button class="btn sm" id="bDcmZ">Fit</button><button class="btn sm" id="bDcmZi">+</button>
-          <span class="lbl">Offset</span><input type="number" id="dcmOff" value="1" style="width:48px" /></div>
+          <span class="lbl">Offset</span><input type="number" id="dcmOff" value="1" style="width:48px" /><button class="btn sm" id="bLoopFold" title="Show / hide the loop controls">⇄ Loop…</button></div>
         <div class="loop-box">
           <div class="row" style="margin-top:0"><b class="loop-t">⇄ Loop a range</b>
             <select id="loopTgt" title="What to loop"><option value="dicom">DICOM frames</option><option value="frames">Frames + curves</option></select>
@@ -873,11 +889,14 @@ em.tw { font-style: normal; }
   </div>
 </div>
 
+<div id="updBar" class="hidden"><b id="updTxt"></b><button class="btn sm primary" id="updGo">Reload</button><button class="btn sm ghost" id="updLater">Later</button></div>
 <div id="expBack" class="hidden"></div><div id="expMenu" class="menu hidden"><div class="menu-title">⤓ Export <span id="expCase"></span></div>
         <button data-exp="json">JSON<small>all curves, same format as the Rhino navigator</small></button>
         <button data-exp="csv">CSV (.zip)<small>one file per class, Rhino CSV v1.3 format</small></button>
         <button data-exp="both">JSON + CSV<small>both in one .zip</small></button>
-        <div class="menu-sep"></div><button data-exp="stats">📊 Case statistics<small>frames &amp; % with Calcium, Fibrosis, Fibrolipid, Lipid — view, CSV or PDF</small></button>
+        <button data-exp="pkg">📦 Case package (.zip)<small>images, DICOM and curves, to open on another device</small></button>
+        <div class="menu-sep"></div><button data-exp="pdf">📄 Review PDF<small>frames + segmentation, dark or light pages</small></button>
+        <button data-exp="stats">📊 Case statistics<small>frames &amp; % with Calcium, Fibrosis, Fibrolipid, Lipid — view, CSV or PDF</small></button>
         <button class="menu-cancel" data-exp="cancel">Cancel</button>
       </div>
 <div id="tagBack" class="hidden"></div><div id="tagMenu" class="hidden"></div>
@@ -920,13 +939,6 @@ em.tw { font-style: normal; }
   <div id="cloudAutoNote" class="cloud-auto hidden">☁ The IVUS Platform works with the lab cloud — sign in once on this device and it stays signed in. New cases are shared with the lab automatically.</div>
   <div id="cloudBody"></div>
   <div class="dlg-btns"><button class="btn" id="cloudClose">Close</button></div>
-</div></div>
-<div id="laterDlg" class="dlg hidden"><div class="start-card">
-  <img src="" data-logo="1" alt="" />
-  <h2>Your work is saved</h2>
-  <div class="dlg-sum" id="laterSum"></div>
-  <div class="dlg-sum">You can close the browser now. Next time, open the same frames folder — the work comes back by itself.<br>The JSON backup also went to your Downloads.</div>
-  <div class="dlg-btns"><button class="btn primary" id="bLaterResume">Resume now</button><button class="btn" id="bLaterClose">Close case</button></div>
 </div></div>
 <div id="closeDlg" class="dlg hidden"><div class="start-card">
   <img src="" data-logo="1" alt="" />
@@ -1011,7 +1023,7 @@ em.tw { font-style: normal; }
 </div></div>
 
 <div id="helpDlg" class="hidden"><div class="start-card">
-  <div class="start-head"><img src="" data-logo="1" alt="" /><div><h1>IVUS PLATFORM</h1><p>Keyboard &amp; tips</p></div><div style="flex:1"></div><button class="btn sm" id="bHelpClose">Close</button></div>
+  <div class="start-head"><img src="" data-logo="1" alt="" /><div><h1>IVUS PLATFORM</h1><p>Keyboard &amp; tips · <span id="helpVer"></span></p></div><div style="flex:1"></div><button class="btn sm" id="bHelpClose">Close</button></div>
   <div class="legend-key" style="margin-top:16px;font-size:12.5px">
     <kbd>1–9</kbd><span>Active class: Lumen, Wall, Calcium, Fibrosis, Fibrolipid, Lipid, Intima, Guidewire, Calcium shadow</span>
     <kbd>V N L</kbd><span>Edit points · Draw a curve · Draw straight lines</span>
@@ -3324,7 +3336,14 @@ function openPdfDialog() {
 function drawFrameTo(g, f, img, size, mode, alpha = 0.16) {
   g.fillStyle = "#000"; g.fillRect(0, 0, size, size);
   const k = size / IMG;
-  if (img) g.drawImage(img, 0, 0, IMG_W * k, IMG_H * k);
+  if (img) {   // only the round IVUS field: the scanner's burned-in text in the corners is left out
+    g.save(); g.beginPath(); g.arc(IMG_W * k / 2, IMG_H * k / 2, Math.min(IMG_W, IMG_H) * k * 0.485, 0, Math.PI * 2); g.clip();
+    g.drawImage(img, 0, 0, IMG_W * k, IMG_H * k); g.restore();
+  }
+  // the frame number, bottom right corner (outside the round image)
+  g.save(); g.font = `600 ${Math.max(11, Math.round(size * 0.04))}px Inter, Helvetica, sans-serif`;
+  g.fillStyle = "rgba(255,255,255,.9)"; g.textAlign = "right"; g.textBaseline = "bottom";
+  g.fillText(`Frame ${f.num}`, size * 0.975, size * 0.975); g.restore();
   if (mode === "raw") { if (PDF_NOTES) drawNotesOn(g, f, p => [p[0] * k, p[1] * k], k); return; }
   g.lineJoin = "round";
   for (const c of DRAW_ORDER_CLASSES) {   // back to front: the layer drawn last shows its colour on shared borders
@@ -3996,7 +4015,6 @@ function initCases() {
   });
   $("btnPkg0").onclick = () => $("inPkg").click();
   $("inPkg").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) openCasePackage(f); };
-  $("btnPkg").onclick = exportCasePackage;
 }
 
 // ============================================================================
@@ -4456,7 +4474,7 @@ function openPendingFrame() {
   const i = S.frames.findIndex(f => f.num === L.f);
   PENDING_OPEN = null;
   if (i < 0) { toast(`Frame F${L.f} is not in this case`, 5000); return true; }
-  goFrame(i); toast(L.msg || `Opened F${L.f} from the Review PDF`, 3500);
+  goFrame(i); if (!afterUpdate()) toast(L.msg || `Opened F${L.f} from the Review PDF`, 3500);
   return true;
 }
 async function tryOpenPending() {
@@ -4703,7 +4721,17 @@ async function chatLoad(ctx = chatCtx()) {
   const sto = chatStoreOf(ctx.key);
   try {
     if (ctx.cloud) {
-      const l = await FB.listAll(cref(ctx.msgs));
+      const before = [...sto.ids];
+      const l = await FB.listAll(cref(ctx.msgs)), names = new Set(l.items.map(x => x.name));
+      // deleted by its author: gone from the cloud → gone here too
+      const gone = new Set(before.filter(k => !names.has(k)));
+      if (gone.size) { sto.msgs = sto.msgs.filter(m => !gone.has(m.key)); gone.forEach(k => sto.ids.delete(k)); if (CHAT.editing && gone.has(CHAT.editing.key)) CHAT.editing = null; }
+      // edited by its author: a small marker in _rev/ tells which message to read again
+      const again = new Set(); sto.revs = sto.revs || new Set(); const revs = [];
+      if (l.prefixes.some(p => p.name === "_rev")) for (const r of (await FB.listAll(cref(ctx.msgs + "/_rev"))).items) if (!sto.revs.has(r.name)) { revs.push(r.name); const k = r.name.split("__")[0] + ".json"; if (sto.ids.has(k)) again.add(k); }
+      let ok = true;
+      await Promise.all([...again].map(async k => { try { const m = await cJSON(`${ctx.msgs}/${k}`); m.key = k; const i = sto.msgs.findIndex(x => x.key === k); if (i >= 0) sto.msgs[i] = m; } catch (e) { ok = false; } }));
+      if (ok) revs.forEach(r => sto.revs.add(r));
       const fresh = l.items.filter(x => !sto.ids.has(x.name));
       const got = await Promise.all(fresh.map(x => cJSON(x.fullPath).then(m => (m.key = x.name, m)).catch(() => null)));
       for (const m of got) if (m && !sto.ids.has(m.key)) { sto.ids.add(m.key); sto.msgs.push(m); }
@@ -4715,7 +4743,7 @@ async function chatLoad(ctx = chatCtx()) {
   sto.msgs.sort((a, b) => a.at - b.at);
   chatBadge();
   const cur = chatCtx();
-  if (CHAT.open && cur && cur.key === ctx.key) chatRender();
+  if (CHAT.open && cur && cur.key === ctx.key && !CHAT.editing) chatRender();   // not while a message is being edited
 }
 function caseUnread() {
   if (!S.started) return 0;
@@ -4750,6 +4778,7 @@ function chatToggle(on, tab) {
   chatBadge();
 }
 function chatShowTab(tab, keepThread) {
+  CHAT.editing = null;
   if (tab !== CHAT.tab) CHAT.linkFrame = tab === "case";   // frame link on by default only in the case chat
   CHAT.tab = tab; if (!keepThread || tab === "case" || tab === "all") CHAT.thread = tab === "all" ? (LAB.threads.get("all") || { id: "all", type: "all", name: "Everyone" }) : (keepThread ? CHAT.thread : null);
   if (tab === "all") CHAT.thread = LAB.threads.get("all") || { id: "all", type: "all", name: "Everyone" };
@@ -4759,7 +4788,7 @@ function chatShowTab(tab, keepThread) {
   const box = $("chatList"); delete box.dataset.seen;
   chatRenderPeople(); chatSetFrameChip(); chatRender(); chatLoad();
 }
-function chatOpenThread(t) { if (CHAT.tab === "case") CHAT.linkFrame = false; CHAT.thread = t; CHAT.tab = t.type === "dm" ? "dm" : t.type === "group" ? "grp" : "all"; chatShowTab(CHAT.tab, true); setTimeout(() => $("chatText").focus(), 60); }
+function chatOpenThread(t) { CHAT.editing = null; if (CHAT.tab === "case") CHAT.linkFrame = false; CHAT.thread = t; CHAT.tab = t.type === "dm" ? "dm" : t.type === "group" ? "grp" : "all"; chatShowTab(CHAT.tab, true); setTimeout(() => $("chatText").focus(), 60); }
 function chatOpenDM(uid) {
   const id = "dm_" + [chatMyId(), uid].sort().join("_");
   const t = LAB.threads.get(id) || { id, type: "dm", members: [chatMyId(), uid].sort() };
@@ -4894,9 +4923,14 @@ function chatRenderMsgs(box, msgs, readKey, atBottom, empty, thread) {
     d.className = "chat-msg" + (mine ? " mine" : "") + (m.kind === "flag" ? " flag" : m.kind === "resolve" ? " resolve" : "");
     const p = LAB.people.get(m.uid) || { uid: m.uid, name: m.by };
     const sameCase = !m.caseId || m.caseId === S.scanId;
-    d.innerHTML = `<div class="hd">${thread ? labAvatar(p, 20) : ""}<b>${esc(String(m.by).split(/[\s@]/)[0] || m.by)}</b><span class="lbl">${fmtWhen(m.at)}</span>${m.frame != null ? `<button class="chip fchip">${m.kind === "flag" ? "🚩" : m.kind === "resolve" ? "✓" : "📌"} ${!sameCase && m.caseName ? esc(m.caseName) + " · " : ""}F${m.frame}</button>` : ""}</div>` +
+    d.innerHTML = `<div class="hd">${thread ? labAvatar(p, 20) : ""}<b>${esc(String(m.by).split(/[\s@]/)[0] || m.by)}</b><span class="lbl">${fmtWhen(m.at)}${m.editedAt ? " · edited" : ""}</span>${m.frame != null ? `<button class="chip fchip">${m.kind === "flag" ? "🚩" : m.kind === "resolve" ? "✓" : "📌"} ${!sameCase && m.caseName ? esc(m.caseName) + " · " : ""}F${m.frame}</button>` : ""}${mine ? `<span class="msg-act"><button data-m="edit" title="Edit this message" aria-label="Edit this message">${icon("draw", 14)}</button><button data-m="del" title="Delete this message for everyone" aria-label="Delete this message">${icon("trash", 14)}</button></span>` : ""}</div>` +
       (m.text ? `<div class="tx"></div>` : "") + `<div class="att"></div>`;
     if (m.text) d.querySelector(".tx").textContent = m.text;
+    if (mine) {
+      d.querySelector('[data-m="edit"]').onclick = () => { CHAT.editing = { key: m.key, text: m.text || "" }; chatRender(); };
+      d.querySelector('[data-m="del"]').onclick = () => chatDelete(m);
+      if (CHAT.editing && CHAT.editing.key === m.key) chatEditBox(d, m);
+    }
     const fc = d.querySelector(".fchip");
     if (fc) fc.onclick = () => {
       if (!sameCase && m.caseId) { tagMenu(m, fc); return; }   // a frame of another case: open beside / new window / switch
@@ -4918,7 +4952,7 @@ function chatRenderMsgs(box, msgs, readKey, atBottom, empty, thread) {
     }
     box.appendChild(d);
   }
-  if (atBottom || !box.dataset.seen) { box.scrollTop = box.scrollHeight; box.dataset.seen = "1"; }
+  if (!CHAT.editing && (atBottom || !box.dataset.seen)) { box.scrollTop = box.scrollHeight; box.dataset.seen = "1"; }
   if (msgs.length) {
     LS.set(readKey, String(msgs[msgs.length - 1].at));
     if (thread) { const t = LAB.threads.get(thread.id); if (t && t.unread) { t.unread = 0; LAB.unread = [...LAB.threads.values()].reduce((s, x) => s + (x.unread || 0), 0); } }
@@ -5029,6 +5063,60 @@ async function chatStore(msg, ctx = chatCtx()) {
   else { const list = (await idbGet("chat_" + S.scanId).catch(() => null)) || []; list.push(msg); await idbSet("chat_" + S.scanId, list); }
   const sto = chatStoreOf(ctx.key);
   if (!sto.ids.has(msg.key)) { sto.ids.add(msg.key); sto.msgs.push(msg); }
+}
+// ---------- edit / delete your own messages ----------
+function chatEditBox(d, m) {
+  d.classList.add("editing"); const tx = d.querySelector(".tx"); if (tx) tx.remove();
+  const b = document.createElement("div"); b.className = "msg-edit";
+  b.innerHTML = `<textarea rows="3"></textarea><div class="row"><span class="lbl grow">Enter = save · Esc = cancel</span><button class="btn sm ghost" data-e="no">Cancel</button><button class="btn sm primary" data-e="ok">Save</button></div>`;
+  d.querySelector(".hd").after(b);
+  const t = b.querySelector("textarea"), stop = () => { CHAT.editing = null; chatRender(); };
+  t.value = CHAT.editing.text; t.oninput = () => { CHAT.editing.text = t.value; };
+  t.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Escape") stop(); else if (e.key === "Enter" && !e.shiftKey && !isPhone()) { e.preventDefault(); chatEditSave(m, t.value); } };
+  b.querySelector('[data-e="no"]').onclick = stop; b.querySelector('[data-e="ok"]').onclick = () => chatEditSave(m, t.value);
+  setTimeout(() => { t.focus(); t.setSelectionRange(t.value.length, t.value.length); d.scrollIntoView({ block: "nearest" }); }, 30);
+}
+async function chatEditSave(m, text) {
+  text = text.trim(); const ctx = chatCtx();
+  if (!ctx || CHAT.busy || m.uid !== chatMyId()) return;
+  if (text === (m.text || "")) { CHAT.editing = null; chatRender(); return; }
+  if (!text && !(m.files || []).length) { toast("The message is empty — use the bin to delete it", 3500); return; }
+  CHAT.busy = true;
+  const at = Date.now(), nm = Object.assign({}, m, { text, editedAt: at }), sto = chatStoreOf(ctx.key);
+  try {
+    if (ctx.cloud) {
+      await cPutJSON(`${ctx.msgs}/${m.key}`, nm);
+      const rev = `${m.key.replace(/\.json$/, "")}__${at}.json`;
+      await cPutJSON(`${ctx.msgs}/_rev/${rev}`, { key: m.key, at }); (sto.revs = sto.revs || new Set()).add(rev);
+    } else { const list = (await idbGet("chat_" + S.scanId)) || []; await idbSet("chat_" + S.scanId, list.map(x => x.key === m.key ? nm : x)); }
+    const i = sto.msgs.findIndex(x => x.key === m.key); if (i >= 0) sto.msgs[i] = nm;
+    // a flag's text is also the reason shown on the frame
+    const f = m.kind === "flag" && ctx.key === "case:" + S.scanId ? S.frames.find(x => x.num === m.frame) : null;
+    if (f && f.flag && f.flag.open && f.flag.at === m.at) { f.flag = Object.assign({}, f.flag, { note: text }); f.touchedAt = at; scheduleSave(); updateInfo(); }
+    CHAT.editing = null; chatStatus("");
+  } catch (e) { chatStatus("Not changed: " + cErr(e)); }
+  finally { CHAT.busy = false; }
+  if (!CHAT.editing) chatRender();
+}
+async function chatDelete(m) {
+  const ctx = chatCtx(); if (!ctx || CHAT.busy || m.uid !== chatMyId()) return;
+  const nf = (m.files || []).length;
+  if (!(await ask(`Delete this message${nf ? ` and its ${nf} attachment${nf > 1 ? "s" : ""}` : ""} for everyone? This cannot be undone.` + (m.kind === "flag" ? ` F${m.frame} stays flagged until the flag is resolved.` : ""), "Delete"))) return;
+  CHAT.busy = true; const sto = chatStoreOf(ctx.key);
+  try {
+    if (ctx.cloud) {
+      await FB.deleteObject(cref(`${ctx.msgs}/${m.key}`));
+      for (const a of m.files || []) if (a.path) await FB.deleteObject(cref(a.path)).catch(() => {});
+    } else {
+      const list = (await idbGet("chat_" + S.scanId)) || []; await idbSet("chat_" + S.scanId, list.filter(x => x.key !== m.key));
+      for (const a of m.files || []) if (a.local) await filesStore("readwrite", (st) => { st.delete(a.local); }).catch(() => {});
+    }
+    sto.msgs = sto.msgs.filter(x => x.key !== m.key); sto.ids.delete(m.key);
+    if (CHAT.editing && CHAT.editing.key === m.key) CHAT.editing = null;
+    chatStatus(""); toast("Message deleted");
+  } catch (e) { chatStatus("Not deleted: " + cErr(e)); }
+  finally { CHAT.busy = false; }
+  chatRender(); chatBadge();
 }
 async function chatResolve(f) {
   if (!f.flag) return;
@@ -5186,7 +5274,7 @@ function drawCmpRef() {
   const g = rc.getContext("2d"), f = curFrame(), s = CMP.snap.get(S.idx) || cmpSnapOf(f), v = S.view;
   const ox = (w - CW) / 2, oy = (h - CH) / 2;
   g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = "#000"; g.fillRect(0, 0, w, h);
-  if (f.img && f.img.complete) { g.save(); g.imageSmoothingEnabled = S.disp.enh ? true : v.s < 3; g.imageSmoothingQuality = "high"; g.drawImage(displayImage(f), v.x + ox, v.y + oy, IMG_W * v.s, IMG_H * v.s); g.restore(); }
+  if (f.img && f.img.complete) { g.save(); g.imageSmoothingEnabled = S.disp.enh ? true : v.s < 3; g.imageSmoothingQuality = "high"; drawRoundImage(g, displayImage(f), v.x + ox, v.y + oy, IMG_W * v.s, IMG_H * v.s); g.restore(); }
   if (S.hide) return;
   g.lineJoin = "round";
   for (const c of DRAW_ORDER_CLASSES) {
@@ -5336,7 +5424,7 @@ function qvDraw() {
   if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
   const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = "#000"; g.fillRect(0, 0, r.width, r.height);
   if (!QV.img) { g.fillStyle = "#9a98c8"; g.font = "13px Inter, sans-serif"; g.fillText("Loading the frame…", 16, 26); }
-  else g.drawImage(QV.img, ox, oy, QV.img.width * k, QV.img.height * k);
+  else drawRoundImage(g, QV.img, ox, oy, QV.img.width * k, QV.img.height * k);
   if (!QV.cur) return;
   g.lineJoin = "round";
   for (const cl of DRAW_ORDER_CLASSES) for (const lp of QV.cur[cl.id] || []) {
@@ -5421,7 +5509,7 @@ function initReview2() {
 const PT = { on: false, tool: "pen", color: "#ef4444", size: 2, cur: null, hide: false };
 const PT_COLORS = ["#ef4444", "#facc15", "#22d3ee", "#ffffff"];
 const PT_SIZES = [2, 4, 7];
-const PT_ICON = { pen: "✏️", line: "／", arrow: "↗", circle: "◯", rect: "▭", paint: "🖍", text: "T" };
+const PT_ICON = { get pen() { return icon("draw", 18); }, get line() { return icon("line", 18); }, arrow: "↗", circle: "◯", rect: "▭", get paint() { return icon("marker", 18); }, text: "T" };
 const PT_NAME = { pen: "Pen", line: "Line", arrow: "Arrow", circle: "Circle", rect: "Rectangle", paint: "Paint", text: "Text" };
 const notesOf = (f) => (f && f.notes) || [];
 const notesOpen = (f) => !!(f && f.noteState && f.noteState.open && notesOf(f).length);
@@ -5490,7 +5578,7 @@ function ptPlaceLayer() {
 function ptRenderBar() {
   const b = $("ptBar");
   b.innerHTML = Object.keys(PT_ICON).map(t => `<button class="t${PT.tool === t ? " on" : ""}" data-t="${t}" title="${PT_NAME[t]}">${PT_ICON[t]}</button>`).join("") +
-    `<button class="t${PT.tool === "erase" ? " on" : ""}" data-t="erase" title="Eraser — click a drawing to remove it">⌫</button><div class="sep"></div>` +
+    `<button class="t${PT.tool === "erase" ? " on" : ""}" data-t="erase" title="Eraser — click a drawing to remove it">${icon("eraser", 18)}</button><div class="sep"></div>` +
     PT_COLORS.map(c => `<button class="sw${PT.color === c ? " on" : ""}" data-c="${c}" style="background:${c}" title="Colour"></button>`).join("") +
     `<div class="sep"></div>` + PT_SIZES.map((s, i) => `<button class="t sz${PT.size === i ? " on" : ""}" data-s="${i}" title="Size"><i style="width:${4 + i * 4}px;height:${4 + i * 4}px"></i></button>`).join("") +
     `<div class="sep"></div><button class="t" data-a="undo" title="Undo the last drawing">↶</button><button class="t" data-a="close" title="Leave drawing mode">✕</button>`;
@@ -5608,6 +5696,123 @@ function initPaint() {
 }
 
 // ============================================================================
+// IVUS Platform v1.34 — cleaner workspace: line icons, round image + frame number, folding panels,
+// save status as an icon, "New version available · Reload"
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+// ---------- one icon family ----------
+const ICO = {
+  edit: '<path d="M4 3l11 6-4.6 1.4L8.4 15z"/><circle cx="16" cy="15.5" r="1.7"/>',
+  draw: '<path d="M3.5 16.5l1-4L13.8 3.2a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3L7.5 15.5z"/><path d="M12 5l3 3"/>',
+  sline: '<path d="M4 15.5L8 5l8 4.5-4 6z"/><circle cx="4" cy="15.5" r="1.3"/><circle cx="8" cy="5" r="1.3"/><circle cx="16" cy="9.5" r="1.3"/>',
+  line: '<path d="M4.5 15.5l11-11"/><circle cx="4" cy="16" r="1.3"/><circle cx="16" cy="4" r="1.3"/>',
+  arc: '<path d="M3.5 14.5a6.5 6.5 0 0 1 13 0"/><circle cx="3.5" cy="15" r="1.3"/><circle cx="16.5" cy="15" r="1.3"/>',
+  cbool: '<circle cx="7.8" cy="10" r="5"/><circle cx="12.2" cy="10" r="5"/><path d="M10 5.6a5 5 0 0 1 0 8.8 5 5 0 0 1 0-8.8z" fill="currentColor"/>',
+  measure: '<path d="M2.8 13.2L13.2 2.8l4 4L6.8 17.2z"/><path d="M6 10l1.6 1.6M8.6 7.4l2.2 2.2M11.2 4.8l1.6 1.6"/>',
+  pan: '<path d="M10 2.5v15M2.5 10h15"/><path d="M8 4.5l2-2 2 2M8 15.5l2 2 2-2M4.5 8l-2 2 2 2M15.5 8l2 2-2 2"/>',
+  eye: '<path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.3"/>',
+  undo: '<path d="M7 4L3.5 7.5 7 11"/><path d="M3.5 7.5h8a4.5 4.5 0 0 1 0 9H8"/>',
+  redo: '<path d="M13 4l3.5 3.5L13 11"/><path d="M16.500 7.5h-8a4.500 4.500 0 0 0 0 9H12"/>',
+  fit: '<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>',
+  camera: '<path d="M2.500 6.500h3l1.300-2h6.400l1.300 2h3v9.500h-15z"/><circle cx="10" cy="11" r="2.800"/>',
+  chat: '<path d="M3 4h14v9.500H9L5.500 16.500v-3H3z"/>',
+  trash: '<path d="M3.500 5.500h13M8 5.500V3.500h4v2M5.500 5.500l.8 11h7.400l.8-11M8.500 8.500v5M11.500 8.500v5"/>',
+  marker: '<path d="M4 16h5"/><path d="M6.500 11.500l6.500-8 3.500 2.800-6.500 8-3.200.4z"/>',
+  eraser: '<path d="M7.500 16.500L3 12l8-8.500 5.500 5-8 8z"/><path d="M7 7.800l5.500 5M7.500 16.500H17"/>',
+};
+const icon = (k, s = 20) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+function applyIcons() {
+  const put = (el, k) => { const kb = el.querySelector(".k"); el.innerHTML = icon(k) + (kb ? kb.outerHTML : ""); };
+  document.querySelectorAll("#tools [data-tool]").forEach(b => { if (ICO[b.dataset.tool]) put(b, b.dataset.tool); });
+  put($("tHide"), "eye"); put($("tUndo"), "undo"); put($("tRedo"), "redo"); put($("tFit"), "fit");
+  $("btnShot").innerHTML = icon("camera", 16);
+  const badge = $("chatBadge"); $("btnChat").innerHTML = icon("chat", 15) + " Chat"; $("btnChat").appendChild(badge);
+}
+function modeButton(review) { $("btnMode").innerHTML = review ? icon("draw", 15) + " Edit" : icon("eye", 15) + " Review"; }
+
+// ---------- the round IVUS image, without the text burned in by the scanner ----------
+// Display only: the image files, the edge snapping and the exports keep the original pixels.
+function drawRoundImage(g, im, x, y, w, h) {
+  g.save();
+  if (Math.abs(w / h - 1) < 0.02) { g.beginPath(); g.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.485, 0, Math.PI * 2); g.clip(); }
+  g.drawImage(im, x, y, w, h); g.restore();
+}
+function drawFrameNumber(g, f, x, y, s) {   // bottom right corner of the image, outside the circle
+  if (!f) return;
+  g.save(); g.textAlign = "right"; g.textBaseline = "bottom"; g.fillStyle = "rgba(255,255,255,.85)";
+  g.font = `600 ${Math.max(11, Math.min(26, s * 0.026))}px Inter, Helvetica, sans-serif`;
+  g.fillText(`Frame ${f.num} · ${S.frames.indexOf(f) + 1}/${S.frames.length}`, x + s * 0.99, y + s * 0.985); g.restore();
+}
+
+// ---------- side panel: only what is needed ----------
+function updateSelCard() {
+  const f = S.frames[S.idx], on = !!(f && S.sel >= 0 && f.curves[S.active] && f.curves[S.active][S.sel]);
+  $("selCard").classList.toggle("hidden", !on);
+}
+function initFolds() {
+  document.querySelectorAll("[data-fold]").forEach(box => {
+    const key = "ivusplatform_fold_" + box.dataset.fold, hd = box.querySelector(".fold-hd");
+    const set = (open) => { box.classList.toggle("folded", !open); hd.setAttribute("aria-expanded", open); };
+    set(LS.get(key, "0") === "1");
+    hd.setAttribute("role", "button"); hd.tabIndex = 0;
+    const flip = () => { const open = box.classList.contains("folded"); set(open); LS.set(key, open ? "1" : "0"); };
+    hd.onclick = flip; hd.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); flip(); } };
+  });
+}
+
+// ---------- save status: a small icon when all is well, words only when something needs attention ----------
+function statusIcon(el) {
+  const t = el.textContent.trim(), red = /⚠|offline|stopped|failed|not shared/i.test(t);
+  const pct = (t.match(/\d+%/) || [""])[0], cloud = el.id === "cloudState";
+  const short = !t ? "" : red ? t : cloud ? "☁" + (pct ? " " + pct : /waiting|uploading/.test(t) ? " …" : "") : t[0] === "✓" ? "✓" : t[0] === "⇩" ? "⇩" + (pct ? " " + pct : "") : "●";
+  el.dataset.full = t; el.title = t; el.classList.toggle("warn", red);
+  if (short !== t) el.textContent = short;
+}
+function initStatusIcons() {
+  for (const id of ["saveState", "cloudState"]) {
+    const el = $(id); let mine = false;
+    new MutationObserver(() => { if (mine) { mine = false; return; } const before = el.textContent; statusIcon(el); mine = el.textContent !== before; }).observe(el, { childList: true, characterData: true, subtree: true });
+    el.style.cursor = "pointer"; el.addEventListener("click", () => { if (el.dataset.full) toast(el.dataset.full, 3500); });
+  }
+}
+
+// ---------- "New version available · Reload" (website only) ----------
+let NEW_VERSION = "";
+const verNum = (v) => String(v).split(".").reduce((s, n) => s * 1000 + (+n || 0), 0);
+async function checkVersion() {
+  if (NEW_VERSION || !document.querySelector('link[rel="manifest"]') || document.hidden) return;
+  try {
+    const v = (await (await fetch("version.json", { cache: "no-store" })).json()).version;
+    if (v && verNum(v) > verNum(APP_VERSION)) { NEW_VERSION = v; $("updTxt").textContent = `New version available (v${v})`; $("updBar").classList.remove("hidden"); }
+  } catch (e) {}
+}
+async function reloadToNew() {
+  $("updGo").disabled = true; $("updGo").textContent = "Saving…";
+  let hash = "";
+  if (S.started) {
+    clearTimeout(saveT); await saveNow();
+    if (/⚠/.test($("saveState").dataset.full || $("saveState").textContent)) { $("updGo").disabled = false; $("updGo").textContent = "Reload"; toast("⚠ Your work could not be saved — export a JSON first, then reload", 7000); return; }
+    if (CLOUD.id) { clearTimeout(CLOUD.pushT); await Promise.race([cloudPush().catch(() => {}), new Promise(r => setTimeout(r, 15000))]); }
+    hash = `#open=${encodeURIComponent(S.scanId)}&f=${curFrame().num}`;
+    try { sessionStorage.setItem("ivus_after_update", S.mode || "edit"); } catch (e) {}
+  }
+  location.replace(location.pathname + "?v=" + encodeURIComponent(NEW_VERSION) + hash);
+}
+function afterUpdate() {   // back in the same case, frame and mode
+  let m = ""; try { m = sessionStorage.getItem("ivus_after_update") || ""; sessionStorage.removeItem("ivus_after_update"); } catch (e) {}
+  if (!m) return false;
+  setMode(m); toast(`Updated to v${APP_VERSION} — back on F${curFrame().num}`, 4000); return true;
+}
+function initPolish() {
+  applyIcons(); initFolds(); initStatusIcons();
+  $("helpVer").textContent = "Version " + APP_VERSION;
+  $("bLoopFold").onclick = () => { const o = $("dcmBody").classList.toggle("loop-open"); $("bLoopFold").classList.toggle("on", o); };
+  $("updGo").onclick = reloadToNew; $("updLater").onclick = () => $("updBar").classList.add("hidden");
+  setTimeout(checkVersion, 4000); setInterval(checkVersion, 5 * 60000);
+  document.addEventListener("visibilitychange", checkVersion);
+}
+
+// ============================================================================
 // IVUS Platform — touch, phone layout and Review / Edit modes
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
@@ -5632,7 +5837,7 @@ function toggleSheet(open) {
 function setMode(m) {
   S.mode = m;
   document.body.classList.toggle("review", m === "review");
-  $("btnMode").textContent = m === "review" ? "✎ Edit" : "👁 Review";
+  modeButton(m === "review");
   $("btnMode").title = m === "review" ? "Switch to Edit — all segmentation tools" : "Switch to Review — browse, check and mark frames reviewed";
   $("reviewBar").classList.toggle("hidden", m !== "review");
   if (m === "review") { if (S.tool !== "review") S.prevTool = S.tool; setTool("review"); }
@@ -5757,7 +5962,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.33", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.34", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -6197,7 +6402,7 @@ function startApp() {
   S.started = true;
   $("start").classList.add("hidden");
   $("app").classList.remove("hidden");
-  $("caseLbl").textContent = S.caseName + " · " + S.frames.length + " frames · " + S.mmpp + " mm/px";
+  $("caseLbl").textContent = S.caseName + " · " + S.frames.length + " frames";
   applyPhone();
   buildLayerList(); syncSideUI(); resizeStage(); fitView();
   setMode(S.role === "reviewer" ? "review" : S.role === "segment" ? "edit" : (isPhone() ? "review" : "edit"));
@@ -6208,7 +6413,7 @@ function startApp() {
   setTimeout(saveCaseToLibrary, 400);   // keep frames + DICOM on this device: next time the case opens with one click
   if (!fromLib && cloudOn()) setTimeout(cloudUploadCurrent, 1500);   // v1.32: new cases are always shared with the lab   // new case: share it with the lab
   else if (fromLib && cloudOn() && !CLOUD.id) libGet().then(l => { const e = l.find(x => x.scanId === S.scanId); if (e && e.cloudId && S.scanId === e.scanId) cloudLink(e.cloudId); });
-  if (dcm.meta) { $("dicomCard").classList.remove("collapsed"); renderDicom(); }
+  if (dcm.meta && !isPhone()) { $("dicomCard").classList.remove("collapsed"); renderDicom(); }   // on the phone the DICOM stays folded until it is opened
   toast("Welcome to IVUS Platform — press ? for keys");
 }
 
@@ -6334,7 +6539,7 @@ async function renameCase(scanId, oldName, cloud) {
   if (!nm || nm === oldName) return false;
   await libUpdate(scanId, { caseName: nm }).catch(() => {});
   try { const sv = await idbGet("case_" + scanId); if (sv) { sv.caseName = nm; await idbSet("case_" + scanId, sv); } } catch (e) {}
-  if (S.started && S.scanId === scanId) { S.caseName = nm; $("caseLbl").textContent = S.caseName + " · " + S.frames.length + " frames · " + S.mmpp + " mm/px"; }
+  if (S.started && S.scanId === scanId) { S.caseName = nm; $("caseLbl").textContent = S.caseName + " · " + S.frames.length + " frames"; }
   if (cloud && cloudOn()) {
     try { const m = await cJSON(`cases/${scanId}/meta.json`); m.caseName = nm; m.updatedBy = cloudName(); m.updatedAt = Date.now(); await cPutJSON(`cases/${scanId}/meta.json`, m); CLOUD.listed = false; }
     catch (e) { toast("☁ The new name could not reach the lab cloud: " + cErr(e), 6000); }
@@ -6443,7 +6648,7 @@ function openExportMenu() {
   const m = $("expMenu"), sheet = isPhone();
   $("expCase").textContent = S.caseName ? "· " + S.caseName : "";
   m.classList.toggle("sheet", sheet); $("expBack").classList.toggle("hidden", !sheet);
-  if (!sheet) { const r = $("btnExport").getBoundingClientRect(); m.style.top = (r.bottom + 6) + "px"; m.style.left = Math.max(8, Math.min(r.left, innerWidth - 300)) + "px"; }
+  if (!sheet) { const r = $("btnExport").getBoundingClientRect(); m.style.top = (r.bottom + 6) + "px"; m.classList.remove("hidden"); m.style.left = "0px"; m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 12)) + "px"; }
   else { m.style.top = ""; m.style.left = ""; }
   m.classList.remove("hidden");
 }
@@ -6524,7 +6729,8 @@ function updateInfo() {
   $("fLbl").textContent = "F" + f.num;
   $("fPos").textContent = (S.idx + 1) + " / " + S.frames.length;
   const st = $("fState");
-  st.textContent = notesOpen(f) ? `🖌 ${notesOf(f).length} to fix` : (f.flag && f.flag.open ? "🚩 " : "") + (f.reviewed ? "reviewed" : f.edited ? "edited" : "original");
+  st.textContent = notesOpen(f) ? `🖌 ${notesOf(f).length} to fix` : "🚩 flagged";
+  st.classList.toggle("hidden", !notesOpen(f) && !(f.flag && f.flag.open));   // shown only when the frame needs correcting
   st.title = f.flag && f.flag.open ? "Flagged for review by " + (f.flag.by || "?") + ": " + (f.flag.note || "") : "";
   st.classList.toggle("edited", f.edited || f.reviewed);
   $("hudCls").textContent = clsMeta(S.active).label;
@@ -6657,7 +6863,8 @@ function render() {
   g.fillStyle = "#000"; g.fillRect(0, 0, CW, CH);
   if (f.img && f.img.complete) {
     g.save(); g.imageSmoothingEnabled = S.disp.enh ? true : v.s < 3; g.imageSmoothingQuality = "high";
-    g.drawImage(displayImage(f), v.x, v.y, IMG_W * v.s, IMG_H * v.s); g.restore();
+    drawRoundImage(g, displayImage(f), v.x, v.y, IMG_W * v.s, IMG_H * v.s); g.restore();
+    drawFrameNumber(g, f, v.x, v.y, IMG_W * v.s);
   } else { g.fillStyle = "#555"; g.font = "13px sans-serif"; g.fillText("Loading " + f.name + " …", 20, 30); }
   if (!S.hide) {
     // previews
@@ -6729,7 +6936,7 @@ function render() {
   // push brush
   if (S.tool === "push" && S.mouse) { g.beginPath(); g.arc(S.mouse[0], S.mouse[1], S.brushR, 0, Math.PI * 2); g.strokeStyle = "rgba(255,255,255,.6)"; g.setLineDash([3, 3]); g.lineWidth = 1; g.stroke(); g.setLineDash([]); }
   $("hudZoom").textContent = Math.round(v.s * 100) + "%";
-  drawNotesScreen(g);
+  drawNotesScreen(g); updateSelCard();
   if (PT.on) ptPlaceLayer();
   if (CMP.on) drawCmpRef();
 }
@@ -7357,7 +7564,7 @@ async function openDicom(file) {
     $("st2").classList.add("done");
     $("st2res").innerHTML = `<b>${file.name}</b> · ${m.nFrames} frames · ${m.cols}×${m.rows} · ${m.tsName}` + (m.pixelSpacing ? ` · pixel ${m.pixelSpacing} mm` : "");
     if (S.frames.length) { const mx = Math.max(...S.frames.map(f => f.num)); if (mx - dcmOffset >= m.nFrames) $("st2res").innerHTML += ` <span style="color:#fbbf24">· image numbers go up to ${mx} — check the offset</span>`; }
-    $("dicomCard").classList.remove("collapsed"); $("bDcmFold").textContent = "▾";
+    if (S.started || !isPhone()) { $("dicomCard").classList.remove("collapsed"); $("bDcmFold").textContent = "▾"; }
     renderDicom();
     if (S.started) { toast(`DICOM loaded: ${m.nFrames} frames`); setTimeout(saveCaseToLibrary, 200); setTimeout(cloudUploadDicom, 1200); }
   } catch (err) {
@@ -7571,7 +7778,7 @@ addEventListener("keydown", (e) => {
   if (typing) { if (e.key === "Escape") tg.blur(); return; }
   if (!$("askDlg").classList.contains("hidden")) return;
   if (!$("pdfDlg").classList.contains("hidden")) { if (e.key === "Escape") $("pdfDlg").classList.add("hidden"); return; }
-  if (!$("laterDlg").classList.contains("hidden") || !$("closeDlg").classList.contains("hidden")) { if (e.key === "Escape") { $("laterDlg").classList.add("hidden"); $("closeDlg").classList.add("hidden"); } return; }
+  if (!$("closeDlg").classList.contains("hidden")) { if (e.key === "Escape") { $("closeDlg").classList.add("hidden"); } return; }
   if (!$("helpDlg").classList.contains("hidden")) { if (e.key === "Escape" || e.key === "?") $("helpDlg").classList.add("hidden"); return; }
   const k = e.key, mod = e.ctrlKey || e.metaKey;
   if (mod && (k === "z" || k === "Z")) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
@@ -7674,19 +7881,17 @@ function wire() {
   $("btnExport").onclick = (e) => { e.stopPropagation(); $("expMenu").classList.contains("hidden") ? openExportMenu() : closeExportMenu(); };
   document.querySelectorAll("#expMenu [data-exp]").forEach(b => b.onclick = () => {
     closeExportMenu(); const k = b.dataset.exp;
-    if (k === "json") exportJSON(); else if (k === "csv") exportCSV(); else if (k === "both") exportBoth(); else if (k === "stats") showStats(liveStats(), S.caseName);
+    if (k === "json") exportJSON(); else if (k === "csv") exportCSV(); else if (k === "both") exportBoth(); else if (k === "pkg") exportCasePackage(); else if (k === "pdf") openPdfDialog(); else if (k === "stats") showStats(liveStats(), S.caseName);
   });
   $("expBack").onclick = closeExportMenu;
   document.addEventListener("click", (e) => { if (!e.target.closest("#expMenu") && !e.target.closest("#btnExport")) closeExportMenu(); });
-  chatInit(); initStats(); initReview2(); initPaint();
-  $("btnLater").onclick = comeBackLater; $("btnClose").onclick = askCloseCase;
+  chatInit(); initStats(); initReview2(); initPaint(); initPolish();
+  $("btnClose").onclick = askCloseCase;
   $("btnMode").onclick = () => setMode(S.mode === "review" ? "edit" : "review");
   $("btnPanel").onclick = () => toggleSheet(); $("bSheetClose").onclick = () => toggleSheet(false);
   $("rbPrev").onclick = () => goFrame(S.idx - 1); $("rbNext").onclick = () => goFrame(S.idx + 1);
   $("rbRev").onclick = toggleReviewed; $("rbMore").onclick = showFrameDetails;
   $("rbAll").onclick = markAllReviewed; $("bMarkAll").onclick = markAllReviewed;
-  $("bLaterResume").onclick = () => $("laterDlg").classList.add("hidden");
-  $("bLaterClose").onclick = () => closeCase(false);
   $("bCloseBackup").onclick = () => closeCase(true);
   $("bCloseOnly").onclick = () => closeCase(false);
   $("bCloseCancel").onclick = () => $("closeDlg").classList.add("hidden");
@@ -7796,7 +8001,6 @@ function wire() {
   $("gotoF").onkeydown = (e) => { if (e.key === "Enter") { gotoFrameNumber(e.target.value); e.target.blur(); } };
   $("bLast").onclick = goLastEdited;
   // review PDF
-  $("btnPdf").onclick = openPdfDialog;
   $("pdfCancel").onclick = () => $("pdfDlg").classList.add("hidden");
   $("pdfAll").onclick = () => { $("pdfFrom").value = S.frames[0].num; $("pdfTo").value = S.frames[S.frames.length - 1].num; pdfInfo(); };
   for (const id of ["pdfFrom", "pdfTo", "pdfWhich", "pdfStep", "pdfStepN", "pdfPicRaw", "pdfPicLines", "pdfPicFill", "pdfAlpha", "pdfQ", "pdfReport", "pdfNotes"]) $(id).oninput = $(id).onchange = pdfInfo;
@@ -7834,27 +8038,19 @@ function wire() {
 }
 
 // ============================================================================
-// COME BACK LATER / CLOSE CASE
+// CLOSE CASE
 // ============================================================================
 function caseSummary() {
   const ne = S.frames.filter(f => f.edited).length, nr = S.frames.filter(f => f.reviewed).length;
   const last = S.editOrder.length ? "F" + S.frames[S.editOrder[S.editOrder.length - 1]].num : "—";
   return `<b>${S.caseName}</b> · ${S.frames.length} frames · ${ne} edited · ${nr} reviewed · last edited ${last}`;
 }
-async function comeBackLater() {
-  clearTimeout(saveT); await saveNow();
-  if (CLOUD.id) { clearTimeout(CLOUD.pushT); await cloudPush().catch(() => {}); }
-  exportJSON();
-  $("laterSum").innerHTML = caseSummary() + "<br>Saved " + new Date().toLocaleString();
-  $("laterDlg").classList.remove("hidden");
-}
 function askCloseCase() {
-  $("laterDlg").classList.add("hidden");
   $("closeSum").innerHTML = caseSummary();
   $("closeDlg").classList.remove("hidden");
 }
 async function closeCase(backup) {
-  $("closeDlg").classList.add("hidden"); $("laterDlg").classList.add("hidden"); chatOnCaseClose();
+  $("closeDlg").classList.add("hidden"); chatOnCaseClose();
   if (S.started && S.scanId) await libTouch().catch(() => {});   // case statistics for the Cases screen
   clearTimeout(saveT); await saveNow();
   const finished = $("closeFinished").checked; $("closeFinished").checked = false;
