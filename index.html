@@ -991,6 +991,8 @@ em.tw { font-style: normal; }
       <select id="pdfAlpha"><option value="0.10">Very light (10%)</option><option value="0.16" selected>Light (16%)</option><option value="0.25">Medium (25%)</option><option value="0.38">Strong (38%)</option></select></div>
     <div class="field">Image quality
       <select id="pdfQ"><option value="std">Standard (smaller file)</option><option value="hi">High (larger file)</option></select></div>
+    <div class="field">Page style
+      <select id="pdfTheme"><option value="dark" selected>Dark (on screen)</option><option value="light">Light (for printing)</option></select></div>
   </div>
   <div class="pdf-sub">Options</div>
   <div class="pdf-pics col">
@@ -2628,7 +2630,7 @@ async function finishMeta(file, rd, ts, tags, pixel) {
     meta.nFrames = Math.min(meta.nFrames, Math.floor(pixel.len / fb) || meta.nFrames);
     return out;
   }
-  const supported = ["1.2.840.10008.1.2.5", "1.2.840.10008.1.2.4.50", "1.2.840.10008.1.2.4.51"];
+  const supported = ["1.2.840.10008.1.2.5", "1.2.840.10008.1.2.4.50", "1.2.840.10008.1.2.4.51", "1.2.840.10008.1.2.4.57", "1.2.840.10008.1.2.4.70"];
   if (!supported.includes(ts)) throw new Error(`This DICOM is compressed with ${meta.tsName}, which browsers cannot decode yet. Tell Claude the name shown here so a decoder can be added.`);
   // walk fragments
   let p = pixel.off;
@@ -2734,7 +2736,183 @@ async function decodeDcmFrame(i) {
   const raw = await dcmFrameBytes(i);
   if (dcm.native) return createImageBitmap(toImageData(m, raw, false));
   if (m.ts === "1.2.840.10008.1.2.5") return createImageBitmap(toImageData(m, decodeRLE(raw, m), true));
+  if (m.ts === "1.2.840.10008.1.2.4.57" || m.ts === "1.2.840.10008.1.2.4.70") return createImageBitmap(toImageData(m, losslessToPlanes(raw, m), true));
   return createImageBitmap(new Blob([raw], { type: "image/jpeg" }));
+}
+
+// ---------- JPEG Lossless (ITU-T T.81 process 14; DICOM 1.2.840.10008.1.2.4.57 and .70 "SV1") ----------
+// Browsers cannot decode lossless JPEG, so the platform decodes it itself. Predictors 1–7, 2–16 bits, any number of
+// components (interleaved or one scan per component), restart markers, point transform.
+// Created by Raphael Arenas Pecora, MD
+function decodeLosslessJPEG(buf) {
+  let pos = 0;
+  const u16 = (p) => (buf[p] << 8) | buf[p + 1];
+  if (u16(0) !== 0xFFD8) throw new Error("Lossless JPEG: missing start marker");
+  pos = 2;
+  const tables = [];             // Huffman DC tables 0–3
+  let frame = null, out = null, restart = 0;
+  while (pos < buf.length) {
+    if (buf[pos] !== 0xFF) { pos++; continue; }
+    const mk = buf[pos + 1];
+    if (mk === 0xFF) { pos++; continue; }
+    if (mk === 0xD9) break;                                   // end of image
+    if (mk === 0xD8 || (mk >= 0xD0 && mk <= 0xD7) || mk === 0x01) { pos += 2; continue; }
+    const len = u16(pos + 2), seg = pos + 4;
+    if (mk === 0xC4) {                                       // DHT
+      let p = seg;
+      while (p < pos + 2 + len) {
+        const tc = buf[p] >> 4, th = buf[p] & 15; p++;
+        const counts = buf.subarray(p, p + 16); p += 16;
+        const nv = counts.reduce((s, c) => s + c, 0), vals = buf.slice(p, p + nv); p += nv;
+        if (tc === 0) tables[th] = huffBuild(counts, vals);
+      }
+    } else if (mk === 0xC3 || mk === 0xC7 || mk === 0xCB || mk === 0xCF) {
+      if (mk !== 0xC3) throw new Error("Lossless JPEG: arithmetic / hierarchical coding is not supported");
+      const P = buf[seg], Y = u16(seg + 1), X = u16(seg + 3), nc = buf[seg + 5], comps = [];
+      for (let i = 0; i < nc; i++) comps.push({ id: buf[seg + 6 + i * 3], h: buf[seg + 7 + i * 3] >> 4, v: buf[seg + 7 + i * 3] & 15 });
+      if (comps.some(c => c.h !== 1 || c.v !== 1)) throw new Error("Lossless JPEG: subsampled components are not supported");
+      frame = { P, Y, X, nc, comps };
+      out = new Uint16Array(X * Y * nc);
+    } else if (mk >= 0xC0 && mk <= 0xCF && mk !== 0xC4 && mk !== 0xC8 && mk !== 0xCC) {
+      throw new Error("Not a lossless JPEG frame (SOF " + mk.toString(16) + ")");
+    } else if (mk === 0xDD) {                                // DRI
+      restart = u16(seg);
+    } else if (mk === 0xDC) {                                // DNL: number of lines given after the scan
+      if (frame && !frame.Y) frame.Y = u16(seg);
+    } else if (mk === 0xDA) {                                // SOS
+      if (!frame) throw new Error("Lossless JPEG: scan before frame header");
+      const ns = buf[seg], sc = [];
+      for (let i = 0; i < ns; i++) {
+        const id = buf[seg + 1 + i * 2], k = frame.comps.findIndex(c => c.id === id);
+        sc.push({ k: k < 0 ? i : k, t: tables[buf[seg + 2 + i * 2] >> 4] });
+      }
+      const ss = buf[seg + 1 + ns * 2], pt = buf[seg + 3 + ns * 2] & 15;
+      if (sc.some(c => !c.t)) throw new Error("Lossless JPEG: missing Huffman table");
+      pos = lljScan(buf, pos + 2 + len, frame, out, sc, ss, pt, restart);
+      continue;
+    }
+    pos += 2 + len;
+  }
+  if (!frame) throw new Error("Lossless JPEG: no frame header");
+  return { width: frame.X, height: frame.Y, components: frame.nc, precision: frame.P, data: out };
+}
+function huffBuild(counts, vals) {
+  // canonical codes; lookup by (length, code): maxcode/valptr per T.81 F.2.2.3, plus an 8-bit fast table
+  const maxcode = new Int32Array(18).fill(-1), valptr = new Int32Array(17), mincode = new Int32Array(17);
+  let code = 0, k = 0;
+  for (let l = 1; l <= 16; l++) {
+    valptr[l] = k; mincode[l] = code;
+    code += counts[l - 1]; k += counts[l - 1];
+    maxcode[l] = counts[l - 1] ? code - 1 : -1;
+    code <<= 1;
+  }
+  maxcode[17] = 0x7fffffff;
+  const fast = new Int32Array(256).fill(-1);             // (len << 8) | value for codes of 8 bits or fewer
+  code = 0; k = 0;
+  for (let l = 1; l <= 8; l++) {
+    for (let i = 0; i < counts[l - 1]; i++, code++, k++) {
+      const shift = 8 - l;
+      for (let j = 0; j < (1 << shift); j++) fast[(code << shift) | j] = (l << 8) | vals[k];
+    }
+    code <<= 1;
+  }
+  return { maxcode, valptr, mincode, vals, fast };
+}
+function lljScan(buf, pos, fr, out, sc, ss, pt, restart) {
+  const W = fr.X, H = fr.Y, nc = fr.nc, ns = sc.length, mask = 0xFFFF;
+  let bitbuf = 0, bitcnt = 0, hitMarker = false;
+  const fill = () => {                                     // keep at least 16 bits; 0xFF00 = stuffed 0xFF; other 0xFFxx = marker
+    while (bitcnt <= 24) {
+      let b = 0;
+      if (!hitMarker && pos < buf.length) {
+        b = buf[pos];
+        if (b === 0xFF) {
+          const n = buf[pos + 1];
+          if (n === 0x00) pos += 2;
+          else if (n === 0xFF) { pos++; continue; }
+          else { hitMarker = true; b = 0; }
+        } else pos++;
+      }
+      bitbuf = (bitbuf << 8) | b; bitcnt += 8;
+    }
+  };
+  const getBits = (n) => {
+    if (!n) return 0;
+    if (bitcnt < n) fill();
+    bitcnt -= n;
+    return (bitbuf >>> bitcnt) & ((1 << n) - 1);
+  };
+  const decodeHuff = (t) => {
+    if (bitcnt < 16) fill();
+    const f = t.fast[(bitbuf >>> (bitcnt - 8)) & 255];
+    if (f >= 0) { bitcnt -= f >> 8; return f & 255; }
+    let code = (bitbuf >>> (bitcnt - 9)) & 511, l = 9;
+    while (l <= 16 && code > t.maxcode[l]) { l++; code = (bitbuf >>> (bitcnt - l)) & ((1 << l) - 1); }
+    if (l > 16) throw new Error("Lossless JPEG: bad Huffman code");
+    bitcnt -= l;
+    return t.vals[t.valptr[l] + code - t.mincode[l]];
+  };
+  const diff = (t) => {
+    const s = decodeHuff(t);
+    if (s === 0) return 0;
+    if (s === 16) return 32768;
+    const v = getBits(s);
+    return v < (1 << (s - 1)) ? v - (1 << s) + 1 : v;
+  };
+  const restartAt = () => {                                // byte-align, step over the RSTn marker, reset prediction
+    bitcnt = 0; bitbuf = 0; hitMarker = false;
+    while (pos < buf.length - 1 && !(buf[pos] === 0xFF && buf[pos + 1] >= 0xD0 && buf[pos + 1] <= 0xD7)) pos++;
+    pos += 2;
+  };
+  const init = 1 << (fr.P - pt - 1);
+  // decoded values are kept without the point transform; it is applied at the end
+  let mcu = 0, resetRow = 0, resetCol = 0;                 // where the current restart interval began
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (restart && mcu && mcu % restart === 0) { restartAt(); resetRow = y; resetCol = x; }
+      mcu++;
+      const base = (y * W + x) * nc;
+      for (let c = 0; c < ns; c++) {
+        const k = sc[c].k, i = base + k;
+        let pred;
+        if (y === resetRow && x === resetCol) pred = init;                // first sample of the image / restart interval
+        else if (y === resetRow) pred = out[i - nc];                      // first line: Ra
+        else if (x === 0) pred = out[i - W * nc];                         // first column: Rb
+        else {
+          const a = out[i - nc], b = out[i - W * nc], cc = out[i - W * nc - nc];
+          switch (ss) {
+            case 1: pred = a; break;
+            case 2: pred = b; break;
+            case 3: pred = cc; break;
+            case 4: pred = a + b - cc; break;
+            case 5: pred = a + ((b - cc) >> 1); break;
+            case 6: pred = b + ((a - cc) >> 1); break;
+            case 7: pred = (a + b) >> 1; break;
+            default: pred = a;
+          }
+        }
+        out[i] = (pred + diff(sc[c].t)) & mask;
+      }
+    }
+  }
+  if (pt) for (const { k } of sc) for (let i = k; i < out.length; i += nc) out[i] <<= pt;
+  // continue after the scan: skip to the next marker that is not a restart marker
+  pos -= Math.floor(bitcnt / 8);
+  while (pos < buf.length - 1 && !(buf[pos] === 0xFF && buf[pos + 1] !== 0 && !(buf[pos + 1] >= 0xD0 && buf[pos + 1] <= 0xD7) && buf[pos + 1] !== 0xFF)) pos++;
+  return pos;
+}
+// lossless JPEG frame → the planes toImageData expects
+function losslessToPlanes(buf, m) {
+  const j = decodeLosslessJPEG(buf), n = j.width * j.height, d = j.data;
+  if (j.components === 1) {
+    if (m.bits <= 8 && j.precision <= 8) { const p = new Uint8Array(n); for (let i = 0; i < n; i++) p[i] = d[i]; return [p]; }
+    const hi = new Uint8Array(n), lo = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { hi[i] = d[i] >> 8; lo[i] = d[i] & 255; }
+    return [hi, lo];
+  }
+  const sh = Math.max(0, j.precision - 8), planes = [];
+  for (let c = 0; c < Math.min(3, j.components); c++) { const p = new Uint8Array(n); for (let i = 0; i < n; i++) p[i] = d[i * j.components + c] >> sh; planes.push(p); }
+  return planes;
 }
 
 // ============================================================================
@@ -3191,11 +3369,21 @@ function platformFrameUrl(num) {
   const base = /^https?:$/.test(location.protocol) && !IN_FRAME ? location.origin + location.pathname : PLATFORM_URL;
   return base + "#open=" + encodeURIComponent(S.scanId) + "&f=" + num;
 }
+// v1.33: the review PDF is in dark mode — light colours of the page design are swapped for their dark counterparts
+const PDF_BG = "#0d0b24";
+const PDF_DARK_TEXT = { "#1f1d3a": "#ecebff", "#6b6a99": "#9a98c8", "#5b21b6": "#c4b5fd", "#4c1d95": "#ddd6fe", "#4b4a73": "#b9b7e0",
+  "#7c3aed": "#c4b5fd", "#b0b0c0": "#4f4d78", "#b45309": "#fbbf24", "#059669": "#34d399", "#dc2626": "#f87171" };
+const PDF_DARK_FILL = { "#ede9fe": "#2a2462", "#f4f4f7": "#18163a", "#f4f2ff": "#1b1846", "#e5e7eb": "#34335c", "#eeeef2": "#24224a",
+  "#d4d4dc": "#33325c", "#120f33": "#1a1550" };
+const PDF_DARK_STROKE = { "#d4d4dc": "#33325c", "#ddd6fe": "#3b3486", "#cfcfe0": "#4a4975", "#111111": "#f5f5ff", "#555577": "#8886b5", "#a78bfa": "#7c6bd6" };
+let PDF_THEME = "dark";   // "dark" (default) or "light" (for printing)
+const pdfDark = (map, c) => (PDF_THEME === "dark" && c && map[String(c).toLowerCase()]) || c;
 class PdfPage {
-  constructor() { this.ops = []; this.imgs = new Set(); this.links = []; }
-  text(x, y, t, size = 10, color = "#1f1d3a", bold = false) { this.ops.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${pdfRGB(color)} rg ${pdfNum(x)} ${pdfNum(y)} Td ${pdfStr(t)} Tj ET`); }
+  constructor() { this.ops = []; this.imgs = new Set(); this.links = []; if (PDF_THEME === "dark") this.rect(0, 0, 792, 612, PDF_BG); }
+  text(x, y, t, size = 10, color = "#1f1d3a", bold = false) { this.ops.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${pdfRGB(pdfDark(PDF_DARK_TEXT, color))} rg ${pdfNum(x)} ${pdfNum(y)} Td ${pdfStr(t)} Tj ET`); }
   rect(x, y, w, h, fill, stroke = null, lw = 1) {
     let o = "q ";
+    fill = pdfDark(PDF_DARK_FILL, fill); stroke = pdfDark(PDF_DARK_STROKE, stroke);
     if (fill) o += `${pdfRGB(fill)} rg `;
     if (stroke) o += `${pdfRGB(stroke)} RG ${pdfNum(lw)} w `;
     o += `${pdfNum(x)} ${pdfNum(y)} ${pdfNum(w)} ${pdfNum(h)} re ${fill && stroke ? "B" : fill ? "f" : "S"} Q`;
@@ -3262,19 +3450,26 @@ async function makeReviewPdf() {
   const images = [], pages = [], outline = [];
   let imgId = 0;
   const fA = frames[0].num, fB = frames[frames.length - 1].num, listed = pdfMode === "list";
+  PDF_THEME = $("pdfTheme").value === "light" ? "light" : "dark";   // page style must be known before the pages exist
   const framePages = frames.map(() => new PdfPage());
   const withReport = $("pdfReport").checked;   // optional page 1: the review report
   PDF_NOTES = $("pdfNotes").checked;            // reviewers' drawing notes on the pictures
   const reportPage = withReport ? new PdfPage() : null;
   pages.push(...(withReport ? [reportPage] : []), ...framePages);
   const violet = "#5b21b6", ink = "#1f1d3a", muted = "#6b6a99";
+  const logo = PDF_THEME === "dark" ? await pdfLogo() : await pdfLogo("#ffffff"); if (logo) { logo.id = ++imgId; images.push(logo); }
   const header = (p, title, sub) => {
     p.rect(0, 572, 792, 40, "#120f33");
     p.text(36, 587, "IVUS PLATFORM", 13, "#ffffff", true);
     p.text(166, 587, "CDCI Simulations", 9, "#c4b5fd");
     p.text(290, 587, title, 12, "#ffffff", true);
     if (sub) p.text(756 - textW(sub, 9), 587, sub, 9, "#c4b5fd");
-    p.text(36, 18, "Created with IVUS Platform · Created by Raphael Arenas Pecora, MD", 7.5, muted);
+    p.text(36, 16, (p.foot ? p.foot + " · " : "") + "Created with IVUS Platform · Created by Raphael Arenas Pecora, MD", 7.5, muted);
+    // bottom right: CDCI logo + the lab's full name
+    if (logo) p.image(logo, 756 - 56, 8, 56, 56);
+    const t1 = "Center for Digital Cardiovascular Innovation", t2 = "University of Miami";
+    p.text(756 - 64 - textW(t1, 9.5, true), 40, t1, 9.5, PDF_THEME === "dark" ? "#ffffff" : "#1f1d3a", true);
+    p.text(756 - 64 - textW(t2, 8), 28, t2, 8, PDF_THEME === "dark" ? "#c4b5fd" : "#6b6a99");
   };
   const legend = (p, x, y) => {
     for (const c of CLASSES) {
@@ -3292,6 +3487,7 @@ async function makeReviewPdf() {
       if (im) URL.revokeObjectURL(im.src);
       // ---- frame page ----
       const p = framePages[i], status = f.reviewed ? "reviewed" : f.edited ? "edited" : "original";
+      p.foot = `Pixel size ${S.mmpp} mm · reviewer ${S.reviewer || "—"} · exported ${new Date().toLocaleString()}`;
       header(p, `Frame F${f.num}`, `${S.caseName} · page ${i + 1} of ${frames.length} (F${fA}–F${fB})`);
       // navigation links
       const nav = [...(withReport ? [["‹ Report", reportPage]] : []), ["‹ Previous", framePages[i - 1]], ["Next ›", framePages[i + 1]]];
@@ -3309,31 +3505,17 @@ async function makeReviewPdf() {
       const oLbl = "Open F" + f.num + " in IVUS Platform", ow = textW(oLbl, 9, true) + 16, ox = stX - 14 - ow;
       p.rect(ox, 548, ow, 16, "#5b21b6", "#4c1d95", 0.6); p.text(ox + 8, 553, oLbl, 9, "#ffffff", true);
       p.uri(ox, 548, ow, 16, platformFrameUrl(f.num));
-      p.text(nx + 10, 553, `Image ${f.name}`, 8.5, muted);
       // images
-      const LBL = { raw: "Image", lines: "Traces", fill: "Traces + colour" };
-      const n = shots.length, size = n === 1 ? 350 : n === 2 ? 350 : 230, gap = n === 3 ? 15 : 20;
-      const x0 = 36 + (720 - (n * size + (n - 1) * gap)) / 2, y0 = n === 3 ? 215 : 172;
-      shots.forEach((sh, j) => { const x = x0 + j * (size + gap); p.image(sh, x, y0, size, size); p.text(x, y0 + size + 5, LBL[sh.mode], 9, muted, true); });
-      // measurements
-      const area = (id) => f.curves[id].reduce((s, lp) => s + loopAreaMm2(lp), 0);
-      const lum = area("lumen"), eem = area("eem");
-      const rows = [["Lumen area", lum ? lum.toFixed(2) + " mm²" : "—"], ["EEM area", eem ? eem.toFixed(2) + " mm²" : "—"],
-        ["Plaque burden", lum && eem ? ((eem - lum) / eem * 100).toFixed(1) + " %" : "—"]];
-      for (const id of PLAQUE_IDS) { const a = area(id); if (a) rows.push([clsMeta(id).label + ` (${f.curves[id].length})`, a.toFixed(3) + " mm²"]); }
-      let col = 0, ry = 150;
-      rows.forEach((r, k) => {
-        const cx = 36 + col * 185;
-        p.text(cx, ry, r[0], 8.5, muted); p.text(cx + 95, ry, r[1], 8.5, ink, true);
-        if (k % 4 === 3) { col++; ry = 150; } else ry -= 13;
-      });
-      if (f.note) p.text(36, 92, "Note: " + f.note.slice(0, 140), 8.5, ink);
+      const n = shots.length, size = n === 1 ? 400 : n === 2 ? 350 : 230, gap = n === 3 ? 15 : 20;
+      const x0 = 36 + (720 - (n * size + (n - 1) * gap)) / 2, y0 = Math.round(540 - 30 - size);   // under the buttons; the legend and notes follow right below
+      shots.forEach((sh, j) => { const x = x0 + j * (size + gap); p.image(sh, x, y0, size, size); });
+      const ly = y0 - 20; legend(p, x0, ly);
+      if (f.note) p.text(x0, ly - 18, "Note: " + f.note.slice(0, 140), 8.5, ink);
       if (PDF_NOTES && f.notes && f.notes.length) {
         const st = f.noteState || {}, by = [...new Set(f.notes.map(n => n.by).filter(Boolean))].join(", ");
-        p.text(36, f.note ? 80 : 92, `Drawing notes: ${f.notes.length}${by ? " by " + by : ""}${st.open ? " · to correct" : st.doneBy ? " · observation done by " + st.doneBy : ""}` + (f.notes.some(n => n.text) ? " · " + f.notes.filter(n => n.text).map(n => "'" + n.text + "'").join("  ").slice(0, 110) : ""), 8.5, "#7c3aed");
+        p.text(x0, f.note ? ly - 30 : ly - 18, `Drawing notes: ${f.notes.length}${by ? " by " + by : ""}${st.open ? " · to correct" : st.doneBy ? " · observation done by " + st.doneBy : ""}` + (f.notes.some(n => n.text) ? " · " + f.notes.filter(n => n.text).map(n => "'" + n.text + "'").join("  ").slice(0, 110) : ""), 8.5, "#7c3aed");
       }
-      legend(p, 36, 64);
-      p.text(36, 44, `Pixel size ${S.mmpp} mm · reviewer ${S.reviewer || "—"} · exported ${new Date().toLocaleString()}`, 7.5, muted);
+
       outline.push({ title: `F${f.num}` + (f.edited ? " · edited" : "") + (f.reviewed ? " · reviewed" : ""), page: p });
     }
     if (withReport) { drawReportPage(reportPage, frames, pages.length, header); outline.unshift({ title: "Report", page: reportPage }); }
@@ -3343,7 +3525,7 @@ async function makeReviewPdf() {
     toast(`Review PDF: ${frames.length} frames (${(blob.size / 1048576).toFixed(1)} MB)`, 4000);
   } catch (err) {
     $("pdfInfo").innerHTML = `<span style="color:#f87171">PDF failed: ${err.message}</span>`;
-  } finally { $("pdfGo").disabled = false; PDF_NOTES = false; }
+  } finally { $("pdfGo").disabled = false; PDF_NOTES = false; PDF_THEME = "dark"; }
 }
 
 // ---------- page 1: the review report ----------
@@ -3428,6 +3610,28 @@ function drawReportPage(p, frames, nPages, header) {
   }
   p.text(36, 30, "Frame pages follow this report, one per frame; each links back here (‹ Report) and to the previous / next frame.", 7.5, "#9b9ab8");
 }
+
+// the CDCI logo as a JPEG on the page colour (PDF images here are JPEG, without transparency)
+let _pdfLogo = null;
+async function pdfLogo(bg) {
+  if (bg) { const keep = _pdfLogo; _pdfLogo = null; const r = await pdfLogo._make(bg); _pdfLogo = keep; return r; }
+  if (_pdfLogo) return Object.assign({}, _pdfLogo);
+  return pdfLogo._make(PDF_BG, true);
+}
+pdfLogo._make = async function (bg, cache) {
+  const src = (document.querySelector("img[data-logo]") || {}).src;
+  if (!src) return null;
+  try {
+    const im = new Image(); im.src = src; await im.decode();
+    const c = document.createElement("canvas"); c.width = c.height = 160;
+    const g = c.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, 160, 160);
+    const k = Math.min(160 / im.naturalWidth, 160 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    g.drawImage(im, (160 - w) / 2, (160 - h) / 2, w, h);
+    const r = { w: 160, h: 160, data: canvasJpeg(c, 0.92), mode: "logo" };
+    if (cache) _pdfLogo = r;
+    return Object.assign({}, r);
+  } catch (e) { return null; }
+};
 
 // ============================================================================
 // IVUS Platform — role choice, case library (images + DICOM kept on this device),
@@ -5553,7 +5757,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.32", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.33", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },

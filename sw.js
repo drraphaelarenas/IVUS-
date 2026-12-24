@@ -1,6 +1,6 @@
 // IVUS Platform — offline cache (Created by Raphael Arenas Pecora, MD)
 // Keeps the app itself available offline. Only the app is cached here; lab-cloud traffic (Firebase) is never cached.
-const CACHE = "ivus-studio-v1.32";
+const CACHE = "ivus-studio-v1.33";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png", "./icons/favicon-32.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
