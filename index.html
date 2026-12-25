@@ -335,6 +335,11 @@ body.phone #saveState.warn { display: inline-flex; }
 .msg-act button { background: none; border: 0; color: #b9b7e0; padding: 3px 5px; border-radius: 6px; cursor: pointer; } .msg-act button:hover { background: rgba(255,255,255,.12); color: #fff; }
 @media (hover: none) { .msg-act { opacity: .75; } .msg-act button { padding: 7px 9px; } }
 .chat-msg.editing { width: 92%; } .msg-edit textarea { width: 100%; box-sizing: border-box; resize: vertical; background: #0f0e28; color: #fff; border: 1px solid #6d5bd0; border-radius: 8px; padding: 7px 9px; font: 13px/1.4 Inter, sans-serif; } body.phone .msg-edit textarea { font-size: 16px; }
+#side [data-pane] > .card, #side [data-pane] > .fold-box { border: 1px solid #3b3780; border-radius: 12px; background: rgba(255,255,255,.015); padding: 0 12px 10px; margin: 0 0 14px; overflow: hidden; }
+#side [data-pane] > .card > h4, #side [data-pane] > .fold-box > .pane-head { margin: 0 -12px 10px; padding: 10px 12px; background: linear-gradient(90deg,#4c1d95,#2a2468); color: #fff; font: 700 12.5px Inter, sans-serif; letter-spacing: .06em; border-radius: 0; } #side [data-pane] > .fold-box > .pane-head { margin-bottom: 0; } #side [data-pane] > * > .pane-head .lbl, #side [data-pane] > .card > h4 .lbl, #side [data-pane] > * > * > .chev::before { color: #cdc6f7; }
+#side [data-pane] > .folded { padding-bottom: 0; } #side [data-pane] > .folded > .fold-hd { margin-bottom: 0; }
+#side .fold-box > .card { border: 0; border-radius: 0; background: none; margin: 0; padding: 12px 0; } #side .fold-box > .card + .card { border-top: 1px solid rgba(255,255,255,.10); } #side .fold-box > .card h4 { color: #a9a6de; font-size: 11px; }
+.reb { border-top: 1px solid rgba(255,255,255,.10); border-bottom: 1px solid rgba(255,255,255,.10); margin: 10px 0; padding: 8px 0; } .reb input[type=range] { width: 100%; accent-color: #8b5cf6; margin: 6px 0 2px; } #rebNum { width: 58px; text-align: center; }
 #projBar { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0 2px; } #projBar.hidden { display: none; }
 .pj { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 99px; border: 1px solid #34326a; background: #16153a; color: #cfcdf3; font: 12.5px Inter, sans-serif; cursor: pointer; } .pj b { font-weight: 600; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pj span { color: #8f8cc4; font-size: 11.5px; } .pj.on { background: rgba(139,92,246,.32); border-color: #a78bfa; color: #fff; } .pj.act { border-style: dashed; color: #a9a6de; }
 .pj-hd { display: flex; width: 100%; align-items: center; gap: 8px; padding: 8px 4px 4px; background: none; border: 0; color: #c4b5fd; font: 700 12.5px Inter, sans-serif; cursor: pointer; text-align: left; } .pj-hd i { font-style: normal; color: #8f8cc4; width: 10px; } .pj-hd b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pj-hd span { color: #8f8cc4; font-weight: 500; }
@@ -813,6 +818,8 @@ em.tw { font-style: normal; }
         </div>
         <div class="card hidden" id="selCard"><h4>Selected curve</h4>
           <div class="row"><button class="btn sm" id="bStraight">→ Straight</button><button class="btn sm" id="bCurved">→ Curved</button><button class="btn sm" id="bDelCurve">Delete</button></div>
+          <div class="reb"><div class="row"><button class="btn sm primary" id="rebAuto" title="Fewest points that keep the outline within 1 image pixel">Rebuild</button><span class="lbl">Points</span><button class="btn sm" id="rebLess" aria-label="One point less">−</button><input type="number" id="rebNum" min="3" max="300" aria-label="Number of points" /><button class="btn sm" id="rebMore" aria-label="One point more">+</button><button class="btn sm ghost hidden" id="rebBack" title="Back to the curve before Rebuild">↺ Original</button></div>
+          <input type="range" id="rebN" min="3" max="40" step="1" aria-label="Fewer or more points" /><div class="mini" id="rebInfo"></div></div>
           <div class="row"><span class="lbl">Relabel as</span><select id="relabelTo"></select><button class="btn sm" id="bRelabel">Apply</button></div>
           <div class="mini">Ctrl/⌘ + click an edge = switch one segment straight ↔ curved. Square handles = straight.</div>
         </div>
@@ -3625,7 +3632,7 @@ function drawReportPage(p, frames, nPages, header) {
   // meta line
   let x = 36;
   const meta = [["Created ", new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })], ["by ", whoAmI() || "—"],
-    ["Pullback ", `F${all[0].num}–F${all[nAll - 1].num} · ${nAll} frames · ${(+S.mmpp).toFixed(4)} mm/px`], ["DICOM ", dcm.name || "not loaded"]];
+    ["Pullback ", `F${all[0].num}–F${all[nAll - 1].num} · ${nAll} frames · ${(+S.mmpp).toFixed(4)} mm/px`], ["DICOM ", dcm.name ? "loaded" : "not loaded"]];
   for (const [a, b] of meta) { p.text(x, 548, a, 9, muted); x += textW(a.trim(), 9) + 5 + (a.match(/[A-Z]/g) || []).length * 1.6; p.text(x, 548, b, 9, ink, true); x += textW(b, 9, true) + 18; }
   // tiles
   const flagNums = live.flagNums.map(n => "F" + n).join(" · ");
@@ -3819,25 +3826,26 @@ function resetNewCaseForm() {
   if (S.started) return;
   Object.assign(S, { frames: [], restored: null, imported: null, scanId: "", folderName: "", caseName: "", dirHandle: null, dcmHandle: null, dcmPending: null });
   for (const id of ["st1", "st2", "st3"]) { $(id).classList.remove("done"); $(id + "res").textContent = ""; }
-  if (dcm.meta) { $("st2").classList.add("done"); $("st2res").textContent = dcm.name + " · " + dcm.meta.nFrames + " frames"; }
+  if (dcm.meta) { $("st2").classList.add("done"); $("st2res").textContent = dcmShow(dcm.name) + " · " + dcm.meta.nFrames + " frames"; }
   $("caseName").value = ""; $("btnGo").disabled = true; $("startHint").textContent = "Open the frames folder to begin.";
   $("inFolder").value = ""; $("inFiles").value = "";
   $("reviewer").value = userName(); S.project = ""; $("caseProject").value = PROJ.sel && PROJ.sel !== NOPROJ ? PROJ.sel : "";
 }
 
 async function renderCases() {
+  await dcmCleanLocal();
   const lib = await libGet();
   // cases worked on before the library existed: their curves are saved, their images are not stored yet
   const known = new Set(lib.map(e => e.scanId));
   const legacy = (await getRecent()).filter(r => r.scanId && r.count && !known.has(r.scanId)).map(r => Object.assign({ status: "ongoing", legacy: true }, r));
   const all = await cloudMergeCases([...lib, ...legacy]);
-  await sweepFinished(all);
+  await sweepFinished(all); dcmCleanCloud();
   const fin = all.filter(e => e.status === "finished"), ong = all.filter(e => e.status !== "finished");
   $("nFinished").textContent = fin.length; $("nOngoing").textContent = ong.length;
   document.querySelectorAll("#casesScr .case-tabs button").forEach(b => b.classList.toggle("on", b.dataset.ct === caseTab));
   const q = ($("caseSearch").value || "").trim().toLowerCase();
   let items = renderProjBar(all, caseTab === "finished" ? fin : ong);
-  if (q) items = items.filter(e => [projOf(e), e.caseName, e.folderName, e.scanId, e.dcmName].some(t => String(t || "").toLowerCase().includes(q)));
+  if (q) items = items.filter(e => [projOf(e), e.caseName, e.folderName, e.scanId].some(t => String(t || "").toLowerCase().includes(q)));
   items.sort((a, b) => caseWhen(b) - caseWhen(a));
   CASE_ITEMS = items;
   if (!items.some(e => e.scanId === caseSel)) caseSel = items.length ? items[0].scanId : "";
@@ -3898,7 +3906,7 @@ function renderCaseDetail() {
     PLAQUE.map(pl => { const n = k.st.mat[pl.id] || 0; return `<span>${pl.label}</span><div class="bar"><i style="width:${pct0(n, k.n)}%;background:${pl.color}"></i></div><em><b>${n}</b> frames · ${pct0(n, k.n)}%</em>`; }).join("") + `</div>`;
   else mat.innerHTML = `<div class="k-cap">PLAQUE COMPONENTS</div><div class="lbl">Counted the next time this case is opened.</div>`;
   const info = document.createElement("div"); info.className = "lbl";
-  info.textContent = [e.dcmName ? `DICOM ${e.dcmName}${e.dcmBytes ? " · " + fmtBytes(e.dcmBytes) : ""}` : "No DICOM", e.firstNum ? `F${e.firstNum}–F${e.lastNum}` : "", e.frameBytes ? fmtBytes((e.frameBytes || 0) + (e.dcmBytes || 0)) + " in all" : "",
+  info.textContent = [e.dcmName ? `${dcmShow(e.dcmName)}${e.dcmBytes ? " · " + fmtBytes(e.dcmBytes) : ""}` : "No DICOM", e.firstNum ? `F${e.firstNum}–F${e.lastNum}` : "", e.frameBytes ? fmtBytes((e.frameBytes || 0) + (e.dcmBytes || 0)) + " in all" : "",
     e.cloud && !e.onDevice ? "not on this device yet — Open downloads it" : ""].filter(Boolean).join(" · ");
   box.append(back, head); if (!e.legacy) box.appendChild(projectPicker(e)); box.append(big, mat, info);
   if (e.legacy) { const w = document.createElement("div"); w.className = "warn"; w.textContent = "Images not kept on this device yet — Open asks for its folder this one time; after that it opens with one click."; box.appendChild(w); }
@@ -3980,7 +3988,7 @@ async function exportCasePackage() {
     // the DICOM: the one open now, or else the one saved with this case on this device
     let dFile = dcm.file, dName = dcm.name;
     if (!dFile) { const lib = await libGet().catch(() => []), e = lib.find(x => x.scanId === S.scanId); const b = e && e.dcmName ? await getCaseDicom(S.scanId).catch(() => null) : null; if (b) { dFile = b; dName = e.dcmName; } }
-    if (dFile) { busy.prog(S.frames.length, S.frames.length + 2, "Adding the DICOM…"); await tick(); entries.push({ name: root + "dicom/" + (dName || "case.dcm"), data: new Uint8Array(await dFile.arrayBuffer()) }); }
+    if (dFile) { busy.prog(S.frames.length, S.frames.length + 2, "Adding the DICOM…"); await tick(); entries.push({ name: root + "dicom/" + (isDcmCode(dName) ? dName : "case.dcm"), data: new Uint8Array(await dFile.arrayBuffer()) }); }
     entries.push({ name: root + "case.json", data: JSON.stringify(caseExportObject()) });
     entries.push({ name: root + "README.txt", data: `IVUS Platform case package — ${S.caseName}\nOpen it in IVUS Platform: ＋ New case → 📦 Package… (on iPhone: save it to Files first).\nImages, DICOM and curves stay on the device that opens it.\nIVUS Platform · Created by Raphael Arenas Pecora, MD\n` });
     busy.prog(S.frames.length + 1, S.frames.length + 2, "Writing the package…"); await tick();
@@ -4282,7 +4290,8 @@ async function cloudUploadFiles({ id, frames, dcmFile, dcmName, state, base }, p
 }
 async function cloudUploadLibCase(e) {
   if (!cloudOn()) { openCloudDlg(); return; }
-  const dcmBlob = e.dcmName ? await getCaseDicom(e.scanId).catch(() => null) : null;
+  let dcmBlob = e.dcmName ? await getCaseDicom(e.scanId).catch(() => null) : null;
+  if (dcmBlob) dcmBlob = await dcmCoded(dcmBlob);
   if (dcmBlob) {
     const meta = await dicomMetaOf(dcmBlob, e.dcmName).catch(() => null);
     const pn = dicomPatientCheck(meta);
@@ -4295,7 +4304,7 @@ async function cloudUploadLibCase(e) {
     files = files.map((f, i) => f instanceof File ? f : new File([f], `frame_${String(i).padStart(5, "0")}.png`));
     const state = await idbGet("case_" + e.scanId).catch(() => null);
     const base = { caseName: e.caseName || e.folderName, folderName: e.folderName, nFrames: files.length, firstNum: e.firstNum, lastNum: e.lastNum, mmpp: e.mmpp, project: e.project || "", status: e.status || "ongoing" };
-    await cloudUploadFiles({ id: e.scanId, frames: files, dcmFile: dcmBlob ? new File([dcmBlob], e.dcmName) : null, dcmName: e.dcmName, state, base }, (d, t, txt) => busy.prog(d, t, txt));
+    await cloudUploadFiles({ id: e.scanId, frames: files, dcmFile: dcmBlob, dcmName: dcmBlob ? dcmBlob.name : "", state, base }, (d, t, txt) => busy.prog(d, t, txt));
     await libUpdate(e.scanId, { cloudId: e.scanId });
     CLOUD.listed = false; toast("☁ Uploaded — the case is now in the lab cloud", 4000);
   } catch (err) { toast("☁ Upload stopped: " + cErr(err) + ". Press ☁ Upload again to continue where it stopped.", 8000); }
@@ -4328,7 +4337,7 @@ async function cloudUploadDicom() {
   const id = CLOUD.id;
   let meta; try { meta = await cJSON(`cases/${id}/meta.json`); } catch (e) { return; }
   if (meta.dcmName === dcm.name && meta.dcmBytes === dcm.file.size) return;   // already there
-  const pn = dicomPatientCheck(dcm.meta);
+  const pn = meta.dcmBytes === dcm.file.size ? "" : dicomPatientCheck(dcm.meta);   // same file already shared: only its name changes
   if (pn && !(await ask(`The DICOM header still contains a patient name (“${pn.slice(0, 1)}…”). Upload it to the lab cloud anyway?`, "Upload anyway"))) { setCloudState("☁ DICOM not shared (patient name in the header)", "#fbbf24"); return; }
   try {
     await new Promise((res, rej) => {
@@ -4361,17 +4370,17 @@ async function cloudOpenCase(e) {
       await delCaseFiles(m.id).catch(() => {});
       await putCaseFrames(m.id, files, (d, t) => busy.prog(files.length, files.length + 1, `Saving on this device ${Math.round(d / t * 100)}%`));
     }
-    if (m.dcmName && !(loc && loc.dcmName === m.dcmName && (await getCaseDicom(m.id).catch(() => null)))) {
+    if (m.dcmName && !(loc && loc.dcmBytes === m.dcmBytes && (await getCaseDicom(m.id).catch(() => null)))) {
       busy.prog(1, 2, "Downloading the DICOM (" + fmtBytes(m.dcmBytes || 0) + ")…");
       const b = await FB.getBlob(cref(`cases/${m.id}/dicom/${m.dcmName}`));
-      await putCaseDicom(m.id, new File([b], m.dcmName));
+      await putCaseDicom(m.id, isDcmCode(m.dcmName) ? new File([b], m.dcmName) : await dcmCoded(b));
     }
     busy.prog(1, 1, "Getting the latest tracings…");
     let remote = null; try { remote = await cJSON(`cases/${m.id}/state.json`); } catch (err) {}
     const local = await idbGet("case_" + m.id).catch(() => null);
     if (remote || local) { const st = remote ? (local ? mergeState(local, remote) : remote) : local; st.caseName = m.caseName || st.caseName; await idbSet("case_" + m.id, st); }   // the lab's current name wins
     const entry = { scanId: m.id, caseName: m.caseName, folderName: m.folderName, count: m.nFrames, firstNum: m.firstNum, lastNum: m.lastNum, hasFrames: true,
-      frameBytes: m.frameBytes, dcmName: m.dcmName, dcmBytes: m.dcmBytes, mmpp: m.mmpp, status: m.status, project: m.project || "", cloudId: m.id, openedAt: Date.now() };
+      frameBytes: m.frameBytes, dcmName: m.dcmName ? ((await getCaseDicom(m.id).catch(() => null)) || {}).name || "" : "", dcmBytes: m.dcmBytes, mmpp: m.mmpp, status: m.status, project: m.project || "", cloudId: m.id, openedAt: Date.now() };
     await libMutate((list) => { const x = list.find(y => y.scanId === m.id); if (x) Object.assign(x, entry); else list.unshift(Object.assign({ addedAt: Date.now() }, entry)); });
     busy.hide();
     await openLibCase(entry);
@@ -5791,7 +5800,7 @@ function drawFrameNumber(g, f, x, y, s) {   // once: current / last frame. Botto
 // ---------- side panel: only what is needed ----------
 function updateSelCard() {
   const f = S.frames[S.idx], on = !!(f && S.sel >= 0 && f.curves[S.active] && f.curves[S.active][S.sel]);
-  $("selCard").classList.toggle("hidden", !on);
+  $("selCard").classList.toggle("hidden", !on); if (on) rebShow();
 }
 function initFolds() {
   document.querySelectorAll("[data-fold]").forEach(box => {
@@ -6108,6 +6117,140 @@ async function sweepFinished(all) {   // concluded cases still in Ongoing (close
 }
 
 // ============================================================================
+// IVUS Platform v1.38 — a DICOM's own file name is never shown or stored, only a code
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const DCM_CODE = /^DICOM-[0-9A-F]{8}\.dcm$/;
+const isDcmCode = (n) => DCM_CODE.test(n || "");
+const dcmShow = (n) => !n ? "" : isDcmCode(n) ? n.replace(".dcm", "") : "DICOM";   // what the screen may say
+// the code comes from the file's content, so the same DICOM always gets the same code on every device
+async function dcmCodeOf(blob) {
+  if (isDcmCode(blob.name)) return blob.name;
+  const b = new Uint8Array(await blob.slice(0, 65536).arrayBuffer()); let h = 0x811c9dc5;
+  for (const x of b) h = Math.imul(h ^ x, 16777619) >>> 0;
+  for (const ch of String(blob.size)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return "DICOM-" + h.toString(16).toUpperCase().padStart(8, "0") + ".dcm";
+}
+const dcmCoded = async (blob) => new File([blob], await dcmCodeOf(blob), { type: "application/dicom" });
+// cases kept on this device before v1.38
+async function dcmCleanLocal() {
+  for (const e of await libGet()) {
+    if (!e.dcmName || isDcmCode(e.dcmName)) continue;
+    try { const b = await getCaseDicom(e.scanId); if (!b) continue; const f = await dcmCoded(b); await putCaseDicom(e.scanId, f); await libUpdate(e.scanId, { dcmName: f.name }); } catch (err) {}
+  }
+  const rec = await getRecent(); if (rec.some(r => r.dcmName && !isDcmCode(r.dcmName))) { for (const r of rec) if (!isDcmCode(r.dcmName)) delete r.dcmName; try { await idbSet("recent_cases", rec); } catch (err) {} }
+}
+// DICOMs in the lab cloud: stored again under the code, then the old copy is deleted. One at a time, only on the Cases screen.
+let dcmCleaning = false; const dcmTried = new Set();
+async function dcmCleanCloud() {
+  if (dcmCleaning || !cloudOn()) return; dcmCleaning = true;
+  try {
+    for (const m of CLOUD.cases.slice()) {
+      if (S.started || !cloudOn()) break;
+      if (!m.dcmName || isDcmCode(m.dcmName) || dcmTried.has(m.id)) continue;
+      dcmTried.add(m.id);
+      try {
+        const old = m.dcmName; let b = await getCaseDicom(m.id).catch(() => null);
+        if (!b || b.size !== m.dcmBytes) b = await FB.getBlob(cref(`cases/${m.id}/dicom/${old}`));
+        const f = isDcmCode(b.name) ? b : await dcmCoded(b);
+        await new Promise((res, rej) => FB.uploadBytesResumable(cref(`cases/${m.id}/dicom/${f.name}`), f, { contentType: "application/dicom" }).on("state_changed", null, rej, res));
+        const meta = await cJSON(`cases/${m.id}/meta.json`); if (meta.dcmName !== old) continue;   // somebody changed it meanwhile
+        meta.dcmName = f.name; await cPutJSON(`cases/${m.id}/meta.json`, meta); m.dcmName = f.name;
+        await FB.deleteObject(cref(`cases/${m.id}/dicom/${old}`));
+      } catch (err) { console.warn("DICOM name not cleaned for one case:", err && err.code || err); }
+    }
+  } finally { dcmCleaning = false; }
+}
+
+// ============================================================================
+// IVUS Platform v1.38 — Rebuild: the same curve with fewer (or more) points
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const REB = { orig: null, out: "", key: "", pushed: false, dev: 0 };
+const REB_K = 16;
+// Straight sides and sharp corners stay where they are; on the round parts the points are spread out, closer where the curve bends more.
+function rebuildLoop(lp, N) {
+  const n = lp.length, d = evalClosedCatmullRom(lp, REB_K), m = d.length, D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const seg = new Float64Array(m); let per = 0; for (let i = 0; i < m; i++) per += seg[i] = D(d[i], d[(i + 1) % m]);
+  const str = lp.map((_, i) => !!segIsStraight(lp, i)), isA = new Map();   // dense index -> starts a straight side
+  for (let i = 0; i < n; i++) {
+    const a = str[(i - 1 + n) % n], b = str[i]; if (!a && !b) continue;
+    if (a && b) {   // a point in the middle of a straight side is not needed
+      const p = lp[(i - 1 + n) % n], q = lp[(i + 1) % n], L = D(p, q) || 1, h = Math.abs((q[0] - p[0]) * (p[1] - lp[i][1]) - (p[0] - lp[i][0]) * (q[1] - p[1])) / L;
+      if (h < 0.35 && (lp[i][0] - p[0]) * (q[0] - lp[i][0]) + (lp[i][1] - p[1]) * (q[1] - lp[i][1]) > 0) continue;
+    }
+    isA.set(i * REB_K, b);
+  }
+  const win = Math.max(1.5, per * 0.012), at = (i, dir) => { let s = 0, j = i; while (s < win) { const k = dir > 0 ? j : (j - 1 + m) % m; s += seg[k]; j = (j + dir + m) % m; if (j === i) break; } return d[j]; };
+  const turn = new Float64Array(m);
+  for (let i = 0; i < m; i++) { const a = at(i, -1), b = at(i, 1), u = Math.atan2(d[i][1] - a[1], d[i][0] - a[0]), v = Math.atan2(b[1] - d[i][1], b[0] - d[i][0]); let t = Math.abs(v - u); if (t > Math.PI) t = 2 * Math.PI - t; turn[i] = t; }
+  for (let i = 0; i < n; i++) {   // sharp corners of a curved outline
+    const c = i * REB_K; if (isA.has(c) || turn[c] < 0.95) continue;
+    let top = true; for (let k = -REB_K; k <= REB_K; k++) if (turn[(c + k + m) % m] > turn[c] + 1e-9 && (c + k + m) % m % REB_K === 0) top = false;
+    if (top) isA.set(c, false);
+  }
+  let A = [...isA.keys()].sort((x, y) => x - y);
+  if (!A.length) { let b = 0; for (let i = 0; i < m; i++) if (turn[i] > turn[b]) b = i; A = [b]; }
+  const R = (p) => [+p[0].toFixed(3), +p[1].toFixed(3)], min = Math.max(3, A.length);
+  const mk = (P) => P.map(k => { const q = R(d[k]); if (isA.get(k)) q.push(1); return q; });
+  // error of every side: the worst place of the old outline that the new side misses
+  const near = (p, y, a, b) => { let w = Infinity; for (let i = a; i < b; i++) { const u = y[i % y.length], v = y[(i + 1) % y.length], dx = v[0] - u[0], dy = v[1] - u[1], t = Math.max(0, Math.min(1, ((p[0] - u[0]) * dx + (p[1] - u[1]) * dy) / (dx * dx + dy * dy || 1))); w = Math.min(w, Math.hypot(u[0] + dx * t - p[0], u[1] + dy * t - p[1])); } return w; };
+  const errs = (P) => { const y = evalClosedCatmullRom(mk(P), 8), o = []; for (let k = 0; k < P.length; k++) { const s0 = P[k], e = k + 1 < P.length ? P[k + 1] : P[0] + m, step = Math.max(1, Math.floor((e - s0) / 24)); let w = 0, wi = -1; for (let i = s0 + step; i < e; i += step) { const x = near(d[i % m], y, k * 8, k * 8 + 8); if (x > w) { w = x; wi = i; } } o.push({ w, wi, s0, e }); } return o; };
+  let P = A.slice();
+  while (P.length < 3) { let g = 0, gi = 0; for (let k = 0; k < P.length; k++) { const e = k + 1 < P.length ? P[k + 1] : P[0] + m; if (e - P[k] > g && !isA.get(P[k])) { g = e - P[k]; gi = P[k]; } } if (!g) break; P.push((gi + (g >> 1)) % m); P.sort((x, y) => x - y); }
+  const goal = Math.max(min, N);
+  while (P.length < goal) {   // one more point, always where the outline is furthest from the original
+    const o = errs(P); let b = null; for (let k = 0; k < o.length; k++) if (!isA.get(P[k]) && o[k].e - o[k].s0 > 3 && (!b || Math.max(o[k].w, 1e-4 * (o[k].e - o[k].s0)) > Math.max(b.w, 1e-4 * (b.e - b.s0)))) b = o[k];
+    if (!b) break;
+    const L = b.e - b.s0, x = Math.max(b.s0 + Math.max(1, Math.round(L * 0.3)), Math.min(b.e - Math.max(1, Math.round(L * 0.3)), b.wi < 0 ? b.s0 + (L >> 1) : b.wi)) % m;
+    P.push(x); P.sort((u, v) => u - v);
+  }
+  // then every free point slides a little along the outline while that brings the curve closer
+  const cost = (P) => errs(P).reduce((t, o) => t + o.w * o.w * o.w, 0);
+  if (P.length <= 40) { let c = cost(P); for (const f of [0.3, 0.15, 0.08]) for (let k = 0; k < P.length; k++) { if (isA.has(P[k])) continue; const n2 = P.length, a = k ? P[k - 1] : P[n2 - 1] - m, e = k + 1 < n2 ? P[k + 1] : P[0] + m, st = Math.max(1, Math.round((e - a) / 2 * f)); for (const x of [P[k] - st, P[k] + st]) { if (x <= a + 1 || x >= e - 1 || x < 0 || x >= m) continue; const Q = P.slice(); Q[k] = x; const q = cost(Q); if (q < c - 1e-9) { c = q; P = Q; break; } } } }
+  return { loop: mk(P), min };
+}
+function rebuildShift(a, b) {   // how far the new outline is from the old one, in pixels (largest distance)
+  const x = evalClosedCatmullRom(a, 8), y = evalClosedCatmullRom(b, 12); let w = 0; for (let i = 0; i < x.length; i += Math.max(1, Math.floor(x.length / 400))) w = Math.max(w, nearestPointOnPoly(x[i], y).dist); return w;
+}
+const rebCur = () => { const f = S.frames[S.idx], l = f && f.curves[S.active]; return l && S.sel >= 0 ? l[S.sel] : null; };
+function rebSync() {   // a new curve is selected, or this one was edited by hand: it becomes the starting shape
+  const lp = rebCur(); if (!lp || lp.length < 3) return null;
+  const key = S.idx + "|" + S.active + "|" + S.sel, js = JSON.stringify(lp);
+  if (REB.key !== key || REB.out !== js) Object.assign(REB, { orig: clone(lp), out: js, key, pushed: false, dev: 0, min: rebuildLoop(lp, 3).min });
+  return lp;
+}
+function rebuildTo(N) {
+  if (S.mode === "review" || !rebSync()) return;
+  const r = rebuildLoop(REB.orig, Math.max(3, Math.min(300, Math.round(N) || 3)));
+  if (!REB.pushed) { pushUndo(); REB.pushed = true; }
+  const f = curFrame(); f.curves[S.active][S.sel] = r.loop; REB.out = JSON.stringify(r.loop); REB.dev = rebuildShift(REB.orig, r.loop);
+  boolState.key = null; markEdited(f, S.active); rebShow(); render();
+}
+function rebuildAuto() {   // the fewest points that keep the outline within one image pixel
+  if (S.mode === "review" || !rebSync()) return;
+  let lo = REB.min, best = REB.orig.length;
+  for (let n = lo; n < REB.orig.length; n = n < 24 ? n + 1 : Math.ceil(n * 1.12)) if (rebuildShift(REB.orig, rebuildLoop(REB.orig, n).loop) <= 1) { best = n; break; }
+  if (best >= REB.orig.length) { toast("This curve already has few points — use the slider to go lower"); return; }
+  rebuildTo(best); toast(`Rebuilt: ${REB.orig.length} → ${rebCur().length} points`);
+}
+function rebuildReset() { if (!rebSync() || !REB.pushed) return; const f = curFrame(); f.curves[S.active][S.sel] = clone(REB.orig); REB.out = JSON.stringify(REB.orig); REB.dev = 0; boolState.key = null; markEdited(f, S.active); rebShow(); render(); }
+function rebShow() {
+  const lp = rebSync(); if (!lp) return;
+  const sl = $("rebN"), nb = $("rebNum"), was = REB.orig.length;
+  sl.min = nb.min = REB.min; sl.max = Math.max(40, was); if (document.activeElement !== sl) sl.value = lp.length; if (document.activeElement !== nb) nb.value = lp.length;
+  $("rebInfo").textContent = REB.pushed && lp.length !== was || REB.dev ? `${was} → ${lp.length} points · outline moved by up to ${(REB.dev * S.mmpp).toFixed(3)} mm` : `This curve has ${lp.length} points.`;
+  $("rebBack").classList.toggle("hidden", !REB.dev);
+}
+function initRebuild() {
+  $("rebAuto").onclick = rebuildAuto; $("rebBack").onclick = rebuildReset;
+  $("rebN").oninput = () => { rebuildTo(+$("rebN").value); $("rebNum").value = rebCur() ? rebCur().length : ""; };
+  $("rebN").onchange = () => $("rebN").blur();
+  $("rebNum").onchange = () => { const v = +$("rebNum").value; $("rebNum").blur(); if (v) rebuildTo(v); };
+  $("rebLess").onclick = () => { const l = rebCur(); if (l) rebuildTo(l.length - 1); }; $("rebMore").onclick = () => { const l = rebCur(); if (l) rebuildTo(l.length + 1); };
+}
+
+// ============================================================================
 // IVUS Platform — touch, phone layout and Review / Edit modes
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
@@ -6257,7 +6400,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.37", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.38", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -6598,7 +6741,8 @@ async function updateRecent() {
     firstNum: S.frames.length ? S.frames[0].num : 0, lastNum: S.frames.length ? S.frames[S.frames.length - 1].num : 0,
   });
   if (S.dirHandle) entry.dirHandle = S.dirHandle;
-  if (S.dcmHandle) { entry.dcmHandle = S.dcmHandle; entry.dcmName = S.dcmHandle.name; }
+  if (S.dcmHandle) { entry.dcmHandle = S.dcmHandle; }
+  if (dcm.meta) entry.dcmName = dcm.name;
   const rest = list.filter(r => r.scanId !== S.scanId);
   const list2 = [entry, ...rest].slice(0, 8);
   libTouch();
@@ -6618,7 +6762,7 @@ async function renderRecent() {
   const show = () => {
     const r = recentList[+sel.value || 0];
     $("recentInfo").textContent = `${r.caseName} · ${r.count} frames (F${r.firstNum}–F${r.lastNum}) · ${r.nEdited} edited` +
-      (r.dcmName ? ` · DICOM ${r.dcmName}` : "") + ` · saved ${new Date(r.savedAt).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}`;
+      (r.dcmName ? " · DICOM" : "") + ` · saved ${new Date(r.savedAt).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}`;
     $("recentNote").textContent = "";
     $("btnContinue").textContent = r.dirHandle ? "Continue →" : "Select folder & continue →";
     $("btnContinue").title = r.dirHandle ? "Reopens the frames, the DICOM and your saved work" : `Choose the folder "${r.folderName}" — your saved work, settings and position come back`;
@@ -6646,10 +6790,10 @@ async function continueRecent() {
       try { ok = (await r.dcmHandle.queryPermission({ mode: "read" })) === "granted"; } catch (e) {}
       if (!ok) ok = await ensurePerm(r.dcmHandle);
       if (ok) { S.dcmHandle = r.dcmHandle; try { await openDicom(await r.dcmHandle.getFile()); } catch (e) { $("st2res").textContent = "⚠ DICOM not found — load it again"; } }
-      else { S.dcmPending = r.dcmHandle; $("st2res").textContent = "Click Load DICOM to reconnect " + r.dcmHandle.name + "."; }
+      else { S.dcmPending = r.dcmHandle; $("st2res").textContent = "Click Load DICOM to reconnect this case's DICOM."; }
     }
     startApp();
-    if (S.dcmPending) { $("dcmInfo").textContent = "click Load… to reconnect"; toast("Case reopened — click Load… in the DICOM panel to reconnect " + S.dcmPending.name, 5000); }
+    if (S.dcmPending) { $("dcmInfo").textContent = "click Load… to reconnect"; toast("Case reopened — click Load… in the DICOM panel to reconnect its DICOM", 5000); }
   } finally { $("btnContinue").disabled = false; }
 }
 // Continue when the browser could not remember the folder: pick it (the picker opens where it was last time)
@@ -7868,9 +8012,6 @@ function drawDicomTo(c, g, dpr) {
     g.drawImage(bmp, xf.x0, xf.y0, xf.w, xf.h);
     if (LINK.on && LINK.src === "img") drawLinkCross(g, xf.x0 + LINK.u * xf.w, xf.y0 + LINK.v * xf.h);
   }
-  const lbl = `DICOM ${i + 1}/${dcm.meta.nFrames}` + (dcm.sync ? ` ↔ F${S.frames.length ? curFrame().num : "?"}` : " · free");
-  g.fillStyle = "rgba(8,9,26,.75)"; g.fillRect(6, 6, g.measureText(lbl).width + 12, 20);
-  g.fillStyle = "#67e8f9"; g.fillText(lbl, 12, 20);
 }
 const splitCv = $("dcmSplitCv"), splitCtx = splitCv.getContext("2d");
 S.split = false; S.splitFrac = Math.min(0.8, Math.max(0.2, parseFloat(LS.get("ivusstudio_split_frac", "0.5")) || 0.5));
@@ -7913,19 +8054,19 @@ function renderDicom() {
   if (dcm.popup && !dcm.popup.closed) { const pc = dcm.popup.document.getElementById("pc"); if (pc) { drawDicomTo(pc, pc.getContext("2d"), dcm.popup.devicePixelRatio); popSync(); } }
 }
 async function openDicom(file) {
-  dcm.err = ""; $("dcmInfo").textContent = "reading…"; $("st2res").textContent = "Reading " + file.name + " …";
+  dcm.err = ""; $("dcmInfo").textContent = "reading…"; $("st2res").textContent = "Reading the DICOM…";
   try {
-    const p = await parseDicom(file);
+    const p = await parseDicom(file), code = await dcmCodeOf(file);   // the file's own name can hold a patient's name: it stops here
     for (const b of dcm.cache.values()) if (b && b.close) b.close();
     dcm.cache.clear(); dcm.pending.clear();
-    Object.assign(dcm, { file: p.file || file, name: file.name, meta: p.meta, frames: p.frames || null, native: p.native || null, lastBitmap: null, zoom: 1, fit: true });
+    Object.assign(dcm, { file: new File([p.file || file], code, { type: "application/dicom" }), name: code, meta: p.meta, frames: p.frames || null, native: p.native || null, lastBitmap: null, zoom: 1, fit: true });
     const m = dcm.meta;
     if (m.cineRate) S.fps = m.cineRate; else if (m.frameTimeMs) S.fps = +(1000 / m.frameTimeMs).toFixed(2);
     dcm.fps = S.fps || 30;
-    $("dcmInfo").textContent = `${file.name} · ${m.nFrames} fr`;
-    $("dcmInfo").title = `${file.name} · ${m.nFrames} frames · ${m.cols}×${m.rows} · ${m.photo} · ${m.tsName}` + (m.pixelSpacing ? ` · ${m.pixelSpacing} mm/px` : "");
+    $("dcmInfo").textContent = `${m.nFrames} fr`;
+    $("dcmInfo").title = `${dcmShow(code)} · ${m.nFrames} frames · ${m.cols}×${m.rows} · ${m.photo} · ${m.tsName}` + (m.pixelSpacing ? ` · ${m.pixelSpacing} mm/px` : "");
     $("st2").classList.add("done");
-    $("st2res").innerHTML = `<b>${file.name}</b> · ${m.nFrames} frames · ${m.cols}×${m.rows} · ${m.tsName}` + (m.pixelSpacing ? ` · pixel ${m.pixelSpacing} mm` : "");
+    $("st2res").innerHTML = `<b>${dcmShow(code)}</b> · ${m.nFrames} frames · ${m.cols}×${m.rows} · ${m.tsName}` + (m.pixelSpacing ? ` · pixel ${m.pixelSpacing} mm` : "");
     if (S.frames.length) { const mx = Math.max(...S.frames.map(f => f.num)); if (mx - dcmOffset >= m.nFrames) $("st2res").innerHTML += ` <span style="color:#fbbf24">· image numbers go up to ${mx} — check the offset</span>`; }
     if (S.started || !isPhone()) { $("dicomCard").classList.remove("collapsed"); $("bDcmFold").textContent = "▾"; }
     renderDicom();
@@ -8282,7 +8423,7 @@ function wire() {
     markEdited(f, S.active); render();
   };
   $("bStraight").onclick = () => setAllSeg(true); $("bCurved").onclick = () => setAllSeg(false);
-  $("bDelCurve").onclick = deleteSelected;
+  $("bDelCurve").onclick = deleteSelected; initRebuild();
   $("bRelabel").onclick = () => {
     const f = curFrame(), to = $("relabelTo").value, lp = f.curves[S.active][S.sel];
     if (!lp) { toast("Select a curve first"); return; }
