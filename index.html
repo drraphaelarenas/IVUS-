@@ -335,6 +335,18 @@ body.phone #saveState.warn { display: inline-flex; }
 .msg-act button { background: none; border: 0; color: #b9b7e0; padding: 3px 5px; border-radius: 6px; cursor: pointer; } .msg-act button:hover { background: rgba(255,255,255,.12); color: #fff; }
 @media (hover: none) { .msg-act { opacity: .75; } .msg-act button { padding: 7px 9px; } }
 .chat-msg.editing { width: 92%; } .msg-edit textarea { width: 100%; box-sizing: border-box; resize: vertical; background: #0f0e28; color: #fff; border: 1px solid #6d5bd0; border-radius: 8px; padding: 7px 9px; font: 13px/1.4 Inter, sans-serif; } body.phone .msg-edit textarea { font-size: 16px; }
+#projBar { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0 2px; } #projBar.hidden { display: none; }
+.pj { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 99px; border: 1px solid #34326a; background: #16153a; color: #cfcdf3; font: 12.5px Inter, sans-serif; cursor: pointer; } .pj b { font-weight: 600; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pj span { color: #8f8cc4; font-size: 11.5px; } .pj.on { background: rgba(139,92,246,.32); border-color: #a78bfa; color: #fff; } .pj.act { border-style: dashed; color: #a9a6de; }
+.pj-hd { display: flex; width: 100%; align-items: center; gap: 8px; padding: 8px 4px 4px; background: none; border: 0; color: #c4b5fd; font: 700 12.5px Inter, sans-serif; cursor: pointer; text-align: left; } .pj-hd i { font-style: normal; color: #8f8cc4; width: 10px; } .pj-hd b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pj-hd span { color: #8f8cc4; font-weight: 500; }
+.k-proj { display: flex; align-items: center; gap: 9px; margin: 10px 0; } .k-proj select { max-width: 300px; background: #0f0e28; color: #fff; border: 1px solid #4c4a86; border-radius: 9px; padding: 7px 10px; font: 13px Inter, sans-serif; } .k-split > * { min-width: 0; } @media (max-width: 760px) { #projBar { flex-wrap: nowrap; overflow-x: auto; margin-right: -4px; padding-bottom: 4px; } .pj { flex: none; } .k-proj select { flex: 1; max-width: none; font-size: 16px; } } #closeAuto.ok { color: #6ee7b7; }
+#pvwDlg { position: fixed; inset: 0; z-index: 85; background: #07071a; display: flex; flex-direction: column; } #pvwDlg.hidden, #pvwDlg .smx { display: none; }
+.pvw-top { display: flex; align-items: center; gap: 10px; padding: calc(9px + env(safe-area-inset-top)) 14px 9px; background: #14123a; border-bottom: 1px solid #34326a; }
+.pvw-ttl { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; color: #fff; font-size: 14px; } .pvw-ttl span { color: #b9b7e0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pvw-ttl small { color: #8f8cc4; font-size: 12px; white-space: nowrap; }
+.pvw-nav { display: flex; align-items: center; gap: 6px; color: #b9b7e0; font-size: 13px; white-space: nowrap; } .pvw-nav input { width: 52px; text-align: center; background: #0d0c26; color: #fff; border: 1px solid #4c3fa0; border-radius: 8px; padding: 5px 4px; font: 600 13px Inter, sans-serif; -moz-appearance: textfield; } .pvw-nav input::-webkit-inner-spin-button { display: none; }
+.pvw-main { flex: 1; min-height: 0; display: flex; } #pvwThumbs { position: relative; width: 156px; overflow-y: auto; padding: 12px 10px; border-right: 1px solid #262457; background: #0d0c26; flex: none; }
+.pvw-th { display: block; width: 100%; background: none; border: 0; padding: 5px; margin-bottom: 6px; border-radius: 9px; color: #8f8cc4; font-size: 11px; cursor: pointer; } .pvw-th canvas { width: 100%; aspect-ratio: 792 / 612; display: block; border-radius: 4px; background: #1a1940; margin-bottom: 3px; } .pvw-th.on { background: rgba(139,92,246,.3); color: #fff; }
+#pvwList { position: relative; flex: 1; overflow-y: auto; padding: 14px; overscroll-behavior: contain; } .pvw-page { display: block; width: min(100%, 1400px, calc((100dvh - 78px) * 1.294)); aspect-ratio: 792 / 612; margin: 0 auto 14px; background: #1a1940; border-radius: 4px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+@media (max-width: 760px) { #pvwThumbs { display: none; } #pvwList { padding: 8px; } .pvw-page { width: 100%; } #pvwDlg .lg { display: none; } #pvwDlg .smx { display: inline; } .pvw-top { flex-wrap: wrap; row-gap: 7px; } .pvw-ttl { order: -1; flex: 1 1 calc(100% - 60px); } #pvwClose { order: -1; } .pvw-ttl small { display: none; } .pvw-nav { flex: 1; justify-content: center; } }
 #pdfDlg > .start-card { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; }
 .pdf-people { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .pdf-people input { width: 100%; box-sizing: border-box; }
 #pickBox { margin: 6px 0 10px; padding: 9px 10px; border: 1px solid #4c3fa0; border-radius: 10px; background: rgba(139,92,246,.08); } #pickRows { margin: 7px 0; max-height: 210px; overflow: auto; }
@@ -634,6 +646,7 @@ em.tw { font-style: normal; }
       <button data-ct="finished">✓ Finished <span id="nFinished">0</span></button>
       <button data-ct="new">＋ New case</button>
     </div>
+    <div id="projBar" class="hidden"></div><datalist id="projList"></datalist>
     <div class="k-split" id="caseSplit">
       <div id="caseList" class="k-list"></div>
       <div id="caseDetail" class="k-det"></div>
@@ -696,6 +709,7 @@ em.tw { font-style: normal; }
     </div>
     <div class="settings-row">
       <div class="field">Case name<input type="text" id="caseName" placeholder="e.g. CASE023 · RCA" /></div>
+      <div class="field">Project<input type="text" id="caseProject" list="projList" placeholder="optional" autocomplete="off" /></div>
       <div class="field">Imaging system
         <select id="sysPreset">
           <option value="0.01749253">NIRS / Makoto (512 px) · 0.01749 mm/px</option>
@@ -805,7 +819,7 @@ em.tw { font-style: normal; }
         <div class="card" data-fold="guides"><h4 class="fold-hd">Guides <span class="sp"></span><i class="chev"></i></h4>
           <div class="row"><span class="lbl">Arc radius</span><input type="number" id="arcR" step="0.05" min="0" placeholder="3-pt" /><span class="lbl">mm</span></div>
           <div class="row"><button class="btn sm" id="bClearGuides" title="Removes every line and arc guide on this frame (curves are not touched)">Clear guides · this frame</button><button class="btn sm" id="bClearGuidesAll" title="Removes every line and arc guide on ALL frames of the case (curves are not touched)">Clear guides · all frames</button></div>
-          <div class="row"><label class="chk"><input type="checkbox" id="chkDelInput" /> Delete guides after Curve Boolean</label></div>
+          <div class="row"><label class="chk"><input type="checkbox" id="chkDelInput" /> Delete guides when Curve Boolean is finished</label></div>
         </div>
         <div data-fold="build" class="fold-box"><div class="pane-head fold-hd">BUILD<span class="lbl">fill · intima · precision · copy</span><i class="chev"></i></div>
         <div class="card"><h4>Rest → Fibrolipid <span class="sp"></span><label class="chk"><input type="checkbox" id="pvRest" /> Preview</label></h4>
@@ -897,6 +911,10 @@ em.tw { font-style: normal; }
   </div>
 </div>
 
+<div id="pvwDlg" class="hidden"><div class="pvw-top"><button class="btn sm" id="pvwBack">‹ <span class="lg">Change options</span><span class="smx">Options</span></button><div class="pvw-ttl"><b>Preview</b><span id="pvwName"></span><small id="pvwInfo"></small></div>
+  <div class="pvw-nav"><button class="btn sm" id="pvwPrev" title="Previous page">◀</button><input type="number" id="pvwPg" min="1" value="1" aria-label="Page" /><span id="pvwTot"></span><button class="btn sm" id="pvwNext" title="Next page">▶</button></div>
+  <button class="btn sm primary" id="pvwSave">⤓ Download<span class="lg"> PDF</span></button><button class="btn sm ghost" id="pvwClose" title="Close without downloading">✕</button></div>
+  <div class="pvw-main"><div id="pvwThumbs"></div><div id="pvwList"></div></div></div>
 <div id="updBar" class="hidden"><b id="updTxt"></b><button class="btn sm primary" id="updGo">Reload</button><button class="btn sm ghost" id="updLater">Later</button></div>
 <div id="expBack" class="hidden"></div><div id="expMenu" class="menu hidden"><div class="menu-title">⤓ Export <span id="expCase"></span></div>
         <button data-exp="json">JSON<small>all curves, same format as the Rhino navigator</small></button>
@@ -951,7 +969,8 @@ em.tw { font-style: normal; }
 <div id="closeDlg" class="dlg hidden"><div class="start-card">
   <img src="" data-logo="1" alt="" />
   <h2>Close this case?</h2>
-  <label class="chk" style="justify-content:center;margin:8px 0"><input type="checkbox" id="closeFinished" /> Mark this case as <b>finished</b></label>
+  <label class="chk" style="justify-content:center;margin:8px 0"><input type="checkbox" id="closeFinished" /> This case is <b>finished</b></label>
+  <div class="lbl" id="closeAuto" style="text-align:center;margin-bottom:8px"></div>
   <div class="dlg-sum" id="closeSum"></div>
   <div class="dlg-sum">Your work stays auto-saved in this browser. A JSON backup is the safe copy for another computer.</div>
   <div class="dlg-btns"><button class="btn primary" id="bCloseBackup">Download backup &amp; close</button><button class="btn" id="bCloseOnly">Close</button><button class="btn ghost" id="bCloseCancel">Cancel</button></div>
@@ -1022,7 +1041,7 @@ em.tw { font-style: normal; }
     <label class="chk"><input type="checkbox" id="pdfNotes" checked /> 🖌 Include drawing notes on the frame pages</label>
   </div>
   <div class="dlg-sum" id="pdfInfo" style="margin-top:12px"></div>
-  <div class="dlg-btns" style="justify-content:flex-end"><button class="btn ghost" id="pdfCancel">Cancel</button><button class="btn primary" id="pdfGo">Create PDF</button></div>
+  <div class="dlg-btns" style="justify-content:flex-end"><button class="btn ghost" id="pdfCancel">Cancel</button><button class="btn primary" id="pdfGo">Preview PDF</button></div>
 </div></div>
 
 <div id="askDlg" class="dlg hidden" style="z-index:300"><div class="start-card" style="width:min(460px,92vw)">
@@ -3409,17 +3428,18 @@ const PDF_DARK_STROKE = { "#d4d4dc": "#33325c", "#ddd6fe": "#3b3486", "#cfcfe0":
 let PDF_THEME = "dark";   // "dark" (default) or "light" (for printing)
 const pdfDark = (map, c) => (PDF_THEME === "dark" && c && map[String(c).toLowerCase()]) || c;
 class PdfPage {
-  constructor() { this.ops = []; this.imgs = new Set(); this.links = []; if (PDF_THEME === "dark") this.rect(0, 0, 792, 612, PDF_BG); }
-  text(x, y, t, size = 10, color = "#1f1d3a", bold = false) { this.ops.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${pdfRGB(pdfDark(PDF_DARK_TEXT, color))} rg ${pdfNum(x)} ${pdfNum(y)} Td ${pdfStr(t)} Tj ET`); }
+  constructor() { this.ops = []; this.draw = []; this.imgs = new Set(); this.links = []; if (PDF_THEME === "dark") this.rect(0, 0, 792, 612, PDF_BG); }
+  text(x, y, t, size = 10, color = "#1f1d3a", bold = false) { this.draw.push(["t", x, y, t, size, pdfDark(PDF_DARK_TEXT, color), bold]); this.ops.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${pdfRGB(pdfDark(PDF_DARK_TEXT, color))} rg ${pdfNum(x)} ${pdfNum(y)} Td ${pdfStr(t)} Tj ET`); }
   rect(x, y, w, h, fill, stroke = null, lw = 1) {
     let o = "q ";
     fill = pdfDark(PDF_DARK_FILL, fill); stroke = pdfDark(PDF_DARK_STROKE, stroke);
+    this.draw.push(["r", x, y, w, h, fill, stroke, lw]);
     if (fill) o += `${pdfRGB(fill)} rg `;
     if (stroke) o += `${pdfRGB(stroke)} RG ${pdfNum(lw)} w `;
     o += `${pdfNum(x)} ${pdfNum(y)} ${pdfNum(w)} ${pdfNum(h)} re ${fill && stroke ? "B" : fill ? "f" : "S"} Q`;
     this.ops.push(o);
   }
-  image(im, x, y, w, h) { this.imgs.add(im); this.ops.push(`q ${pdfNum(w)} 0 0 ${pdfNum(h)} ${pdfNum(x)} ${pdfNum(y)} cm /Im${im.id} Do Q`); }
+  image(im, x, y, w, h) { this.imgs.add(im); this.draw.push(["i", im, x, y, w, h]); this.ops.push(`q ${pdfNum(w)} 0 0 ${pdfNum(h)} ${pdfNum(x)} ${pdfNum(y)} cm /Im${im.id} Do Q`); }
   link(x, y, w, h, toPage) { this.links.push({ rect: [x, y, x + w, y + h], to: toPage }); }
   uri(x, y, w, h, url) { this.links.push({ rect: [x, y, x + w, y + h], uri: url }); }
 }
@@ -3516,6 +3536,7 @@ async function makeReviewPdf() {
   const framePages = frames.map(() => new PdfPage());
   const withReport = $("pdfReport").checked;   // optional page 1: the review report
   PDF_NOTES = $("pdfNotes").checked;            // reviewers' drawing notes on the pictures
+  const whole = caseConcluded().all;
   const reportPage = withReport ? new PdfPage() : null;
   pages.push(...(withReport ? [reportPage] : []), ...framePages);
   const violet = "#5b21b6", ink = "#1f1d3a", muted = "#6b6a99";
@@ -3542,7 +3563,7 @@ async function makeReviewPdf() {
       const shots = pics.map(mode => { drawFrameTo(g, f, im, px, mode, alpha); const x = { id: ++imgId, w: px, h: px, data: canvasJpeg(cv, q), mode }; images.push(x); return x; });
       if (im) URL.revokeObjectURL(im.src);
       // ---- frame page ----
-      const p = framePages[i], status = f.reviewed ? "reviewed" : f.edited ? "edited" : "original";
+      const p = framePages[i];
       p.foot = `Pixel size ${S.mmpp} mm · exported ${new Date().toLocaleString()}`;
       header(p, `Frame F${f.num}`, `${S.caseName} · page ${i + 1} of ${frames.length} (F${fA}–F${fB})`);
       // navigation links
@@ -3554,9 +3575,9 @@ async function makeReviewPdf() {
         else { p.rect(nx, 548, w, 16, "#f4f4f7", "#d4d4dc", 0.6); p.text(nx + 7, 553, lbl, 9, "#b0b0c0", true); }
         nx += w + 8;
       }
-      const stCol = f.reviewed ? "#059669" : f.edited ? "#b45309" : muted;
-      const stX = 756 - textW(status.toUpperCase(), 10, true);
-      p.text(stX, 553, status.toUpperCase(), 10, stCol, true);
+      // EDITED / REVIEWED appears only once the whole case is segmented
+      const status = whole ? (f.reviewed ? "REVIEWED" : f.edited ? "EDITED" : "") : "", stX = status ? 752 - textW(status, 10, true) : 770;
+      if (status) p.text(stX, 553, status, 10, f.reviewed ? "#059669" : "#b45309", true);
       // open this very frame in IVUS Platform (the lab's web address)
       const oLbl = "Open F" + f.num + " in IVUS Platform", ow = textW(oLbl, 9, true) + 16, ox = stX - 14 - ow;
       p.rect(ox, 548, ow, 16, "#5b21b6", "#4c1d95", 0.6); p.text(ox + 8, 553, oLbl, 9, "#ffffff", true);
@@ -3578,9 +3599,9 @@ async function makeReviewPdf() {
     }
     if (withReport) { drawReportPage(reportPage, frames, pages.length, header); outline.unshift({ title: "Report", page: reportPage }); }
     const blob = buildPdf(pages, images, outline, `IVUS Platform review - ${S.caseName} F${fA}-F${fB}`);
-    download(`${safeName(S.caseName)}_Review_${listed ? frames.length + "_selected_frames" : "F" + fA + "-F" + fB}.pdf`, blob);
+    const fname = `${safeName(S.caseName)}_Review_${listed ? frames.length + "_selected_frames" : "F" + fA + "-F" + fB}.pdf`;
     $("pdfDlg").classList.add("hidden");
-    toast(`Review PDF: ${frames.length} frames (${(blob.size / 1048576).toFixed(1)} MB)`, 4000);
+    pdfPreviewOpen(fname, blob, pages, openPdfDialog);
   } catch (err) {
     $("pdfInfo").innerHTML = `<span style="color:#f87171">PDF failed: ${err.message}</span>`;
   } finally { $("pdfGo").disabled = false; PDF_NOTES = false; PDF_THEME = "dark"; }
@@ -3747,6 +3768,7 @@ async function saveCaseToLibrary() {
       firstNum: S.frames[0].num, lastNum: S.frames[S.frames.length - 1].num, hasFrames: true, frameBytes, dcmName: dcmName || "", dcmBytes: dcmBytes || 0,
       mmpp: S.mmpp, reviewer: S.reviewer, dcmOffset, openedAt: Date.now(),
       nEdited: S.frames.filter(f => f.edited).length, nReviewed: S.frames.filter(f => f.reviewed).length };
+    if (S.project) base.project = S.project;
     await libMutate((fresh) => { const x = fresh.find(y => y.scanId === base.scanId); if (x) Object.assign(x, base); else fresh.unshift(Object.assign({ status: "ongoing", addedAt: Date.now() }, base)); });
     $("saveState").textContent = "✓ case kept on this device"; $("saveState").style.color = "";
   } catch (err) {
@@ -3800,7 +3822,7 @@ function resetNewCaseForm() {
   if (dcm.meta) { $("st2").classList.add("done"); $("st2res").textContent = dcm.name + " · " + dcm.meta.nFrames + " frames"; }
   $("caseName").value = ""; $("btnGo").disabled = true; $("startHint").textContent = "Open the frames folder to begin.";
   $("inFolder").value = ""; $("inFiles").value = "";
-  $("reviewer").value = userName();
+  $("reviewer").value = userName(); S.project = ""; $("caseProject").value = PROJ.sel && PROJ.sel !== NOPROJ ? PROJ.sel : "";
 }
 
 async function renderCases() {
@@ -3809,12 +3831,13 @@ async function renderCases() {
   const known = new Set(lib.map(e => e.scanId));
   const legacy = (await getRecent()).filter(r => r.scanId && r.count && !known.has(r.scanId)).map(r => Object.assign({ status: "ongoing", legacy: true }, r));
   const all = await cloudMergeCases([...lib, ...legacy]);
+  await sweepFinished(all);
   const fin = all.filter(e => e.status === "finished"), ong = all.filter(e => e.status !== "finished");
   $("nFinished").textContent = fin.length; $("nOngoing").textContent = ong.length;
   document.querySelectorAll("#casesScr .case-tabs button").forEach(b => b.classList.toggle("on", b.dataset.ct === caseTab));
   const q = ($("caseSearch").value || "").trim().toLowerCase();
-  let items = caseTab === "finished" ? fin : ong;
-  if (q) items = items.filter(e => [e.caseName, e.folderName, e.scanId, e.dcmName].some(t => String(t || "").toLowerCase().includes(q)));
+  let items = renderProjBar(all, caseTab === "finished" ? fin : ong);
+  if (q) items = items.filter(e => [projOf(e), e.caseName, e.folderName, e.scanId, e.dcmName].some(t => String(t || "").toLowerCase().includes(q)));
   items.sort((a, b) => caseWhen(b) - caseWhen(a));
   CASE_ITEMS = items;
   if (!items.some(e => e.scanId === caseSel)) caseSel = items.length ? items[0].scanId : "";
@@ -3822,12 +3845,12 @@ async function renderCases() {
   if (!items.length) {
     const d = document.createElement("div"); d.className = "case-empty";
     d.innerHTML = q ? `No case matches “${esc(q)}”.` : caseTab === "finished"
-      ? "No finished cases yet.<br>When a case is done, tick <b>Mark this case as finished</b> in ✕ Close case, or use ✓ Mark finished here."
-      : "No ongoing cases yet.<br>Choose <b>＋ New case</b> to open a frames folder — it is kept here, so next time one click opens it." + (cloudOn() ? "" : "<br>Lab cases appear here after you sign in to the ☁ Lab cloud.");
+      ? (PROJ.sel ? "No finished cases in this project yet." : "No finished cases yet.<br>A case moves here by itself when all its frames are segmented and you close it. You can also use ✓ Mark finished.")
+      : PROJ.sel ? "No ongoing cases in this project." : "No ongoing cases yet.<br>Choose <b>＋ New case</b> to open a frames folder — it is kept here, so next time one click opens it." + (cloudOn() || PROJ.sel ? "" : "<br>Lab cases appear here after you sign in to the ☁ Lab cloud.");
     if (CLOUD.listErr) d.innerHTML += `<br><span class="warnTxt">${esc(CLOUD.listErr)}</span>`;
     box.appendChild(d);
   }
-  for (const e of items) box.appendChild(caseRow(e));
+  renderCaseGroups(box, items);
   $("caseSplit").classList.toggle("detail", phoneDetail);
   renderCaseDetail();
   try {
@@ -3877,7 +3900,7 @@ function renderCaseDetail() {
   const info = document.createElement("div"); info.className = "lbl";
   info.textContent = [e.dcmName ? `DICOM ${e.dcmName}${e.dcmBytes ? " · " + fmtBytes(e.dcmBytes) : ""}` : "No DICOM", e.firstNum ? `F${e.firstNum}–F${e.lastNum}` : "", e.frameBytes ? fmtBytes((e.frameBytes || 0) + (e.dcmBytes || 0)) + " in all" : "",
     e.cloud && !e.onDevice ? "not on this device yet — Open downloads it" : ""].filter(Boolean).join(" · ");
-  box.append(back, head, big, mat, info);
+  box.append(back, head); if (!e.legacy) box.appendChild(projectPicker(e)); box.append(big, mat, info);
   if (e.legacy) { const w = document.createElement("div"); w.className = "warn"; w.textContent = "Images not kept on this device yet — Open asks for its folder this one time; after that it opens with one click."; box.appendChild(w); }
   const acts = document.createElement("div"); acts.className = "acts k-acts";
   const btn = (txt, title, fn, cls = "btn") => { const b = document.createElement("button"); b.className = cls; b.textContent = txt; b.title = title; b.onclick = fn; acts.appendChild(b); return b; };
@@ -3888,7 +3911,7 @@ function renderCaseDetail() {
   btn("📊 Statistics", "Frames and % with Calcium, Fibrosis, Fibrolipid and Lipid", () => showStats(k.st ? Object.assign({}, k.st, { nFrames: k.n || k.st.nFrames }) : null, e.caseName || e.scanId));
   if (!e.legacy) {
     btn(e.status === "finished" ? "↺ Back to ongoing" : "✓ Mark finished", e.status === "finished" ? "Move back to ongoing cases" : "Move to finished cases",
-      async () => { const st = e.status === "finished" ? "ongoing" : "finished"; await libUpdate(e.scanId, { status: st }); if (e.cloud) await cloudSetStatus(e, st); renderCases(); });
+      async () => { const st = e.status === "finished" ? "ongoing" : "finished"; await setCaseStatus(e.scanId, !!e.cloud, st, st === "ongoing"); renderCases(); });
     btn("✎ Rename", "Rename this case", async () => { if (await renameCase(e.scanId, e.caseName || e.folderName, !!e.cloud)) renderCases(); });
   }
   box.appendChild(acts);
@@ -3934,7 +3957,7 @@ async function openLibCase(e) {
       if (df) await openDicom(df instanceof File ? df : new File([df], e.dcmName));
     }
     busy.prog(3, 3, "");
-    S.fromLibrary = true;
+    S.fromLibrary = true; S.nextProject = projOf(e);
     hideScreens();
     startApp();
   } catch (err) { toast("Could not open the case: " + err.message, 6000); showCases(); }
@@ -4199,7 +4222,7 @@ async function cloudMergeCases(all) {
   const byId = new Map(all.map(e => [e.scanId, e]));
   for (const m of CLOUD.cases) {
     const e = byId.get(m.id);
-    const cloudPart = { cloud: m, status: m.status || "ongoing", count: m.nFrames, firstNum: m.firstNum, lastNum: m.lastNum, nEdited: m.nEdited, nReviewed: m.nReviewed,
+    const cloudPart = { cloud: m, keepOngoing: !!m.keepOngoing, status: m.status || "ongoing", count: m.nFrames, firstNum: m.firstNum, lastNum: m.lastNum, nEdited: m.nEdited, nReviewed: m.nReviewed,
       caseName: m.caseName, dcmName: m.dcmName, frameBytes: m.frameBytes, dcmBytes: m.dcmBytes };
     if (e) Object.assign(e, cloudPart, { onDevice: !e.legacy && e.hasFrames !== false });
     else all.push(Object.assign({ scanId: m.id, folderName: m.folderName, onDevice: false, openedAt: m.updatedAt }, cloudPart));
@@ -4271,7 +4294,7 @@ async function cloudUploadLibCase(e) {
     let files = await getCaseFrames(e.scanId);
     files = files.map((f, i) => f instanceof File ? f : new File([f], `frame_${String(i).padStart(5, "0")}.png`));
     const state = await idbGet("case_" + e.scanId).catch(() => null);
-    const base = { caseName: e.caseName || e.folderName, folderName: e.folderName, nFrames: files.length, firstNum: e.firstNum, lastNum: e.lastNum, mmpp: e.mmpp, status: e.status || "ongoing" };
+    const base = { caseName: e.caseName || e.folderName, folderName: e.folderName, nFrames: files.length, firstNum: e.firstNum, lastNum: e.lastNum, mmpp: e.mmpp, project: e.project || "", status: e.status || "ongoing" };
     await cloudUploadFiles({ id: e.scanId, frames: files, dcmFile: dcmBlob ? new File([dcmBlob], e.dcmName) : null, dcmName: e.dcmName, state, base }, (d, t, txt) => busy.prog(d, t, txt));
     await libUpdate(e.scanId, { cloudId: e.scanId });
     CLOUD.listed = false; toast("☁ Uploaded — the case is now in the lab cloud", 4000);
@@ -4290,7 +4313,7 @@ async function cloudUploadCurrent() {
   clearTimeout(saveT); await saveNow();
   setCloudState("☁ uploading 0%", "#67e8f9");
   try {
-    const base = { caseName: S.caseName, folderName: S.folderName, nFrames: S.frames.length, firstNum: S.frames[0].num, lastNum: S.frames[S.frames.length - 1].num, mmpp: S.mmpp, status: "ongoing" };
+    const base = { caseName: S.caseName, folderName: S.folderName, nFrames: S.frames.length, firstNum: S.frames[0].num, lastNum: S.frames[S.frames.length - 1].num, mmpp: S.mmpp, status: "ongoing", project: S.project || "" };
     await cloudUploadFiles({ id, frames, dcmFile: dcm.file, dcmName: dcm.name, state: stateObject(), base }, (d, t) => setCloudState(`☁ uploading ${Math.floor(d / t * 100)}%`, "#67e8f9"));
     if (S.scanId !== id) return;
     await libUpdate(id, { cloudId: id }).catch(() => {});
@@ -4348,7 +4371,7 @@ async function cloudOpenCase(e) {
     const local = await idbGet("case_" + m.id).catch(() => null);
     if (remote || local) { const st = remote ? (local ? mergeState(local, remote) : remote) : local; st.caseName = m.caseName || st.caseName; await idbSet("case_" + m.id, st); }   // the lab's current name wins
     const entry = { scanId: m.id, caseName: m.caseName, folderName: m.folderName, count: m.nFrames, firstNum: m.firstNum, lastNum: m.lastNum, hasFrames: true,
-      frameBytes: m.frameBytes, dcmName: m.dcmName, dcmBytes: m.dcmBytes, mmpp: m.mmpp, status: m.status, cloudId: m.id, openedAt: Date.now() };
+      frameBytes: m.frameBytes, dcmName: m.dcmName, dcmBytes: m.dcmBytes, mmpp: m.mmpp, status: m.status, project: m.project || "", cloudId: m.id, openedAt: Date.now() };
     await libMutate((list) => { const x = list.find(y => y.scanId === m.id); if (x) Object.assign(x, entry); else list.unshift(Object.assign({ addedAt: Date.now() }, entry)); });
     busy.hide();
     await openLibCase(entry);
@@ -4458,9 +4481,9 @@ function applyRemoteFrames(merged, mine) {   // put the frames that teammates ch
   if (n) { if (typeof invalidate === "function") invalidate(); render(); updateInfo(); renderTimeline(); chatBadge(); if (CHAT.open && CHAT.filter === "flags") chatRender(); }
   return n;
 }
-async function cloudSetStatus(e, status) {
+async function cloudSetStatus(e, status, keepOngoing) {
   if (!e.cloud || !cloudOn()) return;
-  try { const m = await cJSON(`cases/${e.scanId}/meta.json`); m.status = status; m.updatedBy = cloudName(); m.updatedAt = Date.now(); await cPutJSON(`cases/${e.scanId}/meta.json`, m); CLOUD.listed = false; }
+  try { const m = await cJSON(`cases/${e.scanId}/meta.json`); m.status = status; m.keepOngoing = !!keepOngoing; m.updatedBy = cloudName(); m.updatedAt = Date.now(); await cPutJSON(`cases/${e.scanId}/meta.json`, m); CLOUD.listed = false; }
   catch (err) { toast("☁ " + cErr(err), 5000); }
 }
 async function cloudDeleteCase(e) {
@@ -4610,7 +4633,7 @@ function statsPDF() {
   p.text(36, y - 40, "A frame counts once for a component when at least one closed tracing of that component is in the frame.", 8.5, muted);
   p.text(36, y - 53, "Guidewire, wall (EEM), lumen, intima and calcium shadow are not counted as plaque components.", 8.5, muted);
   p.text(36, 18, "Created with IVUS Platform · Developed by Raphael Arenas Pecora, MD", 7.5, muted);
-  download(`${safeName(name)}_Case_statistics_${stamp()}.pdf`, buildPdf([p], [], [], `IVUS Platform case statistics - ${name}`));
+  pdfPreviewOpen(`${safeName(name)}_Case_statistics_${stamp()}.pdf`, buildPdf([p], [], [], `IVUS Platform case statistics - ${name}`), [p], null);
 }
 async function statsCopy() {
   const { s, name } = STATS_SHOWN;
@@ -5909,6 +5932,182 @@ function drawTextPatch(g, f, x, y, w, h, src) {
 }
 
 // ============================================================================
+// IVUS Platform v1.37 — preview of the PDF before it is downloaded
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+// Each page keeps a list of what was drawn on it (text, boxes, pictures); the preview draws the same list on a canvas,
+// so it works on computers, phones and inside Claude without a PDF viewer.
+const PV_PDF = { on: false, io: null, pages: [], name: "", blob: null, back: null, bmp: new Map(), cur: 0 };
+function pdfPreviewOpen(name, blob, pages, back) {
+  pdfPreviewClear();
+  Object.assign(PV_PDF, { on: true, name, blob, pages, back, cur: 0 });
+  $("pvwName").textContent = name; $("pvwInfo").textContent = `${pages.length} page${pages.length > 1 ? "s" : ""} · ${(blob.size / 1048576).toFixed(1)} MB`;
+  $("pvwTot").textContent = "/ " + pages.length; $("pvwPg").max = pages.length;
+  $("pvwBack").classList.toggle("hidden", !back);
+  const list = $("pvwList"), th = $("pvwThumbs"); list.innerHTML = th.innerHTML = "";
+  PV_PDF.io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) pvwDraw(e.target); else pvwFree(e.target); }, { root: null, rootMargin: "900px" });
+  pages.forEach((p, i) => {
+    const c = document.createElement("canvas"); c.className = "pvw-page"; c.dataset.i = i; c.onclick = (e) => pvwClick(e, c, p); list.appendChild(c); PV_PDF.io.observe(c);
+    const b = document.createElement("button"); b.className = "pvw-th"; b.innerHTML = `<canvas data-i="${i}" data-small="1"></canvas><span>${i + 1}</span>`; b.onclick = () => pvwGo(i); th.appendChild(b); PV_PDF.io.observe(b.firstChild);
+  });
+  $("pvwDlg").classList.remove("hidden"); list.scrollTop = th.scrollTop = 0; pvwMark(0);
+  list.onscroll = () => { const y = list.scrollTop + list.clientHeight / 2; let k = 0; [...list.children].forEach((c, i) => { if (c.offsetTop <= y) k = i; }); if (k !== PV_PDF.cur) pvwMark(k); };
+}
+function pvwMark(i) {
+  PV_PDF.cur = i; if (document.activeElement !== $("pvwPg")) $("pvwPg").value = i + 1;
+  $("pvwPrev").disabled = i <= 0; $("pvwNext").disabled = i >= PV_PDF.pages.length - 1;
+  [...$("pvwThumbs").children].forEach((b, k) => b.classList.toggle("on", k === i));
+  const t = $("pvwThumbs").children[i], box = $("pvwThumbs"); if (t && (t.offsetTop < box.scrollTop || t.offsetTop + t.offsetHeight > box.scrollTop + box.clientHeight)) box.scrollTop = t.offsetTop - box.clientHeight / 2;
+}
+function pvwGo(i) { i = Math.max(0, Math.min(PV_PDF.pages.length - 1, i)); const c = $("pvwList").children[i]; if (c) $("pvwList").scrollTop = c.offsetTop - 14; pvwMark(i); }
+async function pvwImage(im) {
+  if (!PV_PDF.bmp.has(im)) {
+    PV_PDF.bmp.set(im, createImageBitmap(new Blob([im.data], { type: "image/jpeg" })).catch(() => null));
+    if (PV_PDF.bmp.size > 24) { const k = PV_PDF.bmp.keys().next().value; PV_PDF.bmp.delete(k); }
+  }
+  return PV_PDF.bmp.get(im);
+}
+async function pvwDraw(c) {
+  if (c.dataset.ok) return; c.dataset.ok = "1";
+  const p = PV_PDF.pages[+c.dataset.i]; if (!p) return;
+  const W = c.dataset.small ? 240 : Math.round(Math.min(1600, Math.max(700, c.clientWidth * (devicePixelRatio || 1)))), k = W / 792;
+  const pics = new Map(); for (const d of p.draw) if (d[0] === "i") pics.set(d[1], await pvwImage(d[1]));
+  if (!c.dataset.ok || !PV_PDF.on) return;
+  c.width = W; c.height = Math.round(612 * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, c.height); g.imageSmoothingQuality = "high";
+  for (const d of p.draw) {
+    if (d[0] === "r") { const [, x, y, w, h, fill, stroke, lw] = d; if (fill) { g.fillStyle = fill; g.fillRect(x * k, (612 - y - h) * k, w * k, h * k); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw * k; g.strokeRect(x * k, (612 - y - h) * k, w * k, h * k); } }
+    else if (d[0] === "t") { const [, x, y, t, size, color, bold] = d; g.fillStyle = color; g.font = `${bold ? "700 " : ""}${size * k}px Helvetica, Arial, sans-serif`; g.fillText(String(t).replace(/[–—]/g, "-"), x * k, (612 - y) * k); }
+    else { const [, im, x, y, w, h] = d, b = pics.get(im); if (b) g.drawImage(b, x * k, (612 - y - h) * k, w * k, h * k); }
+  }
+}
+function pvwFree(c) { if (c.dataset.ok && !c.dataset.small) { delete c.dataset.ok; c.width = c.height = 1; } }   // far pages give their memory back
+function pvwClick(e, c, p) {   // the page buttons (Previous, Next, Report) work in the preview too
+  const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 792, y = 612 - (e.clientY - r.top) / r.height * 612;
+  const l = p.links.find(l => l.to && x >= l.rect[0] && x <= l.rect[2] && y >= l.rect[1] && y <= l.rect[3]);
+  if (l) { const i = PV_PDF.pages.indexOf(l.to); if (i >= 0) pvwGo(i); }
+}
+function pdfPreviewClear() { if (PV_PDF.io) PV_PDF.io.disconnect(); PV_PDF.bmp.clear(); Object.assign(PV_PDF, { on: false, io: null, pages: [], blob: null }); }
+function pdfPreviewClose(back) {
+  const b = PV_PDF.back; $("pvwDlg").classList.add("hidden"); $("pvwList").innerHTML = $("pvwThumbs").innerHTML = ""; pdfPreviewClear();
+  if (back && b) b();
+}
+async function pdfPreviewSave() {
+  const { name, blob } = PV_PDF; if (!blob) return;
+  $("pvwSave").disabled = true;
+  const ok = await download(name, blob); $("pvwSave").disabled = false;
+  if (ok === false) return;
+  toast(`Saved ${name} (${(blob.size / 1048576).toFixed(1)} MB)`, 4000); pdfPreviewClose(false);
+}
+function initPdfPreview() {
+  $("pvwSave").onclick = pdfPreviewSave; $("pvwBack").onclick = () => pdfPreviewClose(true); $("pvwClose").onclick = () => pdfPreviewClose(false);
+  $("pvwPrev").onclick = () => pvwGo(PV_PDF.cur - 1); $("pvwNext").onclick = () => pvwGo(PV_PDF.cur + 1);
+  $("pvwPg").onchange = (e) => pvwGo((parseInt(e.target.value, 10) || 1) - 1);
+  document.addEventListener("keydown", (e) => {   // while the preview is open, keys belong to it
+    if (!PV_PDF.on) return;
+    if (e.target === $("pvwPg")) { e.stopPropagation(); if (e.key === "Enter") { pvwGo((parseInt(e.target.value, 10) || 1) - 1); e.target.blur(); } return; }
+    if (e.key === "Tab" || (e.key === "Enter" && e.target.tagName === "BUTTON")) { e.stopPropagation(); return; }
+    e.stopPropagation(); e.preventDefault();
+    if (e.key === "Escape") pdfPreviewClose(false); else if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) pvwGo(PV_PDF.cur + 1); else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) pvwGo(PV_PDF.cur - 1);
+  }, true);
+}
+
+// ============================================================================
+// IVUS Platform v1.37 — cases by project, and finished cases that move by themselves
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const NOPROJ = "::none::";
+const PROJ = { sel: "", closed: new Set() };
+try { PROJ.sel = localStorage.getItem("ivusplatform_project") || ""; PROJ.closed = new Set(JSON.parse(localStorage.getItem("ivusplatform_projclosed") || "[]")); } catch (err) {}
+const projOf = (e) => (e.cloud && e.cloud.project != null ? e.cloud.project : e.project) || "";
+const projNames = (all) => [...new Set(all.map(projOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+let ALL_CASES = [];
+function projSelect(p) { PROJ.sel = p; LS.set("ivusplatform_project", p); caseSel = ""; phoneDetail = false; renderCases(); }
+function renderProjBar(all, tabItems) {   // returns the cases of the chosen project
+  ALL_CASES = all;
+  const names = projNames(all), bar = $("projBar"); bar.innerHTML = "";
+  if (PROJ.sel && PROJ.sel !== NOPROJ && !names.includes(PROJ.sel)) PROJ.sel = "";
+  if (PROJ.sel === NOPROJ && !names.length) PROJ.sel = "";
+  const n = (f) => tabItems.filter(f).length;
+  const chip = (key, label, count) => { const b = document.createElement("button"); b.className = "pj" + (PROJ.sel === key ? " on" : ""); b.innerHTML = `<b></b><span>${count}</span>`; b.querySelector("b").textContent = label; b.onclick = () => projSelect(key); bar.appendChild(b); };
+  if (names.length) {
+    chip("", "All projects", tabItems.length);
+    for (const p of names) chip(p, "📁 " + p, n(e => projOf(e) === p));
+    if (n(e => !projOf(e)) || PROJ.sel === NOPROJ) chip(NOPROJ, "No project", n(e => !projOf(e)));
+    if (PROJ.sel && PROJ.sel !== NOPROJ) { const b = document.createElement("button"); b.className = "pj act"; b.textContent = "✎ Rename project"; b.onclick = () => renameProject(PROJ.sel); bar.appendChild(b); }
+  }
+  bar.classList.toggle("hidden", !names.length);
+  $("projList").innerHTML = names.map(p => `<option value="${esc(p)}"></option>`).join("");
+  return PROJ.sel === NOPROJ ? tabItems.filter(e => !projOf(e)) : PROJ.sel ? tabItems.filter(e => projOf(e) === PROJ.sel) : tabItems;
+}
+function renderCaseGroups(box, items) {   // "All projects": one folding heading per project
+  const names = projNames(ALL_CASES);
+  if (PROJ.sel || !names.length) { for (const e of items) box.appendChild(caseRow(e)); return; }
+  for (const p of [...names, ""]) {
+    const its = items.filter(e => projOf(e) === p); if (!its.length) continue;
+    const key = p || NOPROJ, open = !PROJ.closed.has(key), h = document.createElement("button"); h.className = "pj-hd"; h.setAttribute("aria-expanded", open);
+    h.innerHTML = `<i>${open ? "▾" : "▸"}</i><b></b><span>${its.length}</span>`; h.querySelector("b").textContent = p ? "📁 " + p : "No project";
+    h.onclick = () => { open ? PROJ.closed.add(key) : PROJ.closed.delete(key); LS.set("ivusplatform_projclosed", JSON.stringify([...PROJ.closed])); renderCases(); };
+    box.appendChild(h); if (open) for (const e of its) box.appendChild(caseRow(e));
+  }
+}
+async function setCaseProject(e, name) {
+  name = String(name || "").trim().slice(0, 60);
+  if (name === projOf(e)) return true;
+  if (e.cloud) {
+    if (!cloudOn()) { toast("Sign in to the lab cloud to change this case's project", 4000); return false; }
+    try { const m = await cJSON(`cases/${e.scanId}/meta.json`); m.project = name; m.updatedBy = cloudName(); await cPutJSON(`cases/${e.scanId}/meta.json`, m); e.cloud.project = name; const c = CLOUD.cases.find(x => x.id === e.scanId); if (c) c.project = name; }
+    catch (err) { toast("☁ The project could not be saved: " + cErr(err), 6000); return false; }
+  }
+  await libUpdate(e.scanId, { project: name }).catch(() => {}); e.project = name;
+  return true;
+}
+function projectPicker(e) {   // on the case card
+  const w = document.createElement("div"); w.className = "k-proj"; const cur = projOf(e), names = projNames(ALL_CASES);
+  w.innerHTML = `<span class="lbl">Project</span><select aria-label="Project of this case"><option value="">No project</option>${names.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}<option value="${NOPROJ}">＋ New project…</option></select>`;
+  const s = w.querySelector("select"); s.value = cur;
+  s.onchange = async () => {
+    let v = s.value;
+    if (v === NOPROJ) { v = await askText("Name of the new project:", "", "Create"); if (!v || !v.trim()) { s.value = cur; return; } }
+    s.disabled = true; const ok = await setCaseProject(e, v);
+    if (ok) { toast(v.trim() ? `Moved to 📁 ${v.trim()}` : "Taken out of its project"); if (PROJ.sel) { PROJ.sel = v.trim() || NOPROJ; LS.set("ivusplatform_project", PROJ.sel); } }
+    renderCases();
+  };
+  return w;
+}
+async function renameProject(p) {
+  const nm = await askText(`New name for the project “${p}”:`, p, "Rename"); if (!nm || !nm.trim() || nm.trim() === p) return;
+  const its = ALL_CASES.filter(e => projOf(e) === p && !e.legacy); busy.show("Renaming the project", ""); let n = 0, bad = 0;
+  for (const e of its) { if (!(await setCaseProject(e, nm))) bad++; busy.prog(++n, its.length, `${n} of ${its.length} cases`); }
+  busy.hide(); PROJ.sel = nm.trim(); LS.set("ivusplatform_project", PROJ.sel); renderCases();
+  toast(bad ? `${bad} case(s) could not be renamed` : `Project renamed to “${nm.trim()}”`, 4000);
+}
+// ---------- finished cases ----------
+// concluded = every frame of the case is segmented and nothing is flagged for correction
+function caseConcluded() {
+  const n = S.frames.length, seg = S.frames.filter(f => CLASSES.some(c => (f.curves[c.id] || []).some(lp => lp.length >= 3))).length, fl = S.frames.filter(f => f.flag && f.flag.open).length;
+  return { n, seg, fl, all: n > 0 && seg === n, done: n > 0 && seg === n && !fl };
+}
+async function closeStatusFill() {
+  const lib = (await libGet()).find(x => x.scanId === S.scanId) || {}, cm = CLOUD.id && CLOUD.cases.find(x => x.id === CLOUD.id);
+  const e = cm ? { status: cm.status, keepOngoing: cm.keepOngoing } : lib, c = caseConcluded(), was = e.status === "finished";
+  S.closeWas = was; S.closeAuto = c.done && !was && !e.keepOngoing;
+  $("closeFinished").checked = was || S.closeAuto;
+  $("closeAuto").textContent = was ? "This case is in Finished cases." : c.done ? (e.keepOngoing ? `All ${c.n} frames are segmented. You chose to keep this case in Ongoing.` : `✓ All ${c.n} frames are segmented — it moves to Finished cases.`)
+    : c.all ? `All frames are segmented, but ${c.fl} frame${c.fl > 1 ? "s are" : " is"} still flagged for correction.` : `${c.seg} of ${c.n} frames segmented. The case moves to Finished by itself when all are done.`;
+  $("closeAuto").classList.toggle("ok", c.done || was);
+}
+async function setCaseStatus(id, cloud, status, keepOngoing) {
+  await libUpdate(id, { status, keepOngoing: !!keepOngoing }).catch(() => {});
+  if (cloud) await cloudSetStatus({ cloud: true, scanId: id }, status, keepOngoing);
+}
+async function sweepFinished(all) {   // concluded cases still in Ongoing (closed on another device, or before this version)
+  const go = all.filter(e => { if (e.legacy || e.status === "finished" || e.keepOngoing) return false; const k = caseNums(e); return k.st && k.n > 0 && k.seg >= k.n && !k.flags; });
+  for (const e of go) { e.status = "finished"; if (e.cloud) e.cloud.status = "finished"; await setCaseStatus(e.scanId, !!e.cloud, "finished", false); }
+  if (go.length) toast(`✓ ${go.length === 1 ? "“" + (go[0].caseName || go[0].scanId) + "” is" : go.length + " cases are"} fully segmented — moved to Finished cases`, 5000);
+}
+
+// ============================================================================
 // IVUS Platform — touch, phone layout and Review / Edit modes
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
@@ -6058,7 +6257,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.36", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.37", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -6071,7 +6270,7 @@ const S = {
   view: { s: 1, x: 0, y: 0 }, undo: [], redo: [], clip: null, guides: {}, measures: {},
   mmpp: 0.01749253, reviewer: "", caseName: "", scanId: "", folderName: "", fps: 30, rate: 1,
   editOrder: [], lastPtr: -1, disp: { b: 1, c: 1 }, pv: { rest: false, thin: false, img: false },
-  thinMm: 0.2, delGuides: false, arcRmm: null, draw: null, drag: null, hover: null, mouse: null,
+  thinMm: 0.2, delGuides: false, boolDone: new Map(), arcRmm: null, draw: null, drag: null, hover: null, mouse: null,
   restored: null, imported: null, started: false, brushR: 22, mode: "edit", touchInput: false,
   showPts: LS.get("ivusstudio_show_points", "1") !== "0",
 };
@@ -6493,6 +6692,7 @@ function startApp() {
   S.mmpp = isFinite(v) && v > 0 ? v : 0.01749253;
   S.reviewer = $("reviewer").value.trim() || userName();
   S.caseName = $("caseName").value.trim() || S.folderName;
+  S.project = S.newCase ? $("caseProject").value.trim().slice(0, 60) : S.nextProject || ""; S.newCase = false; S.nextProject = "";
   if (S.restored && !S.imported) applySaved(S.restored);
   if (S.imported) applyImport(S.imported);
   S.started = true;
@@ -7167,8 +7367,21 @@ function togglePoints() {
   S.showPts = !S.showPts; LS.set("ivusstudio_show_points", S.showPts ? "1" : "0"); syncSideUI(); render();
   toast(S.showPts ? "Points shown" : "Points hidden — only the curves (a point still appears under the mouse)");
 }
+// Curve Boolean finished (◧ again, right-click, or another drawing/edit tool): now remove the guides of the frames it was used on.
+// Going to Line, Arc, Pan or Measure in between keeps them, because the filling is not over yet.
+function finishBoolean() {
+  const done = [...S.boolDone].filter(([i, was]) => S.frames[i] && frameGuides(S.frames[i]).length && JSON.stringify(S.frames[i].curves) !== was).map(([i]) => i);
+  S.boolDone.clear();
+  if (!S.delGuides || !done.length) return;
+  pushUndo(done.length > 1 || done[0] !== S.idx);
+  for (const i of done) S.guides[S.frames[i].f0] = [];
+  boolState.key = null; scheduleSave();
+  toast("Curve Boolean finished — guides deleted" + (done.length > 1 ? ` on ${done.length} frames` : "") + " (Ctrl+Z brings them back)");
+}
 function setTool(t) {
   if (S.draw) S.draw = null;
+  if (S.tool === "cbool" && ["edit", "draw", "sline", "circle"].includes(t)) finishBoolean();
+  else if (t === "line" || t === "arc") S.boolDone.delete(S.idx);   // new guides are being added to this frame
   S.tool = t; imf.arm = null; banner(null); boolState.hover = null;
   document.querySelectorAll(".tool[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
   const tips = {
@@ -7460,10 +7673,10 @@ function curveBooleanAt(ip) {
   const f = curFrame(), cid = S.active, meta = clsMeta(cid);
   const r = boolFill(f, ip, cid);
   if (r.err) { toast(r.err); return; }
+  if (!S.boolDone.has(S.idx)) S.boolDone.set(S.idx, JSON.stringify(f.curves));   // its guides go when the Curve Boolean is finished, not now
   pushUndo();
   if (meta.single) { f.curves[cid] = [r.loops[0]]; S.sel = 0; }
   else { f.curves[cid].push(...r.loops); S.sel = f.curves[cid].length - 1; }
-  if (S.delGuides) S.guides[f.f0] = [];
   boolState.key = null; boolState.hover = null;
   markEdited(f, cid); render();
   toast("Curve Boolean → " + meta.label + (r.loops.length > 1 ? ` (${r.loops.length} curves)` : ""));
@@ -8024,7 +8237,7 @@ function wire() {
   };
   $("sysPreset").onchange = applySpacingPreset;
   $("mmpp").oninput = () => { $("sysPreset").value = "custom"; };
-  $("btnGo").onclick = startApp;
+  $("btnGo").onclick = () => { S.newCase = true; startApp(); };
   $("btnHelp0").onclick = $("btnHelp").onclick = () => $("helpDlg").classList.remove("hidden");
   $("bHelpClose").onclick = () => $("helpDlg").classList.add("hidden");
   $("helpDlg").onclick = (e) => { if (e.target.id === "helpDlg") $("helpDlg").classList.add("hidden"); };
@@ -8036,7 +8249,7 @@ function wire() {
   });
   $("expBack").onclick = closeExportMenu;
   document.addEventListener("click", (e) => { if (!e.target.closest("#expMenu") && !e.target.closest("#btnExport")) closeExportMenu(); });
-  chatInit(); initStats(); initReview2(); initPaint(); initPolish();
+  chatInit(); initStats(); initReview2(); initPaint(); initPolish(); initPdfPreview();
   $("btnClose").onclick = askCloseCase;
   $("btnMode").onclick = () => setMode(S.mode === "review" ? "edit" : "review");
   $("btnPanel").onclick = () => toggleSheet(); $("bSheetClose").onclick = () => toggleSheet(false);
@@ -8203,7 +8416,7 @@ function caseSummary() {
   return `<b>${S.caseName}</b> · ${S.frames.length} frames · ${ne} edited · ${nr} reviewed · last edited ${last}`;
 }
 function askCloseCase() {
-  $("closeSum").innerHTML = caseSummary();
+  $("closeSum").innerHTML = caseSummary(); closeStatusFill();
   $("closeDlg").classList.remove("hidden");
 }
 async function closeCase(backup) {
@@ -8211,8 +8424,9 @@ async function closeCase(backup) {
   if (S.started && S.scanId) await libTouch().catch(() => {});   // case statistics for the Cases screen
   clearTimeout(saveT); await saveNow();
   const finished = $("closeFinished").checked; $("closeFinished").checked = false;
-  if (finished) await libUpdate(S.scanId, { status: "finished" });
-  if (CLOUD.id) { const cid = CLOUD.id; await cloudUnlink(); if (finished) await cloudSetStatus({ cloud: true, scanId: cid }, "finished"); }
+  const cid = CLOUD.id, change = finished !== !!S.closeWas, keep = !finished && (S.closeWas || S.closeAuto);
+  if (cid) await cloudUnlink();
+  if (change || keep) await setCaseStatus(S.scanId, !!cid, finished ? "finished" : "ongoing", keep);
   if (backup) exportJSON();
   // release images and the DICOM
   for (const f of S.frames) { if (f.img) URL.revokeObjectURL(f.img.src); f.img = null; }
@@ -8225,6 +8439,7 @@ async function closeCase(backup) {
   if (S.split) setSplit(false);
   loopStop(); $("loopA").value = $("loopB").value = "";
   // reset the session
+  S.boolDone.clear();
   Object.assign(S, { frames: [], idx: 0, sel: -1, undo: [], redo: [], clip: null, guides: {}, measures: {}, editOrder: [], lastPtr: -1,
     restored: null, imported: null, started: false, draw: null, drag: null, hover: null, scanId: "", folderName: "", caseName: "",
     dirHandle: null, dcmHandle: null, dcmPending: null });
@@ -8236,8 +8451,8 @@ async function closeCase(backup) {
   $("caseName").value = ""; $("btnGo").disabled = true; $("startHint").textContent = "Open the frames folder to begin.";
   $("inFolder").value = ""; $("saveState").textContent = "";
   $("app").classList.add("hidden");
-  showCases(finished ? "finished" : null);
-  toast(backup ? "Case closed — backup downloaded" : "Case closed — work kept in auto-save");
+  showCases(finished ? "finished" : "ongoing");
+  toast(finished && change ? "✓ Case finished — moved to Finished cases" : backup ? "Case closed — backup downloaded" : "Case closed — work kept in auto-save");
 }
 
 // ---------- boot ----------
