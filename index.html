@@ -338,12 +338,21 @@ body.phone #saveState.warn { display: inline-flex; }
 #side [data-pane] > .card, #side [data-pane] > .fold-box { border: 1px solid #3b3780; border-radius: 12px; background: rgba(255,255,255,.015); padding: 0 12px 10px; margin: 0 0 14px; overflow: hidden; }
 #side [data-pane] > .card > h4, #side [data-pane] > .fold-box > .pane-head { margin: 0 -12px 10px; padding: 10px 12px; background: linear-gradient(90deg,#4c1d95,#2a2468); color: #fff; font: 700 12.5px Inter, sans-serif; letter-spacing: .06em; border-radius: 0; } #side [data-pane] > .fold-box > .pane-head { margin-bottom: 0; } #side [data-pane] > * > .pane-head .lbl, #side [data-pane] > .card > h4 .lbl, #side [data-pane] > * > * > .chev::before { color: #cdc6f7; }
 #side [data-pane] > .folded { padding-bottom: 0; } #side [data-pane] > .folded > .fold-hd { margin-bottom: 0; }
-#side .fold-box > .card { border: 0; border-radius: 0; background: none; margin: 0; padding: 12px 0; } #side .fold-box > .card + .card { border-top: 1px solid rgba(255,255,255,.10); } #side .fold-box > .card h4 { color: #a9a6de; font-size: 11px; }
+#side .fold-box > .card { border: 0; border-radius: 0; background: none; margin: 0; padding: 12px 0; } #side .fold-box > .card + .card { position: relative; margin-top: 6px; padding-top: 18px; } #side .fold-box > .card + .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(167,139,250,0), #a78bfa 14%, #c4b5fd 50%, #a78bfa 86%, rgba(167,139,250,0)); box-shadow: 0 0 9px 1px rgba(139,92,246,.85); } #side .fold-box > .card h4 { color: #a9a6de; font-size: 11px; }
 .reb { border-top: 1px solid rgba(255,255,255,.10); border-bottom: 1px solid rgba(255,255,255,.10); margin: 10px 0; padding: 8px 0; } .reb input[type=range] { width: 100%; accent-color: #8b5cf6; margin: 6px 0 2px; } #rebNum { width: 58px; text-align: center; }
 #projBar { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0 2px; } #projBar.hidden { display: none; }
 .pj { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 99px; border: 1px solid #34326a; background: #16153a; color: #cfcdf3; font: 12.5px Inter, sans-serif; cursor: pointer; } .pj b { font-weight: 600; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pj span { color: #8f8cc4; font-size: 11.5px; } .pj.on { background: rgba(139,92,246,.32); border-color: #a78bfa; color: #fff; } .pj.act { border-style: dashed; color: #a9a6de; }
 .pj-hd { display: flex; width: 100%; align-items: center; gap: 8px; padding: 8px 4px 4px; background: none; border: 0; color: #c4b5fd; font: 700 12.5px Inter, sans-serif; cursor: pointer; text-align: left; } .pj-hd i { font-style: normal; color: #8f8cc4; width: 10px; } .pj-hd b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pj-hd span { color: #8f8cc4; font-weight: 500; }
 .k-proj { display: flex; align-items: center; gap: 9px; margin: 10px 0; } .k-proj select { max-width: 300px; background: #0f0e28; color: #fff; border: 1px solid #4c4a86; border-radius: 9px; padding: 7px 10px; font: 13px Inter, sans-serif; } .k-split > * { min-width: 0; } @media (max-width: 760px) { #projBar { flex-wrap: nowrap; overflow-x: auto; margin-right: -4px; padding-bottom: 4px; } .pj { flex: none; } .k-proj select { flex: 1; max-width: none; font-size: 16px; } } #closeAuto.ok { color: #6ee7b7; }
+.pf { width: 15px; height: 12px; flex: none; vertical-align: -1px; } .pj.c { color: var(--pc); border-color: color-mix(in srgb, var(--pc) 55%, transparent); background: color-mix(in srgb, var(--pc) 11%, #12112f); } .pj.c span { color: var(--pc); opacity: .8; } .pj.c.on { background: color-mix(in srgb, var(--pc) 30%, #12112f); border-color: var(--pc); color: #fff; } .pj.c.on span, .pj.c.on .pf { color: var(--pc); opacity: 1; }
+.pj-hd.c, .pj-hd.c span, .pj-hd.c i { color: var(--pc); } .k-proj.c .lbl { color: var(--pc); } .k-proj.c select { color: var(--pc); border-color: var(--pc); font-weight: 700; } .k-proj select option { color: #fff; background: #0f0e28; font-weight: 400; }
+#pset { grid-area: pset; min-width: 0; background: #1a1524; border-top: 1px solid #a16207; padding: 7px 12px 8px; display: flex; flex-direction: column; gap: 6px; } #pset.hidden { display: none; }
+.ps-hd { display: flex; align-items: center; gap: 12px; font: 12.5px Inter, sans-serif; color: #d6cba9; } .ps-hd b { color: #fff; } .ps-hd > b { color: #fbbf24; white-space: nowrap; } .ps-hd em { font-style: normal; color: #6ee7b7; } .ps-hd #psetInfo { white-space: nowrap; } .ps-pg { flex: 1; height: 5px; border-radius: 9px; background: #352b36; overflow: hidden; } .ps-pg i { display: block; height: 100%; width: 0; background: #34d399; }
+#psetList { position: relative; display: flex; gap: 7px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin; } .ps { flex: none; position: relative; width: 78px; height: 78px; padding: 0; border: 2px solid #463a3c; border-radius: 9px; overflow: hidden; background: #000; cursor: pointer; } .ps canvas { width: 100%; height: 100%; display: block; } .ps span { position: absolute; left: 0; bottom: 0; padding: 1px 5px; background: rgba(5,8,20,.82); color: #fff7e0; font: 600 10.5px Inter, sans-serif; border-radius: 0 6px 0 0; } .ps.on { border-color: #fbbf24; } .ps i { position: absolute; right: 3px; top: 3px; font: 700 10px Inter, sans-serif; } .ps.rev i::before { content: "\2713"; color: #04130c; background: #34d399; border-radius: 9px; padding: 1px 4px; } .ps.flag i::before { content: "\1F6A9"; background: none; }
+body.pset:not(.phone) #app { grid-template-rows: 54px 1fr auto 70px !important; grid-template-areas: "top top top" "tools stage side" "pset pset side" "time time side" !important; }
+body.pset.phone #app { grid-template-rows: 48px auto 1fr auto auto !important; grid-template-areas: "top" "pset" "stage" "tools" "time" !important; } body.pset.phone.review #app { grid-template-rows: 48px auto 1fr auto !important; grid-template-areas: "top" "pset" "stage" "time" !important; }
+body.phone #pset { padding: 6px 10px; border-top: 0; border-bottom: 1px solid #a16207; } body.phone .ps { width: 58px; height: 58px; } body.phone .ps-hd { gap: 8px; font-size: 12px; } body.phone .ps-pg { display: none; } body.phone #psetClose { margin-left: auto; }
+@media (max-height: 480px) { body.pset.phone #app { grid-template-rows: 44px auto 1fr auto !important; grid-template-areas: "top" "pset" "stage" "tools" !important; } body.pset.phone.review #app { grid-template-rows: 44px auto 1fr !important; grid-template-areas: "top" "pset" "stage" !important; } body.phone #psetList { display: none; } }
 #pvwDlg { position: fixed; inset: 0; z-index: 85; background: #07071a; display: flex; flex-direction: column; } #pvwDlg.hidden, #pvwDlg .smx { display: none; }
 .pvw-top { display: flex; align-items: center; gap: 10px; padding: calc(9px + env(safe-area-inset-top)) 14px 9px; background: #14123a; border-bottom: 1px solid #34326a; }
 .pvw-ttl { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; color: #fff; font-size: 14px; } .pvw-ttl span { color: #b9b7e0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pvw-ttl small { color: #8f8cc4; font-size: 12px; white-space: nowrap; }
@@ -909,6 +918,7 @@ em.tw { font-style: normal; }
     </div>
   </div>
 
+  <div id="pset" class="hidden"><div class="ps-hd"><b>📄 PDF frames</b><span id="psetInfo"></span><div class="ps-pg"><i id="psetBar"></i></div><button class="btn sm" id="psetClose">Show whole case</button></div><div id="psetList"></div></div>
   <div id="time">
     <button class="btn sm" id="bPrev" title="Previous frame (←)">◀</button>
     <button class="btn sm" id="bNext" title="Next frame (→)">▶</button>
@@ -3526,6 +3536,7 @@ function pdfPerson(p, x, y, w, label, name, fill, bar, ink) {   // a highlighted
   p.rect(x, y, w, 26, fill); p.rect(x, y, 3, 26, bar);
   p.text(x + 10, y + 16.5, label, 6.5, bar, true); p.text(x + 10, y + 5.5, name, fs, ink, true);
 }
+var PDF_SET = { fill: "#fbbf24", line: "#f59e0b", ink: "#1a1033" };   // colours of the "Review the … segmented frames" button
 async function makeReviewPdf() {
   pdfTeamSave(); await findBurnedText();   // the scanner text map must be ready
   const frames = pdfFramesSelected();
@@ -3562,6 +3573,7 @@ async function makeReviewPdf() {
       x += 22 + textW(c.label, 7.5);
     }
   };
+  const segFr = frames.filter(frameHasCurves), setUrl = segFr.length ? pdfSetUrl(segFr) : "";   // button: only this PDF's segmented frames, in the platform
   try {
     for (let i = 0; i < frames.length; i++) {
       const f = frames[i];
@@ -3589,6 +3601,7 @@ async function makeReviewPdf() {
       const oLbl = "Open F" + f.num + " in IVUS Platform", ow = textW(oLbl, 9, true) + 16, ox = stX - 14 - ow;
       p.rect(ox, 548, ow, 16, "#5b21b6", "#4c1d95", 0.6); p.text(ox + 8, 553, oLbl, 9, "#ffffff", true);
       p.uri(ox, 548, ow, 16, platformFrameUrl(f.num));
+      if (setUrl) { const t = segFr.length === 1 ? "Review the segmented frame" : `Review the ${segFr.length} segmented frames`, w = textW(t, 9, true) + 16, x = ox - 8 - w; p.rect(x, 548, w, 16, PDF_SET.fill, PDF_SET.line, 0.6); p.text(x + 8, 553, t, 9, PDF_SET.ink, true); p.uri(x, 548, w, 16, setUrl); }
       // images
       const n = shots.length, size = n < 3 ? 350 : 230, gap = n === 3 ? 15 : 20;
       const x0 = 36 + (720 - (n * size + (n - 1) * gap)) / 2, y0 = Math.round(540 - 30 - size);   // under the buttons; the legend and notes follow right below
@@ -3604,7 +3617,13 @@ async function makeReviewPdf() {
 
       outline.push({ title: `F${f.num}` + (f.edited ? " · edited" : "") + (f.reviewed ? " · reviewed" : ""), page: p });
     }
-    if (withReport) { drawReportPage(reportPage, frames, pages.length, header); outline.unshift({ title: "Report", page: reportPage }); }
+    if (withReport) { drawReportPage(reportPage, frames, pages.length, header);
+      if (setUrl) {
+        const p = reportPage, X = 506, Y = 268, W = 250;
+        p.rect(X, Y, W, 82, PDF_SET.fill, PDF_SET.line, 0.8); p.text(X + 16, Y + 52, "Review in IVUS Platform", 15, PDF_SET.ink, true);
+        p.text(X + 16, Y + 32, segFr.length === 1 ? "Opens only the segmented frame" : `Opens only the ${segFr.length} segmented frames`, 10, PDF_SET.ink); p.text(X + 16, Y + 18, "included in this PDF", 10, PDF_SET.ink); p.uri(X, Y, W, 82, setUrl);
+      }
+      outline.unshift({ title: "Report", page: reportPage }); }
     const blob = buildPdf(pages, images, outline, `IVUS Platform review - ${S.caseName} F${fA}-F${fB}`);
     const fname = `${safeName(S.caseName)}_Review_${listed ? frames.length + "_selected_frames" : "F" + fA + "-F" + fB}.pdf`;
     $("pdfDlg").classList.add("hidden");
@@ -4512,7 +4531,7 @@ async function cloudDeleteCase(e) {
 
 // ---------- links from a Review PDF: …/IVUS-/#open=<case id>&f=<frame number> opens that frame ----------
 let PENDING_OPEN = null, OPENING_LINK = false;
-function parseOpenLink() { const m = location.hash.match(/open=([^&]+)&f=(\d+)/); return m ? { id: decodeURIComponent(m[1]), f: +m[2] } : null; }
+function parseOpenLink() { const m = location.hash.match(/open=([^&]+)&f=(\d+)/); const o = location.hash.match(/only=([\d.\-]+)/); return m ? { id: decodeURIComponent(m[1]), f: +m[2], only: o ? unpackNums(o[1]) : null } : null; }
 async function handleOpenLink() {
   const L = parseOpenLink(); if (!L) return;
   history.replaceState(null, "", location.pathname + location.search);
@@ -4526,7 +4545,9 @@ function openPendingFrame() {
   const i = S.frames.findIndex(f => f.num === L.f);
   PENDING_OPEN = null;
   if (i < 0) { toast(`Frame F${L.f} is not in this case`, 5000); return true; }
-  goFrame(i); if (!afterUpdate()) toast(L.msg || `Opened F${L.f} from the Review PDF`, 3500);
+  if (L.only && L.only.size) { goFrame(i); psetOpen(L.only); afterUpdate(); toast(`📄 The ${PSET.idx.length} segmented frame${PSET.idx.length === 1 ? "" : "s"} of the PDF`, 4000); return true; }
+  if (PSET.on && !PSET.idx.includes(i)) psetClose(true);
+  goFrame(i); psetLayout(); if (!afterUpdate()) toast(L.msg || `Opened F${L.f} from the Review PDF`, 3500);
   return true;
 }
 async function tryOpenPending() {
@@ -5349,7 +5370,7 @@ function cmpRestore(f, s) {
 }
 function cmpDiscard() { const f = curFrame(), s = CMP.snap.get(S.idx); if (!s || !cmpChanged()) return; cmpRestore(f, s); toast(`Edit on F${f.num} discarded`); cmpUpdate(); }
 function cmpMarkReviewed(f) { f.reviewed = true; f.reviewedAt = Date.now(); f.reviewedBy = whoAmI(); f.touchedAt = f.reviewedAt; scheduleSave(); updateInfo(); renderTimeline(); }
-function cmpNext() { if (S.idx < S.frames.length - 1) goFrame(S.idx + 1); else toast("That was the last frame of the case"); }
+function cmpNext() { if (navList()) navStep(1); else if (S.idx < S.frames.length - 1) goFrame(S.idx + 1); else toast("That was the last frame of the case"); }
 async function cmpOK() {
   const f = curFrame(), s = CMP.snap.get(S.idx);
   if (s && cmpChanged()) { if (!(await ask(`Your edit on F${f.num} will be discarded and the current segmentation marked reviewed. Continue?`, "✓ Current is OK"))) return; cmpRestore(f, s); }
@@ -5537,7 +5558,7 @@ async function qvGo(step) {
 function initReview2() {
   $("bCmpFrame").onclick = startCompare;
   $("cmpClose").onclick = closeCompare; $("cmpDiscard").onclick = cmpDiscard; $("cmpOk").onclick = cmpOK; $("cmpApply").onclick = cmpApply;
-  $("cmpPrev").onclick = () => { if (S.idx > 0) goFrame(S.idx - 1); }; $("cmpNext").onclick = () => { if (S.idx < S.frames.length - 1) goFrame(S.idx + 1); };
+  $("cmpPrev").onclick = () => navStep(-1); $("cmpNext").onclick = () => navStep(1);
   $("tagBack").onclick = closeTagMenu;
   $("qvClose").onclick = () => closeQuickView(); $("qvBack").onclick = () => closeQuickView();
   $("qvCheck").onclick = () => { QV.edit = false; qvButtons(); qvDraw(); }; $("qvEdit").onclick = () => { QV.edit = true; qvButtons(); qvDraw(); };
@@ -6031,6 +6052,11 @@ try { PROJ.sel = localStorage.getItem("ivusplatform_project") || ""; PROJ.closed
 const projOf = (e) => (e.cloud && e.cloud.project != null ? e.cloud.project : e.project) || "";
 const projNames = (all) => [...new Set(all.map(projOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 let ALL_CASES = [];
+// every project has its own colour (the same one for everybody in the lab)
+const PROJ_COLORS = ["#2dd4bf", "#fbbf24", "#60a5fa", "#fb7185", "#a3e635", "#e879f9", "#fb923c", "#22d3ee", "#c4b5fd", "#4ade80"];
+function projColors(names) { const m = new Map(), used = new Set(); for (const n of names) { let h = 0; for (const ch of n) h = (h * 31 + ch.codePointAt(0)) >>> 0; let k = h % PROJ_COLORS.length, t = 0; while (used.has(k) && t++ < PROJ_COLORS.length) k = (k + 1) % PROJ_COLORS.length; used.add(k); if (used.size === PROJ_COLORS.length) used.clear(); m.set(n, PROJ_COLORS[k]); } return m; }
+const projColor = (n) => (n && projColors(projNames(ALL_CASES)).get(n)) || "#cfcdf3";
+const FOLDER = '<svg class="pf" viewBox="0 0 20 16" aria-hidden="true"><path d="M1.5 3A1.5 1.5 0 0 1 3 1.500h4.200l2 2H17A1.500 1.500 0 0 1 18.500 5v8a1.500 1.500 0 0 1-1.500 1.500H3A1.500 1.500 0 0 1 1.500 13z" fill="currentColor"/></svg>';
 function projSelect(p) { PROJ.sel = p; LS.set("ivusplatform_project", p); caseSel = ""; phoneDetail = false; renderCases(); }
 function renderProjBar(all, tabItems) {   // returns the cases of the chosen project
   ALL_CASES = all;
@@ -6038,10 +6064,10 @@ function renderProjBar(all, tabItems) {   // returns the cases of the chosen pro
   if (PROJ.sel && PROJ.sel !== NOPROJ && !names.includes(PROJ.sel)) PROJ.sel = "";
   if (PROJ.sel === NOPROJ && !names.length) PROJ.sel = "";
   const n = (f) => tabItems.filter(f).length;
-  const chip = (key, label, count) => { const b = document.createElement("button"); b.className = "pj" + (PROJ.sel === key ? " on" : ""); b.innerHTML = `<b></b><span>${count}</span>`; b.querySelector("b").textContent = label; b.onclick = () => projSelect(key); bar.appendChild(b); };
+  const chip = (key, label, count) => { const b = document.createElement("button"); b.className = "pj" + (PROJ.sel === key ? " on" : ""); const real = key && key !== NOPROJ; b.innerHTML = `${real ? FOLDER : ""}<b></b><span>${count}</span>`; b.querySelector("b").textContent = label; if (real) { b.style.setProperty("--pc", projColor(key)); b.classList.add("c"); } b.onclick = () => projSelect(key); bar.appendChild(b); };
   if (names.length) {
     chip("", "All projects", tabItems.length);
-    for (const p of names) chip(p, "📁 " + p, n(e => projOf(e) === p));
+    for (const p of names) chip(p, p, n(e => projOf(e) === p));
     if (n(e => !projOf(e)) || PROJ.sel === NOPROJ) chip(NOPROJ, "No project", n(e => !projOf(e)));
     if (PROJ.sel && PROJ.sel !== NOPROJ) { const b = document.createElement("button"); b.className = "pj act"; b.textContent = "✎ Rename project"; b.onclick = () => renameProject(PROJ.sel); bar.appendChild(b); }
   }
@@ -6055,7 +6081,7 @@ function renderCaseGroups(box, items) {   // "All projects": one folding heading
   for (const p of [...names, ""]) {
     const its = items.filter(e => projOf(e) === p); if (!its.length) continue;
     const key = p || NOPROJ, open = !PROJ.closed.has(key), h = document.createElement("button"); h.className = "pj-hd"; h.setAttribute("aria-expanded", open);
-    h.innerHTML = `<i>${open ? "▾" : "▸"}</i><b></b><span>${its.length}</span>`; h.querySelector("b").textContent = p ? "📁 " + p : "No project";
+    h.innerHTML = `<i>${open ? "▾" : "▸"}</i>${p ? FOLDER : ""}<b></b><span>${its.length}</span>`; h.querySelector("b").textContent = p || "No project"; if (p) { h.style.setProperty("--pc", projColor(p)); h.classList.add("c"); }
     h.onclick = () => { open ? PROJ.closed.add(key) : PROJ.closed.delete(key); LS.set("ivusplatform_projclosed", JSON.stringify([...PROJ.closed])); renderCases(); };
     box.appendChild(h); if (open) for (const e of its) box.appendChild(caseRow(e));
   }
@@ -6073,7 +6099,8 @@ async function setCaseProject(e, name) {
 }
 function projectPicker(e) {   // on the case card
   const w = document.createElement("div"); w.className = "k-proj"; const cur = projOf(e), names = projNames(ALL_CASES);
-  w.innerHTML = `<span class="lbl">Project</span><select aria-label="Project of this case"><option value="">No project</option>${names.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}<option value="${NOPROJ}">＋ New project…</option></select>`;
+  if (cur) { w.style.setProperty("--pc", projColor(cur)); w.classList.add("c"); }
+  w.innerHTML = `<span class="lbl">${FOLDER} Project</span><select aria-label="Project of this case"><option value="">No project</option>${names.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}<option value="${NOPROJ}">＋ New project…</option></select>`;
   const s = w.querySelector("select"); s.value = cur;
   s.onchange = async () => {
     let v = s.value;
@@ -6251,6 +6278,73 @@ function initRebuild() {
 }
 
 // ============================================================================
+// IVUS Platform v1.39 — "PDF frames": only the segmented frames of a Review PDF, opened from the button in that PDF
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const PSET = { on: false, idx: [], io: null };
+const frameHasCurves = (f) => CLASSES.some(c => (f.curves[c.id] || []).some(lp => lp.length >= 3));
+// frame numbers in the link: 12-20.33.40-42
+function packNums(a) { const o = []; for (let i = 0; i < a.length; i++) { let j = i; while (a[j + 1] === a[j] + 1) j++; o.push(j > i ? a[i] + "-" + a[j] : "" + a[i]); i = j; } return o.join("."); }
+function unpackNums(t) { const s = new Set(); for (const p of String(t).split(".")) { const m = p.match(/^(\d+)(?:-(\d+))?$/); if (m) for (let n = +m[1], e = Math.min(+(m[2] || m[1]), n + 20000); n <= e; n++) s.add(n); } return s; }
+function pdfSetUrl(frames) { const n = frames.map(f => f.num).sort((a, b) => a - b); return platformFrameUrl(n[0]) + "&only=" + packNums(n); }
+
+function psetOpen(nums) {
+  const idx = S.frames.map((f, i) => nums.has(f.num) ? i : -1).filter(i => i >= 0);
+  if (!idx.length) { toast("The frames of that PDF are not in this case", 5000); return; }
+  PSET.on = true; PSET.idx = idx; document.body.classList.add("pset"); $("pset").classList.remove("hidden");
+  psetBuild(); psetLayout(); goFrame(idx.includes(S.idx) ? S.idx : idx[0]);
+}
+function psetClose(quiet) {
+  if (!PSET.on) return;
+  PSET.on = false; PSET.idx = []; if (PSET.io) PSET.io.disconnect(); $("psetList").innerHTML = ""; document.body.classList.remove("pset"); $("pset").classList.add("hidden");
+  if (quiet) return;
+  psetLayout(); updateReviewBar(); toast("Showing the whole case. Click the button in the PDF to come back to its frames", 4500);
+}
+function psetLayout() { setTimeout(() => { if (!S.started) return; if (S.split) layoutSplit(); else resizeStage(); fitView(); renderTimeline(); }, 30); }
+const navList = () => PSET.on ? PSET.idx : null;
+// ◀ ▶, arrow keys, swipes: in this section they walk only through the PDF's frames
+function navStep(d) {
+  const L = navList(); if (!L) { goFrame(S.idx + d); return; }
+  let k = L.indexOf(S.idx);
+  if (k < 0) { k = L.findIndex(i => i > S.idx); if (k < 0) k = L.length; if (d > 0) k--; }
+  const n = Math.max(0, Math.min(L.length - 1, k + d));
+  if (L[n] === S.idx) { toast(d > 0 ? "That was the last frame of the PDF" : "This is the first frame of the PDF"); return; }
+  goFrame(L[n]);
+}
+const navEnd = (last) => { const L = navList(); goFrame(L ? L[last ? L.length - 1 : 0] : last ? S.frames.length - 1 : 0); };
+
+function psetBuild() {
+  const box = $("psetList"); box.innerHTML = ""; if (PSET.io) PSET.io.disconnect();
+  PSET.io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting && !e.target.dataset.ok) { e.target.dataset.ok = "1"; psetThumb(+e.target.dataset.i); } }, { root: box, rootMargin: "0px 300px" });
+  for (const i of PSET.idx) {
+    const b = document.createElement("button"); b.className = "ps"; b.dataset.i = i; b.innerHTML = `<canvas width="150" height="150"></canvas><span>F${S.frames[i].num}</span><i></i>`; b.onclick = () => goFrame(i);
+    box.appendChild(b); PSET.io.observe(b);
+  }
+  psetUpdate();
+}
+async function psetThumb(i) {
+  const f = S.frames[i], c = document.querySelector(`#psetList .ps[data-i="${i}"] canvas`); if (!f || !c) return;
+  try {
+    const im = await loadImageFile(f.file); if (!PSET.on || !c.isConnected) { URL.revokeObjectURL(im.src); return; }
+    const t = document.createElement("canvas"); t.width = t.height = 320; drawFrameTo(t.getContext("2d"), f, im, 320, "fill", 0.2); URL.revokeObjectURL(im.src);
+    c.getContext("2d").drawImage(t, 45, 45, 230, 230, 0, 0, 150, 150); c.dataset.t = psetStamp(f);
+  } catch (e) {}
+}
+const psetStamp = (f) => CLASSES.map(c => (f.curves[c.id] || []).map(l => l.length + ":" + (l[0] || "")).join()).join("|") + (f.editedAt || 0);
+let psetT = 0;
+function psetUpdate() {   // called after every change of frame, edit or review mark
+  if (!PSET.on) return;
+  const L = PSET.idx, rev = L.filter(i => S.frames[i].reviewed).length, k = L.indexOf(S.idx);
+  $("psetInfo").innerHTML = `${k >= 0 ? `<b>${k + 1}</b> of ${L.length}` : `F${curFrame().num} is not one of its ${L.length} frames`} · <em>${rev === L.length ? "✓ all reviewed" : `${rev} reviewed`}</em>`;
+  $("psetBar").style.width = 100 * rev / L.length + "%";
+  for (const b of $("psetList").children) { const i = +b.dataset.i, f = S.frames[i]; b.classList.toggle("on", i === S.idx); b.classList.toggle("rev", !!f.reviewed); b.classList.toggle("flag", !!(f.flag && f.flag.open)); b.title = `F${f.num}` + (f.flag && f.flag.open ? " · flagged" : "") + (f.reviewed ? " · reviewed" : ""); }
+  const on = $("psetList").querySelector(".on"), box = $("psetList");
+  if (on && (on.offsetLeft < box.scrollLeft + 20 || on.offsetLeft + on.offsetWidth > box.scrollLeft + box.clientWidth - 20)) box.scrollTo({ left: on.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2, behavior: "smooth" });
+  clearTimeout(psetT); psetT = setTimeout(() => { if (!PSET.on) return; for (const b of box.children) { const c = b.firstChild, i = +b.dataset.i; if (c.dataset.t && c.dataset.t !== psetStamp(S.frames[i])) { c.dataset.t = ""; psetThumb(i); } } }, 700);
+}
+function initPdfSet() { $("psetClose").onclick = () => psetClose(); }
+
+// ============================================================================
 // IVUS Platform — touch, phone layout and Review / Edit modes
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
@@ -6289,7 +6383,7 @@ function updateReviewBar() {
   const a = (id) => f.curves[id].reduce((s, lp) => s + loopAreaMm2(lp), 0);
   const lum = a("lumen"), eem = a("eem");
   const st = f.reviewed ? "reviewed" : f.edited ? "edited" : "original";
-  $("rbInfo").innerHTML = `<b>F${f.num}</b><span>${S.idx + 1}/${S.frames.length} · ${st}</span>` +
+  $("rbInfo").innerHTML = `<b>F${f.num}</b><span>${navList() && navList().includes(S.idx) ? `${navList().indexOf(S.idx) + 1}/${navList().length}` : `${S.idx + 1}/${S.frames.length}`} · ${st}</span>` +
     (lum && eem ? `<span>L ${lum.toFixed(2)} · EEM ${eem.toFixed(2)} mm² · PB ${((eem - lum) / eem * 100).toFixed(0)}%</span>` : "");
   $("rbRev").classList.toggle("on", f.reviewed);
   const ph = document.body.classList.contains("phone");
@@ -6302,15 +6396,16 @@ function toggleReviewed() {
 // mark every frame reviewed at once (or clear them all when everything is already reviewed)
 async function markAllReviewed() {
   if (!S.started) return;
-  const n = S.frames.length, done = S.frames.filter(f => f.reviewed).length;
+  const list = navList() ? navList().map(i => S.frames[i]) : S.frames, what = navList() ? "frames of the PDF" : "frames";   // in "PDF frames" only those
+  const n = list.length, done = list.filter(f => f.reviewed).length;
   if (done === n) {
-    if (!(await ask(`All ${n} frames are already marked reviewed. Remove the review mark from every frame?`, "Remove all marks"))) return;
-  } else if (!(await ask(`Mark all ${n} frames of “${S.caseName}” reviewed? (${done} already are.)`, "✓✓ Mark all reviewed"))) return;
+    if (!(await ask(`All ${n} ${what} are already marked reviewed. Remove the review mark from ${navList() ? "them" : "every frame"}?`, "Remove all marks"))) return;
+  } else if (!(await ask(`Mark all ${n} ${what} ${navList() ? "" : `of “${S.caseName}” `}reviewed? (${done} already are.)`, "✓✓ Mark all reviewed"))) return;
   if (CLOUD.id) await cloudPull().catch(() => {});   // take in teammates' latest changes first
   const on = done !== n, now = Date.now();
-  for (const f of S.frames) if (f.reviewed !== on) { f.reviewed = on; f.reviewedAt = now; f.reviewedBy = on ? whoAmI() : ""; }
+  for (const f of list) if (f.reviewed !== on) { f.reviewed = on; f.reviewedAt = now; f.reviewedBy = on ? whoAmI() : ""; }
   clearTimeout(saveT); await saveNow(); updateInfo(); renderTimeline(); if (typeof updateReviewBar === "function") updateReviewBar();
-  toast(on ? `✓✓ All ${n} frames marked reviewed` : "Review marks removed from all frames", 4000);
+  toast(on ? `✓✓ All ${n} ${what} marked reviewed` : `Review marks removed from ${n} ${what}`, 4000);
 }
 function showFrameDetails() {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x.dataset.tab === "frame"));
@@ -6382,7 +6477,7 @@ function bindTouch() {
     onDoubleTap() { if (S.tool === "review" || S.tool === "pan") { fitView(); return false; } return true; },
     onSwipe(dx, dy, dt, st) {
       if (S.tool !== "review") return;
-      if (Math.abs(dx) > 70 && Math.abs(dy) < 70 && dt < 500 && S.view.s <= st.view.s * 1.01) { S.view = st.view; goFrame(S.idx + (dx < 0 ? 1 : -1)); }
+      if (Math.abs(dx) > 70 && Math.abs(dy) < 70 && dt < 500 && S.view.s <= st.view.s * 1.01) { S.view = st.view; navStep(dx < 0 ? 1 : -1); }
     },
   });
   touchAsMouse(tl, { longPress: false });
@@ -6400,7 +6495,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.38", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.39", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -7423,29 +7518,31 @@ function renderTimeline() {
   if (!S.frames.length) return;
   const r = tl.getBoundingClientRect(), d = devicePixelRatio || 1;
   if (tl.width !== Math.round(r.width * d)) { tl.width = Math.round(r.width * d); tl.height = Math.round(r.height * d); }
-  const W = r.width, H = r.height, n = S.frames.length, g = tlc;
+  const W = r.width, H = r.height, shown = navList() ? navList().map(i => S.frames[i]) : S.frames, n = shown.length, g = tlc;   // in "PDF frames" only those frames
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
   g.fillStyle = "rgba(255,255,255,.04)"; g.fillRect(0, 8, W, H - 16);
   const bw = W / n;
-  S.frames.forEach((f, i) => {
+  shown.forEach((f, i) => {
     const x = i * bw;
     if (f.edited) { g.fillStyle = "#f59e0b"; g.fillRect(x, 10, Math.max(1, bw), H - 20); }
     else if (f.curves.lumen.length || f.curves.eem.length) { g.fillStyle = "rgba(124,58,237,.55)"; g.fillRect(x, 16, Math.max(1, bw), H - 32); }
     if (f.reviewed) { g.fillStyle = "#34d399"; g.fillRect(x, H - 7, Math.max(1, bw), 3); }
   });
-  S.frames.forEach((f, i) => {   // 🚩 frames flagged for review
+  shown.forEach((f, i) => {   // 🚩 frames flagged for review
     if (!f.flag || !f.flag.open) return;
     const x = (i + 0.5) * bw; g.fillStyle = "#ef4444";
     g.beginPath(); g.moveTo(x - 4, H - 1); g.lineTo(x + 4, H - 1); g.lineTo(x, H - 9); g.fill();
   });
-  const cx = (S.idx + 0.5) * bw;
+  psetUpdate();
+  const at = navList() ? navList().indexOf(S.idx) : S.idx; if (at < 0) return;
+  const cx = (at + 0.5) * bw;
   g.fillStyle = "#fff"; g.fillRect(cx - 1, 2, 2, H - 4);
   g.beginPath(); g.moveTo(cx - 5, 2); g.lineTo(cx + 5, 2); g.lineTo(cx, 8); g.fill();
   const lbl = "F" + curFrame().num; g.font = "600 11px Inter, sans-serif";
   const w = g.measureText(lbl).width; let lx = cx + 6; if (lx + w > W) lx = cx - w - 6;
   g.fillStyle = "#e9e5ff"; g.fillText(lbl, lx, 20);
 }
-function tlPick(e) { const r = tl.getBoundingClientRect(); goFrame(Math.floor((e.clientX - r.left) / r.width * S.frames.length)); }
+function tlPick(e) { const r = tl.getBoundingClientRect(); const L = navList(), n = L ? L.length : S.frames.length, k = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n))); goFrame(L ? L[k] : k); }
 
 // ============================================================================
 // SIDE PANEL
@@ -8298,10 +8395,10 @@ addEventListener("keydown", (e) => {
   if (k === "r" || k === "R") { toggleReviewed(); return; }
   if (map[k.toLowerCase()]) { if (S.mode === "review") { toast("Review mode — press the ✎ Edit button to use the tools"); return; } setTool(map[k.toLowerCase()]); return; }
   switch (k) {
-    case "ArrowRight": case "ArrowDown": case "PageDown": e.preventDefault(); goFrame(S.idx + (e.shiftKey ? 10 : 1)); break;
-    case "ArrowLeft": case "ArrowUp": case "PageUp": e.preventDefault(); goFrame(S.idx - (e.shiftKey ? 10 : 1)); break;
-    case "Home": goFrame(0); break;
-    case "End": goFrame(S.frames.length - 1); break;
+    case "ArrowRight": case "ArrowDown": case "PageDown": e.preventDefault(); navStep(e.shiftKey ? 10 : 1); break;
+    case "ArrowLeft": case "ArrowUp": case "PageUp": e.preventDefault(); navStep(e.shiftKey ? -10 : -1); break;
+    case "Home": navEnd(false); break;
+    case "End": navEnd(true); break;
     case "Tab": e.preventDefault(); S.hide = !S.hide; syncSideUI(); render(); break;
     case "k": case "K": togglePoints(); break;
     case "j": case "J": e.preventDefault(); $("gotoF").focus(); $("gotoF").select(); break;
@@ -8390,11 +8487,11 @@ function wire() {
   });
   $("expBack").onclick = closeExportMenu;
   document.addEventListener("click", (e) => { if (!e.target.closest("#expMenu") && !e.target.closest("#btnExport")) closeExportMenu(); });
-  chatInit(); initStats(); initReview2(); initPaint(); initPolish(); initPdfPreview();
+  chatInit(); initStats(); initReview2(); initPaint(); initPolish(); initPdfPreview(); initPdfSet();
   $("btnClose").onclick = askCloseCase;
   $("btnMode").onclick = () => setMode(S.mode === "review" ? "edit" : "review");
   $("btnPanel").onclick = () => toggleSheet(); $("bSheetClose").onclick = () => toggleSheet(false);
-  $("rbPrev").onclick = () => goFrame(S.idx - 1); $("rbNext").onclick = () => goFrame(S.idx + 1);
+  $("rbPrev").onclick = () => navStep(-1); $("rbNext").onclick = () => navStep(1);
   $("rbRev").onclick = toggleReviewed; $("rbMore").onclick = showFrameDetails;
   $("rbAll").onclick = markAllReviewed; $("bMarkAll").onclick = markAllReviewed;
   $("bCloseBackup").onclick = () => closeCase(true);
@@ -8508,7 +8605,7 @@ function wire() {
   tl.addEventListener("mousedown", (e) => { tlDown = true; tlPick(e); });
   addEventListener("mousemove", (e) => { if (tlDown) tlPick(e); });
   addEventListener("mouseup", () => { tlDown = false; });
-  $("bPrev").onclick = () => goFrame(S.idx - 1); $("bNext").onclick = () => goFrame(S.idx + 1);
+  $("bPrev").onclick = () => navStep(-1); $("bNext").onclick = () => navStep(1);
   $("gotoF").onkeydown = (e) => { if (e.key === "Enter") { gotoFrameNumber(e.target.value); e.target.blur(); } };
   $("bLast").onclick = goLastEdited;
   // review PDF
@@ -8580,7 +8677,7 @@ async function closeCase(backup) {
   if (S.split) setSplit(false);
   loopStop(); $("loopA").value = $("loopB").value = "";
   // reset the session
-  S.boolDone.clear();
+  S.boolDone.clear(); psetClose(true);
   Object.assign(S, { frames: [], idx: 0, sel: -1, undo: [], redo: [], clip: null, guides: {}, measures: {}, editOrder: [], lastPtr: -1,
     restored: null, imported: null, started: false, draw: null, drag: null, hover: null, scanId: "", folderName: "", caseName: "",
     dirHandle: null, dcmHandle: null, dcmPending: null });
