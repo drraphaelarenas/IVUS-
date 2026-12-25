@@ -335,6 +335,10 @@ body.phone #saveState.warn { display: inline-flex; }
 .msg-act button { background: none; border: 0; color: #b9b7e0; padding: 3px 5px; border-radius: 6px; cursor: pointer; } .msg-act button:hover { background: rgba(255,255,255,.12); color: #fff; }
 @media (hover: none) { .msg-act { opacity: .75; } .msg-act button { padding: 7px 9px; } }
 .chat-msg.editing { width: 92%; } .msg-edit textarea { width: 100%; box-sizing: border-box; resize: vertical; background: #0f0e28; color: #fff; border: 1px solid #6d5bd0; border-radius: 8px; padding: 7px 9px; font: 13px/1.4 Inter, sans-serif; } body.phone .msg-edit textarea { font-size: 16px; }
+#pdfDlg > .start-card { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; }
+.pdf-people { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .pdf-people input { width: 100%; box-sizing: border-box; }
+#pickBox { margin: 6px 0 10px; padding: 9px 10px; border: 1px solid #4c3fa0; border-radius: 10px; background: rgba(139,92,246,.08); } #pickRows { margin: 7px 0; max-height: 210px; overflow: auto; }
+.pick { display: flex !important; align-items: center; gap: 8px; padding: 4px 2px; cursor: pointer; } .pick i { width: 12px; height: 12px; border-radius: 3px; flex: none; } #bCopyCurve.on { background: rgba(139,92,246,.32); border-color: #a78bfa; color: #fff; }
 #bLoopFold { display: none; }
 body.phone #bLoopFold { display: inline-flex; } body.phone #dcmBody:not(.loop-open) .loop-box { display: none; }
 body.phone #dcmBox { height: 210px !important; }
@@ -717,7 +721,7 @@ em.tw { font-style: normal; }
     <div class="brand"><img src="" data-logo="1" alt="" /><div>IVUS PLATFORM</div></div>
     <div class="case" id="caseLbl" title="Click to rename this case" style="cursor:pointer"></div>
     <button class="btn sm hidden" id="btnReturn">↩ Back</button>
-    <div class="frameinfo"><span id="fLbl">—</span><span class="pill" id="fPos">—</span><span class="pill" id="fState">—</span></div>
+    <div class="frameinfo"><span id="fLbl">—</span><span class="pill" id="fState">—</span></div>
     <span id="saveState"></span>
     <span id="cloudState" class="hidden"></span><span id="cloudOthers" class="hidden"></span>
     <button class="btn sm" id="btnMode" title="Switch between Review (browse, check, mark reviewed) and Edit (all segmentation tools)">👁 Review</button>
@@ -818,9 +822,12 @@ em.tw { font-style: normal; }
           <div class="mini">Built edges reuse the neighbouring curves' points and are refined until they stay within this distance.</div>
         </div>
         <div class="card"><h4>Copy curves</h4>
-          <div class="row"><button class="btn sm" id="bCopy">Copy frame</button><button class="btn sm" id="bPastePrev">← Paste</button><button class="btn sm" id="bPasteNext">Paste →</button></div>
+          <div class="row"><button class="btn sm" id="bCopy" title="Copy every curve of this frame">Copy frame</button><button class="btn sm" id="bCopyCurve" title="Choose which curves to copy">Copy curve…</button></div>
+          <div id="pickBox" class="hidden"><div class="mini">Tick the curves here, or click them on the image.</div><div id="pickRows"></div><div class="row"><button class="btn sm ghost" id="pickAll">All</button><span class="sp grow"></span><button class="btn sm ghost" id="pickNo">Cancel</button><button class="btn sm primary" id="pickGo">Copy</button></div></div>
+          <div class="row"><button class="btn sm" id="bPastePrev" title="Takes all the curves of the previous frame to this one — no need to copy first">← Paste</button><button class="btn sm" id="bPasteHere" title="Paste what you copied onto this frame">Paste here</button><button class="btn sm" id="bPasteNext" title="Paste what you copied onto the next frame">Paste →</button></div>
           <div class="row"><span class="lbl">Paste to F</span><input type="number" id="pFrom" /><span class="lbl">–</span><input type="number" id="pTo" /><button class="btn sm" id="bPasteRange">Paste</button></div>
-          <div class="mini" id="clipInfo">Clipboard empty</div>
+          <div class="mini" id="clipInfo">Nothing copied yet</div>
+          <div class="mini">← Paste brings all the curves of the previous frame.</div>
         </div>
         </div>
       </div>
@@ -841,6 +848,7 @@ em.tw { font-style: normal; }
         <div class="card"><h4>Display</h4>
           <div class="row"><span class="lbl">Brightness</span><input type="range" id="dispB" min="0.4" max="2" step="0.05" value="1" class="grow" /></div>
           <div class="row"><span class="lbl">Contrast</span><input type="range" id="dispC" min="0.4" max="2.5" step="0.05" value="1" class="grow" /></div>
+          <div class="row"><span class="lbl">Curve width</span><input type="range" id="dispW" min="0.5" max="4" step="0.1" value="1.3" class="grow" /><span class="lbl" id="dispWv" style="min-width:40px;text-align:right">1.3 px</span></div>
           <div class="row"><label class="chk" title="Shows the frame 2× upscaled and sharpened, for a crisper view when zoomed in. Display only: curves, fills and exports use the original image."><input type="checkbox" id="dispEnh" /> ✨ Enhance image (2× upscale)</label><div class="grow"></div><button class="btn sm" id="dispReset" title="Brightness and contrast back to normal">Reset</button></div>
         </div>
       </div>
@@ -895,7 +903,7 @@ em.tw { font-style: normal; }
         <button data-exp="csv">CSV (.zip)<small>one file per class, Rhino CSV v1.3 format</small></button>
         <button data-exp="both">JSON + CSV<small>both in one .zip</small></button>
         <button data-exp="pkg">📦 Case package (.zip)<small>images, DICOM and curves, to open on another device</small></button>
-        <div class="menu-sep"></div><button data-exp="pdf">📄 Review PDF<small>frames with their segmentation</small></button>
+        <div class="menu-sep"></div><button data-exp="pdf">📄 Review PDF<small>frames + segmentation, dark or light pages</small></button>
         <button data-exp="stats">📊 Case statistics<small>frames &amp; % with Calcium, Fibrosis, Fibrolipid, Lipid — view, CSV or PDF</small></button>
         <button class="menu-cancel" data-exp="cancel">Cancel</button>
       </div>
@@ -1003,7 +1011,11 @@ em.tw { font-style: normal; }
       <select id="pdfAlpha"><option value="0.10">Very light (10%)</option><option value="0.16" selected>Light (16%)</option><option value="0.25">Medium (25%)</option><option value="0.38">Strong (38%)</option></select></div>
     <div class="field">Image quality
       <select id="pdfQ"><option value="std">Standard (smaller file)</option><option value="hi">High (larger file)</option></select></div>
+    <div class="field">Page style
+      <select id="pdfTheme"><option value="dark" selected>Dark (on screen)</option><option value="light">Light (for printing)</option></select></div>
   </div>
+  <div class="pdf-sub">People named on the PDF</div>
+  <div class="pdf-people"><div class="field">Segmented by<input type="text" id="pdfSeg" placeholder="Name of who traced the frames" /></div><div class="field">Reviewer<input type="text" id="pdfRev" placeholder="e.g. Dr. Chatzizisis" /></div></div>
   <div class="pdf-sub">Options</div>
   <div class="pdf-pics col">
     <label class="chk"><input type="checkbox" id="pdfReport" /> 📊 Add the report page first (tiles, pullback map, plaque components, research team)</label>
@@ -3325,26 +3337,24 @@ function pdfInfo() {
 function openPdfDialog() {
   if (!S.started) return;
   if (!$("pdfFrom").value) { $("pdfFrom").value = S.frames[0].num; $("pdfTo").value = S.frames[S.frames.length - 1].num; $("pdfWhich").value = "any"; }
+  pdfTeamFill();
   pdfInfo();
   $("pdfDlg").classList.remove("hidden");
 }
 
 // ---------- drawing a frame (image + curves) into a canvas ----------
 // mode: "raw" = image only · "lines" = traces only · "fill" = traces + colour fill (alpha)
-function drawFrameTo(g, f, img, size, mode, alpha = 0.16, clean = false) {   // clean: round image + frame number (camera screenshots)
+function drawFrameTo(g, f, img, size, mode, alpha = 0.16) {
   g.fillStyle = "#000"; g.fillRect(0, 0, size, size);
   const k = size / IMG;
-  if (!clean) { if (img) g.drawImage(img, 0, 0, IMG_W * k, IMG_H * k); }
-  else {
   if (img) {   // only the round IVUS field: the scanner's burned-in text in the corners is left out
     g.save(); g.beginPath(); g.arc(IMG_W * k / 2, IMG_H * k / 2, Math.min(IMG_W, IMG_H) * k * 0.485, 0, Math.PI * 2); g.clip();
-    g.drawImage(img, 0, 0, IMG_W * k, IMG_H * k); g.restore();
+    g.drawImage(img, 0, 0, IMG_W * k, IMG_H * k); g.restore(); drawTextPatch(g, f, 0, 0, IMG_W * k, IMG_H * k, img);
   }
   // the frame number, bottom right corner (outside the round image)
   g.save(); g.font = `600 ${Math.max(11, Math.round(size * 0.04))}px Inter, Helvetica, sans-serif`;
   g.fillStyle = "rgba(255,255,255,.9)"; g.textAlign = "right"; g.textBaseline = "bottom";
   g.fillText(`Frame ${f.num}`, size * 0.975, size * 0.975); g.restore();
-  }
   if (mode === "raw") { if (PDF_NOTES) drawNotesOn(g, f, p => [p[0] * k, p[1] * k], k); return; }
   g.lineJoin = "round";
   for (const c of DRAW_ORDER_CLASSES) {   // back to front: the layer drawn last shows its colour on shared borders
@@ -3389,11 +3399,21 @@ function platformFrameUrl(num) {
   const base = /^https?:$/.test(location.protocol) && !IN_FRAME ? location.origin + location.pathname : PLATFORM_URL;
   return base + "#open=" + encodeURIComponent(S.scanId) + "&f=" + num;
 }
+// v1.33: the review PDF is in dark mode — light colours of the page design are swapped for their dark counterparts
+const PDF_BG = "#0d0b24";
+const PDF_DARK_TEXT = { "#1f1d3a": "#ecebff", "#6b6a99": "#9a98c8", "#5b21b6": "#c4b5fd", "#4c1d95": "#ddd6fe", "#4b4a73": "#b9b7e0",
+  "#7c3aed": "#c4b5fd", "#b0b0c0": "#4f4d78", "#b45309": "#fbbf24", "#059669": "#34d399", "#dc2626": "#f87171", "#6d28d9": "#c4b5fd", "#065f46": "#a7f3d0" };
+const PDF_DARK_FILL = { "#ede9fe": "#2a2462", "#f4f4f7": "#18163a", "#f4f2ff": "#1b1846", "#e5e7eb": "#34335c", "#eeeef2": "#24224a",
+  "#d4d4dc": "#33325c", "#120f33": "#1a1550", "#d1fae5": "#0c3a30" };
+const PDF_DARK_STROKE = { "#d4d4dc": "#33325c", "#ddd6fe": "#3b3486", "#cfcfe0": "#4a4975", "#111111": "#f5f5ff", "#555577": "#8886b5", "#a78bfa": "#7c6bd6" };
+let PDF_THEME = "dark";   // "dark" (default) or "light" (for printing)
+const pdfDark = (map, c) => (PDF_THEME === "dark" && c && map[String(c).toLowerCase()]) || c;
 class PdfPage {
-  constructor() { this.ops = []; this.imgs = new Set(); this.links = []; }
-  text(x, y, t, size = 10, color = "#1f1d3a", bold = false) { this.ops.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${pdfRGB(color)} rg ${pdfNum(x)} ${pdfNum(y)} Td ${pdfStr(t)} Tj ET`); }
+  constructor() { this.ops = []; this.imgs = new Set(); this.links = []; if (PDF_THEME === "dark") this.rect(0, 0, 792, 612, PDF_BG); }
+  text(x, y, t, size = 10, color = "#1f1d3a", bold = false) { this.ops.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${pdfRGB(pdfDark(PDF_DARK_TEXT, color))} rg ${pdfNum(x)} ${pdfNum(y)} Td ${pdfStr(t)} Tj ET`); }
   rect(x, y, w, h, fill, stroke = null, lw = 1) {
     let o = "q ";
+    fill = pdfDark(PDF_DARK_FILL, fill); stroke = pdfDark(PDF_DARK_STROKE, stroke);
     if (fill) o += `${pdfRGB(fill)} rg `;
     if (stroke) o += `${pdfRGB(stroke)} RG ${pdfNum(lw)} w `;
     o += `${pdfNum(x)} ${pdfNum(y)} ${pdfNum(w)} ${pdfNum(h)} re ${fill && stroke ? "B" : fill ? "f" : "S"} Q`;
@@ -3423,7 +3443,7 @@ function buildPdf(pages, images, outline, title) {
   obj(F2, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
   if (outline.length) obj(OUT, `<< /Type /Outlines /First ${outline[0].obj} 0 R /Last ${outline[outline.length - 1].obj} 0 R /Count ${outline.length} >>`);
   else obj(OUT, "<< /Type /Outlines /Count 0 >>");
-  obj(INFO, `<< /Title ${pdfStr(title)} /Author ${pdfStr("IVUS Platform - Created by Raphael Arenas Pecora, MD")} /Creator ${pdfStr("IVUS Platform")} >>`);
+  obj(INFO, `<< /Title ${pdfStr(title)} /Author ${pdfStr("IVUS Platform - Developed by Raphael Arenas Pecora, MD")} /Creator ${pdfStr("IVUS Platform")} >>`);
   for (const im of images) {
     offs[im.obj] = pos;
     pushS(`${im.obj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`);
@@ -3448,7 +3468,39 @@ function buildPdf(pages, images, outline, title) {
 }
 
 // ---------- the review document ----------
+const fitText = (t, fs, w, min = 6.5) => { while (fs > min && textW(t, fs, true) > w) fs -= 0.5; return fs; };
+// two cards under the pictures: who segmented the frame (violet) and who reviews it (green)
+function pdfWho(p, who, x0) {
+  const C = { seg: { main: "#6d28d9", fill: "#ede9fe" }, rev: { main: "#059669", fill: "#d1fae5" } }, w = (792 - 2 * x0 - 16) / 2, y = 52;
+  who.forEach(([lbl, name, k], n) => {
+    const c = C[k], x = x0 + n * (w + 16); name = name || "not recorded";
+    p.rect(x, y, w, 38, c.fill); p.rect(x, y, 4, 38, c.main);
+    p.text(x + 16, y + 24, lbl, 7, c.main, true); p.text(x + 16, y + 9, name, fitText(name, 13, w - 28), "#1f1d3a", true);
+  });
+}
+// the people named on the PDF: from the case (who edited most frames, the case's reviewer) unless typed in the PDF window
+const pdfTeamKey = () => "ivusplatform_pdfteam_" + S.scanId;
+function pdfTeamAuto() {
+  const n = {}; for (const f of S.frames) if (f.edited && f.editedBy) n[f.editedBy] = (n[f.editedBy] || 0) + 1;
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  return { seg: top ? top[0] : "", rev: S.reviewer && S.reviewer !== "unspecified" ? S.reviewer : "" };
+}
+function pdfTeamFill() {
+  let sv = {}; try { sv = JSON.parse(LS.get(pdfTeamKey(), "{}")) || {}; } catch (e) {}
+  const a = pdfTeamAuto(); $("pdfSeg").value = sv.seg || a.seg; $("pdfRev").value = sv.rev || a.rev;
+}
+function pdfTeam() {
+  const a = pdfTeamAuto(), seg = $("pdfSeg").value.trim(), rev = $("pdfRev").value.trim();
+  return { seg, rev, segSet: !!seg && seg !== a.seg, revSet: !!rev && rev !== a.rev };
+}
+function pdfTeamSave() { const t = pdfTeam(); LS.set(pdfTeamKey(), JSON.stringify({ seg: t.segSet ? t.seg : "", rev: t.revSet ? t.rev : "" })); }
+function pdfPerson(p, x, y, w, label, name, fill, bar, ink) {   // a highlighted name
+  name = name || "not recorded"; let fs = 11; while (fs > 7 && textW(name, fs, true) > w - 18) fs -= 0.5;
+  p.rect(x, y, w, 26, fill); p.rect(x, y, 3, 26, bar);
+  p.text(x + 10, y + 16.5, label, 6.5, bar, true); p.text(x + 10, y + 5.5, name, fs, ink, true);
+}
 async function makeReviewPdf() {
+  pdfTeamSave(); await findBurnedText();   // the scanner text map must be ready
   const frames = pdfFramesSelected();
   if (!frames.length) return;
   const pics = pdfPics(), hi = $("pdfQ").value === "hi", alpha = parseFloat($("pdfAlpha").value) || 0.16;
@@ -3460,6 +3512,7 @@ async function makeReviewPdf() {
   const images = [], pages = [], outline = [];
   let imgId = 0;
   const fA = frames[0].num, fB = frames[frames.length - 1].num, listed = pdfMode === "list";
+  PDF_THEME = $("pdfTheme").value === "light" ? "light" : "dark";   // page style must be known before the pages exist
   const framePages = frames.map(() => new PdfPage());
   const withReport = $("pdfReport").checked;   // optional page 1: the review report
   PDF_NOTES = $("pdfNotes").checked;            // reviewers' drawing notes on the pictures
@@ -3472,7 +3525,7 @@ async function makeReviewPdf() {
     p.text(166, 587, "CDCI Simulations", 9, "#c4b5fd");
     p.text(290, 587, title, 12, "#ffffff", true);
     if (sub) p.text(756 - textW(sub, 9), 587, sub, 9, "#c4b5fd");
-    p.text(36, 18, "Created with IVUS Platform · Created by Raphael Arenas Pecora, MD", 7.5, muted);
+    p.text(36, 16, (p.foot ? p.foot + " · " : "") + "Created with IVUS Platform · Developed by Raphael Arenas Pecora, MD", 7.5, muted);
   };
   const legend = (p, x, y) => {
     for (const c of CLASSES) {
@@ -3490,6 +3543,7 @@ async function makeReviewPdf() {
       if (im) URL.revokeObjectURL(im.src);
       // ---- frame page ----
       const p = framePages[i], status = f.reviewed ? "reviewed" : f.edited ? "edited" : "original";
+      p.foot = `Pixel size ${S.mmpp} mm · exported ${new Date().toLocaleString()}`;
       header(p, `Frame F${f.num}`, `${S.caseName} · page ${i + 1} of ${frames.length} (F${fA}–F${fB})`);
       // navigation links
       const nav = [...(withReport ? [["‹ Report", reportPage]] : []), ["‹ Previous", framePages[i - 1]], ["Next ›", framePages[i + 1]]];
@@ -3507,31 +3561,19 @@ async function makeReviewPdf() {
       const oLbl = "Open F" + f.num + " in IVUS Platform", ow = textW(oLbl, 9, true) + 16, ox = stX - 14 - ow;
       p.rect(ox, 548, ow, 16, "#5b21b6", "#4c1d95", 0.6); p.text(ox + 8, 553, oLbl, 9, "#ffffff", true);
       p.uri(ox, 548, ow, 16, platformFrameUrl(f.num));
-      p.text(nx + 10, 553, `Image ${f.name}`, 8.5, muted);
       // images
-      const LBL = { raw: "Image", lines: "Traces", fill: "Traces + colour" };
-      const n = shots.length, size = n === 1 ? 350 : n === 2 ? 350 : 230, gap = n === 3 ? 15 : 20;
-      const x0 = 36 + (720 - (n * size + (n - 1) * gap)) / 2, y0 = n === 3 ? 215 : 172;
-      shots.forEach((sh, j) => { const x = x0 + j * (size + gap); p.image(sh, x, y0, size, size); p.text(x, y0 + size + 5, LBL[sh.mode], 9, muted, true); });
-      // measurements
-      const area = (id) => f.curves[id].reduce((s, lp) => s + loopAreaMm2(lp), 0);
-      const lum = area("lumen"), eem = area("eem");
-      const rows = [["Lumen area", lum ? lum.toFixed(2) + " mm²" : "—"], ["EEM area", eem ? eem.toFixed(2) + " mm²" : "—"],
-        ["Plaque burden", lum && eem ? ((eem - lum) / eem * 100).toFixed(1) + " %" : "—"]];
-      for (const id of PLAQUE_IDS) { const a = area(id); if (a) rows.push([clsMeta(id).label + ` (${f.curves[id].length})`, a.toFixed(3) + " mm²"]); }
-      let col = 0, ry = 150;
-      rows.forEach((r, k) => {
-        const cx = 36 + col * 185;
-        p.text(cx, ry, r[0], 8.5, muted); p.text(cx + 95, ry, r[1], 8.5, ink, true);
-        if (k % 4 === 3) { col++; ry = 150; } else ry -= 13;
-      });
-      if (f.note) p.text(36, 92, "Note: " + f.note.slice(0, 140), 8.5, ink);
+      const n = shots.length, size = n < 3 ? 350 : 230, gap = n === 3 ? 15 : 20;
+      const x0 = 36 + (720 - (n * size + (n - 1) * gap)) / 2, y0 = Math.round(540 - 30 - size);   // under the buttons; the legend and notes follow right below
+      shots.forEach((sh, j) => { const x = x0 + j * (size + gap); p.image(sh, x, y0, size, size); });
+      const ly = y0 - 20, lx = 36; legend(p, lx, ly);
+      const team = pdfTeam(), who = [["SEGMENTED BY", (f.edited && !team.segSet && f.editedBy) || team.seg, "seg"], [f.reviewed ? "REVIEWED BY" : "REVIEWER", (f.reviewed && !team.revSet && f.reviewedBy) || team.rev, "rev"]];
+      pdfWho(p, who, lx);
+      if (f.note) p.text(lx, ly - 18, "Note: " + f.note.slice(0, 140), 8.5, ink);
       if (PDF_NOTES && f.notes && f.notes.length) {
         const st = f.noteState || {}, by = [...new Set(f.notes.map(n => n.by).filter(Boolean))].join(", ");
-        p.text(36, f.note ? 80 : 92, `Drawing notes: ${f.notes.length}${by ? " by " + by : ""}${st.open ? " · to correct" : st.doneBy ? " · observation done by " + st.doneBy : ""}` + (f.notes.some(n => n.text) ? " · " + f.notes.filter(n => n.text).map(n => "'" + n.text + "'").join("  ").slice(0, 110) : ""), 8.5, "#7c3aed");
+        p.text(lx, f.note ? ly - 30 : ly - 18, `Drawing notes: ${f.notes.length}${by ? " by " + by : ""}${st.open ? " · to correct" : st.doneBy ? " · observation done by " + st.doneBy : ""}` + (f.notes.some(n => n.text) ? " · " + f.notes.filter(n => n.text).map(n => "'" + n.text + "'").join("  ").slice(0, 110) : ""), 8.5, "#7c3aed");
       }
-      legend(p, 36, 64);
-      p.text(36, 44, `Pixel size ${S.mmpp} mm · reviewer ${S.reviewer || "—"} · exported ${new Date().toLocaleString()}`, 7.5, muted);
+
       outline.push({ title: `F${f.num}` + (f.edited ? " · edited" : "") + (f.reviewed ? " · reviewed" : ""), page: p });
     }
     if (withReport) { drawReportPage(reportPage, frames, pages.length, header); outline.unshift({ title: "Report", page: reportPage }); }
@@ -3541,7 +3583,7 @@ async function makeReviewPdf() {
     toast(`Review PDF: ${frames.length} frames (${(blob.size / 1048576).toFixed(1)} MB)`, 4000);
   } catch (err) {
     $("pdfInfo").innerHTML = `<span style="color:#f87171">PDF failed: ${err.message}</span>`;
-  } finally { $("pdfGo").disabled = false; PDF_NOTES = false; }
+  } finally { $("pdfGo").disabled = false; PDF_NOTES = false; PDF_THEME = "dark"; }
 }
 
 // ---------- page 1: the review report ----------
@@ -3610,15 +3652,18 @@ function drawReportPage(p, frames, nPages, header) {
   });
   // research team — task assignments
   pdfHeading(p, 210, "RESEARCH TEAM — Task assignments", TW);
-  const seg = {}, rev = {};
+  const seg = {}, rev = {}, team = pdfTeam();
   for (const f of all) {
-    if (segd(f)) { const k = f.edited ? (f.editedBy || "not recorded") : "imported tracings"; seg[k] = (seg[k] || 0) + 1; }
-    if (f.reviewed) { const k = f.reviewedBy || "not recorded"; rev[k] = (rev[k] || 0) + 1; }
+    if (segd(f)) { const k = team.segSet ? team.seg : (f.edited && f.editedBy) || team.seg || (f.edited ? "not recorded" : "imported tracings"); seg[k] = (seg[k] || 0) + 1; }
+    if (f.reviewed) { const k = team.revSet ? team.rev : f.reviewedBy || team.rev || "not recorded"; rev[k] = (rev[k] || 0) + 1; }
   }
   const list = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n} frame${n === 1 ? "" : "s"})`).join(", ") || "—";
   const last = all.reduce((m, f) => { const t = Math.max(f.editedAt || 0, f.reviewedAt || 0); return t > m.t ? { t, by: f.reviewedAt >= (f.editedAt || 0) ? f.reviewedBy : f.editedBy } : m; }, { t: 0, by: "" });
   let ty = 190;
-  for (const [lbl, txt] of [["Segmented by ", list(seg)], ["Reviewed by ", list(rev)], ["Last change ", last.t ? new Date(last.t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + (last.by ? " · " + last.by : "") : "—"]]) {
+  pdfPerson(p, 36, ty - 18, (TW - 14) / 2, "SEGMENTED BY", list(seg) === "—" ? team.seg : list(seg), "#ede9fe", "#7c3aed", "#4c1d95");
+  pdfPerson(p, 36 + (TW + 14) / 2, ty - 18, (TW - 14) / 2, Object.keys(rev).length ? "REVIEWED BY" : "REVIEWER", Object.keys(rev).length ? list(rev) : (team.rev ? team.rev + " (no frames marked reviewed yet)" : ""), "#d1fae5", "#059669", "#065f46");
+  ty -= 38;
+  for (const [lbl, txt] of [["Last change ", last.t ? new Date(last.t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + (last.by ? " · " + last.by : "") : "—"]]) {
     p.text(36, ty, lbl, 9.5, ink, true);
     const lines = pdfWrap(txt, 9.5, TW - textW(lbl, 9.5, true), false);
     lines.forEach((ln, j) => p.text(36 + (j ? 0 : textW(lbl, 9.5, true)), ty - j * 13, ln, 9.5, ink));
@@ -4564,7 +4609,7 @@ function statsPDF() {
   }
   p.text(36, y - 40, "A frame counts once for a component when at least one closed tracing of that component is in the frame.", 8.5, muted);
   p.text(36, y - 53, "Guidewire, wall (EEM), lumen, intima and calcium shadow are not counted as plaque components.", 8.5, muted);
-  p.text(36, 18, "Created with IVUS Platform · Created by Raphael Arenas Pecora, MD", 7.5, muted);
+  p.text(36, 18, "Created with IVUS Platform · Developed by Raphael Arenas Pecora, MD", 7.5, muted);
   download(`${safeName(name)}_Case_statistics_${stamp()}.pdf`, buildPdf([p], [], [], `IVUS Platform case statistics - ${name}`));
 }
 async function statsCopy() {
@@ -5249,7 +5294,7 @@ function drawCmpRef() {
   const g = rc.getContext("2d"), f = curFrame(), s = CMP.snap.get(S.idx) || cmpSnapOf(f), v = S.view;
   const ox = (w - CW) / 2, oy = (h - CH) / 2;
   g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = "#000"; g.fillRect(0, 0, w, h);
-  if (f.img && f.img.complete) { g.save(); g.imageSmoothingEnabled = S.disp.enh ? true : v.s < 3; g.imageSmoothingQuality = "high"; drawRoundImage(g, displayImage(f), v.x + ox, v.y + oy, IMG_W * v.s, IMG_H * v.s); g.restore(); }
+  if (f.img && f.img.complete) { g.save(); g.imageSmoothingEnabled = S.disp.enh ? true : v.s < 3; g.imageSmoothingQuality = "high"; drawRoundImage(g, displayImage(f), v.x + ox, v.y + oy, IMG_W * v.s, IMG_H * v.s); g.restore(); drawTextPatch(g, f, v.x + ox, v.y + oy, IMG_W * v.s, IMG_H * v.s); }
   if (S.hide) return;
   g.lineJoin = "round";
   for (const c of DRAW_ORDER_CLASSES) {
@@ -5260,7 +5305,7 @@ function drawCmpRef() {
       g.beginPath(); dense.forEach((p, i) => { const x = p[0] * v.s + v.x + ox, y = p[1] * v.s + v.y + oy; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath();
       if (S.fill && !["lumen", "eem"].includes(c.id)) { g.fillStyle = hexA(c.color, 0.22); g.fill(); }
       else if (S.fill && c.id === "lumen") { g.fillStyle = hexA(c.color, 0.07); g.fill(); }
-      g.lineWidth = 1.8; g.strokeStyle = c.color; g.stroke();
+      g.lineWidth = S.disp.w; g.strokeStyle = c.color; g.stroke();
     }
   }
   $("cmpEditLbl").style.left = S.splitV ? "12px" : (pane.offsetLeft + pane.offsetWidth + 14) + "px";
@@ -5712,11 +5757,12 @@ function drawRoundImage(g, im, x, y, w, h) {
   if (Math.abs(w / h - 1) < 0.02) { g.beginPath(); g.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.485, 0, Math.PI * 2); g.clip(); }
   g.drawImage(im, x, y, w, h); g.restore();
 }
-function drawFrameNumber(g, f, x, y, s) {   // bottom right corner of the image, outside the circle
+function drawFrameNumber(g, f, x, y, s) {   // once: current / last frame. Bottom right of the image; stays in view when zoomed in
   if (!f) return;
-  g.save(); g.textAlign = "right"; g.textBaseline = "bottom"; g.fillStyle = "rgba(255,255,255,.85)";
-  g.font = `600 ${Math.max(11, Math.min(26, s * 0.026))}px Inter, Helvetica, sans-serif`;
-  g.fillText(`Frame ${f.num} · ${S.frames.indexOf(f) + 1}/${S.frames.length}`, x + s * 0.99, y + s * 0.985); g.restore();
+  const bar = $("reviewBar"), hid = isPhone() && bar && bar.offsetParent ? bar.offsetHeight + 14 : 0;
+  g.save(); g.textAlign = "right"; g.textBaseline = "bottom"; g.fillStyle = "rgba(255,255,255,.85)"; g.shadowColor = "#000"; g.shadowBlur = 4;
+  g.font = `600 ${Math.max(11, Math.min(18, s * 0.026))}px Inter, Helvetica, sans-serif`;
+  g.fillText(`Frame ${f.num}/${S.frames[S.frames.length - 1].num}`, Math.min(x + s * 0.99, CW - 14), Math.min(y + s * 0.985, CH - 12 - hid)); g.restore();
 }
 
 // ---------- side panel: only what is needed ----------
@@ -5785,6 +5831,81 @@ function initPolish() {
   $("updGo").onclick = reloadToNew; $("updLater").onclick = () => $("updBar").classList.add("hidden");
   setTimeout(checkVersion, 4000); setInterval(checkVersion, 5 * 60000);
   document.addEventListener("visibilitychange", checkVersion);
+}
+
+// ============================================================================
+// IVUS Platform v1.36 — removes the scanner's burned-in text that reaches into the round image,
+// and the frame number shown once. Display only: files, exports and the edge tools keep the original pixels.
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+// Burned-in text sits on exactly the same pixels in every frame of a case; tissue does not. So: pixels near the rim
+// that stay bright through the whole case are text. They are repainted from the image right around them.
+const TXT = { scan: null, w: 0, h: 0, idx: null, grid: null, patch: new Map(), busy: false };
+async function findBurnedText() {
+  const id = S.scanId, fr = S.frames;
+  if (TXT.busy || TXT.scan === id || fr.length < 8) return;
+  TXT.busy = true;
+  try {
+    const N = Math.min(24, fr.length), stack = []; let w = 0, h = 0;
+    for (let i = 0; i < N; i++) {
+      const f = fr[Math.round(i * (fr.length - 1) / (N - 1))];
+      await ensureImage(f).catch(() => null);
+      if (!S.started || S.scanId !== id) return;
+      if (!f.img) continue;
+      const iw = f.img.naturalWidth, ih = f.img.naturalHeight; if (!w) { w = iw; h = ih; } if (iw !== w || ih !== h) continue;
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(f.img, 0, 0);
+      const px = g.getImageData(0, 0, w, h).data, l = new Uint8Array(w * h);
+      for (let k = 0, j = 0; k < l.length; k++, j += 4) l[k] = (px[j] * 77 + px[j + 1] * 150 + px[j + 2] * 29) >> 8;
+      stack.push(l);
+      await new Promise(r => setTimeout(r, 0));   // keeps the platform responsive
+    }
+    TXT.scan = id; TXT.idx = null; TXT.patch.clear(); TXT.w = w; TXT.h = h;
+    if (stack.length < 8 || Math.abs(w / h - 1) > 0.02) return;
+    // the 20th percentile through the case: high only where a pixel is bright in nearly every frame
+    const n = stack.length, q = Math.floor(n * 0.2), low = new Uint8Array(w * h), v = new Uint8Array(n), R = Math.min(w, h) / 2;
+    const rad = (x, y) => Math.hypot(x + 0.5 - w / 2, y + 0.5 - h / 2) / R;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (rad(x, y) < 0.72) continue; const k = y * w + x; for (let i = 0; i < n; i++) v[i] = stack[i][k]; v.sort(); low[k] = v[q]; }
+    // letters: small groups that contain clearly bright pixels; a large bright structure is left alone
+    const seen = new Uint8Array(w * h), mask = new Uint8Array(w * h), big = w * 0.09;
+    for (let s = 0; s < low.length; s++) {
+      if (low[s] < 105 || seen[s]) continue;
+      const st = [s], comp = []; seen[s] = 1; let x0 = w, x1 = 0, y0 = h, y1 = 0;
+      while (st.length) {
+        const k = st.pop(), x = k % w, y = (k / w) | 0; comp.push(k); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy, m = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && !seen[m] && low[m] >= 55) { seen[m] = 1; st.push(m); } }
+      }
+      if (x1 - x0 < big && y1 - y0 < big) for (const k of comp) { const x = k % w, y = (k / w) | 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h) mask[Y * w + X] = 1; } }
+    }
+    const idx = []; for (let k = 0; k < mask.length; k++) if (mask[k] && rad(k % w, (k / w) | 0) < 0.99) idx.push(k);
+    TXT.idx = idx.length ? idx : null; TXT.grid = mask;
+    if (idx.length) render();
+  } finally { TXT.busy = false; }
+}
+// a transparent layer holding only the repainted pixels of one frame
+function textPatch(f, src) {   // src: the picture to clean when it is not the one on screen (PDF, camera) — original brightness
+  const im0 = src || (f && f.img);
+  if (!TXT.idx || TXT.scan !== S.scanId || !f || !im0 || im0.naturalWidth !== TXT.w || im0.naturalHeight !== TXT.h) return null;
+  const plain = !!src, key = f.num + "|" + (plain ? "1|1" : S.disp.b + "|" + S.disp.c); let c = TXT.patch.get(key); if (c) return c;
+  const w = TXT.w, h = TXT.h; c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im0, 0, 0);
+  const im = g.getImageData(0, 0, w, h), px = im.data, out = g.createImageData(w, h), o = out.data;
+  const b = plain ? 1 : S.disp.b, ct = plain ? 1 : S.disp.c, lut = (v) => (b === 1 && ct === 1) ? v : ((v / 255 * b - 0.5) * ct + 0.5) * 255;
+  for (const k of TXT.idx) {   // sampled from clean pixels around: keeps the grain of the image instead of a black stain
+    const x = k % w, y = (k / w) | 0; let s = 0, n = 0;
+    for (let r = 3; r <= 14 && n < 10; r += 2) for (let a = 0; a < 12; a++) {
+      const X = Math.round(x + r * Math.cos(a * 0.5236)), Y = Math.round(y + r * Math.sin(a * 0.5236)), m = Y * w + X;
+      if (X < 0 || Y < 0 || X >= w || Y >= h || TXT.grid[m]) continue; s += px[m * 4]; n++;
+    }
+    const v = lut(n ? s / n : 0); o[k * 4] = o[k * 4 + 1] = o[k * 4 + 2] = v; o[k * 4 + 3] = 255;
+  }
+  g.putImageData(out, 0, 0);
+  if (TXT.patch.size > 40) TXT.patch.delete(TXT.patch.keys().next().value);
+  TXT.patch.set(key, c); return c;
+}
+function drawTextPatch(g, f, x, y, w, h, src) {
+  const c = textPatch(f, src); if (!c) return;
+  g.save(); g.beginPath(); g.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.486, 0, Math.PI * 2); g.clip(); g.drawImage(c, x, y, w, h); g.restore();
 }
 
 // ============================================================================
@@ -5937,7 +6058,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.35", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.36", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -6389,6 +6510,7 @@ function startApp() {
   if (!fromLib && cloudOn()) setTimeout(cloudUploadCurrent, 1500);   // v1.32: new cases are always shared with the lab   // new case: share it with the lab
   else if (fromLib && cloudOn() && !CLOUD.id) libGet().then(l => { const e = l.find(x => x.scanId === S.scanId); if (e && e.cloudId && S.scanId === e.scanId) cloudLink(e.cloudId); });
   if (dcm.meta && !isPhone()) { $("dicomCard").classList.remove("collapsed"); renderDicom(); }   // on the phone the DICOM stays folded until it is opened
+  setTimeout(findBurnedText, 600);
   toast("Welcome to IVUS Platform — press ? for keys");
 }
 
@@ -6694,7 +6816,7 @@ function goFrame(i) {
   const f = curFrame();
   ensureImage(f);
   if (CMP.on) setTimeout(cmpOnFrame, 0);
-  setTimeout(ptOnFrame, 0);
+  setTimeout(ptOnFrame, 0); pickStop();
   for (const d of [1, -1, 2, 3]) { const g = S.frames[i + d]; if (g) ensureImage(g); }
   $("frameNote").value = f.note || "";
   updateInfo(); render(); renderTimeline(); renderDicom(); chatOnFrame();
@@ -6702,7 +6824,6 @@ function goFrame(i) {
 function updateInfo() {
   const f = curFrame();
   $("fLbl").textContent = "F" + f.num;
-  $("fPos").textContent = (S.idx + 1) + " / " + S.frames.length;
   const st = $("fState");
   st.textContent = notesOpen(f) ? `🖌 ${notesOf(f).length} to fix` : "🚩 flagged";
   st.classList.toggle("hidden", !notesOpen(f) && !(f.flag && f.flag.open));   // shown only when the frame needs correcting
@@ -6839,6 +6960,7 @@ function render() {
   if (f.img && f.img.complete) {
     g.save(); g.imageSmoothingEnabled = S.disp.enh ? true : v.s < 3; g.imageSmoothingQuality = "high";
     drawRoundImage(g, displayImage(f), v.x, v.y, IMG_W * v.s, IMG_H * v.s); g.restore();
+    drawTextPatch(g, f, v.x, v.y, IMG_W * v.s, IMG_H * v.s);
     drawFrameNumber(g, f, v.x, v.y, IMG_W * v.s);
   } else { g.fillStyle = "#555"; g.font = "13px sans-serif"; g.fillText("Loading " + f.name + " …", 20, 30); }
   if (!S.hide) {
@@ -6857,29 +6979,32 @@ function render() {
         if (S.fill && !["lumen", "eem"].includes(c.id)) { g.fillStyle = hexA(c.color, 0.22); g.fill(); }
         else if (S.fill && c.id === "lumen") { g.fillStyle = hexA(c.color, 0.07); g.fill(); }
         const sel = isAct && k === S.sel;
-        g.lineWidth = sel ? 2.6 : isAct ? 1.9 : 1.3;
-        g.strokeStyle = hexA(c.color, isAct ? 1 : 0.85);
-        if (sel) { g.shadowColor = c.color; g.shadowBlur = 8; }
-        g.stroke(); g.shadowBlur = 0;
+        const pk = PICK.on && !PICK.set.has(c.id + ":" + k);   // choosing curves to copy: the others fade
+        g.lineWidth = S.disp.w; g.strokeStyle = hexA(c.color, pk ? 0.28 : sel || isAct ? 1 : 0.85); g.stroke();   // same width selected or not
       });
     }
     // the active curve's points on top of everything (hidden with the "Points" button; the one under the mouse still shows)
     const c = clsMeta(S.active), loops = S.visible[S.active] ? f.curves[S.active] : [];
     {
-      if (S.tool === "edit") {
+      if (S.tool === "edit" && !PICK.on) {
         if (S.sel >= 0 && loops[S.sel]) {   // re-draw the selected curve's line so it stays visible where others overlap it
-          pathDense(g, evalClosedCatmullRom(loops[S.sel], 14)); g.lineWidth = 2.6; g.strokeStyle = c.color; g.shadowColor = c.color; g.shadowBlur = 8; g.stroke(); g.shadowBlur = 0;
+          pathDense(g, evalClosedCatmullRom(loops[S.sel], 14)); g.lineWidth = S.disp.w; g.strokeStyle = c.color; g.stroke();
         }
         loops.forEach((lp, k) => {
           if (S.sel >= 0 && k !== S.sel && loops.length > 1) return;
+          // built curves have a point every few pixels: then only the points near the pointer show, so the line stays readable
+          let len = 0; for (let i = 0; i < lp.length; i++) { const p = lp[i], n = lp[(i + 1) % lp.length]; len += Math.hypot(n[0] - p[0], n[1] - p[1]); }
+          const dense = len * v.s / lp.length < 22, near = S.touchInput || isPhone() ? null : S.mouse || [-1e9, -1e9];
           for (let i = 0; i < lp.length; i++) {
             const hov = S.hover && S.hover.loop === k && S.hover.pt === i;
             if (!S.showPts && !hov) continue;
             const q = toScr(lp[i]);
-            g.fillStyle = hov ? "#fff" : "#0b0c1d"; g.strokeStyle = c.color; g.lineWidth = 1.5;
+            if (dense && !hov && near && Math.hypot(q[0] - near[0], q[1] - near[1]) > 46) continue;
+            const r = hov ? 4 : dense ? 2 : 2.8;
+            g.fillStyle = hov ? "#fff" : dense ? c.color : "#0b0c1d"; g.strokeStyle = c.color; g.lineWidth = 1.2;
             g.beginPath();
-            if (lp[i][2]) g.rect(q[0] - 3.5, q[1] - 3.5, 7, 7); else g.arc(q[0], q[1], hov ? 4.5 : 3.4, 0, Math.PI * 2);
-            g.fill(); g.stroke();
+            if (lp[i][2]) g.rect(q[0] - r, q[1] - r, 2 * r, 2 * r); else g.arc(q[0], q[1], r, 0, Math.PI * 2);
+            g.fill(); if (hov || !dense) g.stroke();
           }
         });
       }
@@ -7139,6 +7264,7 @@ cv.addEventListener("mousedown", async (e) => {
   const [sx, sy] = evtPt(e), ip = toImg(sx, sy), f = curFrame();
   cv.focus();
   if (e.button === 1 || spaceDown || S.tool === "pan" || S.tool === "review" || (e.button === 0 && e.altKey)) { S.drag = { kind: "pan", sx, sy, vx: S.view.x, vy: S.view.y }; cv.style.cursor = "grabbing"; e.preventDefault(); return; }
+  if (PICK.on && e.button === 0) { pickAt(sx, sy); return; }
   // image-fill armed actions
   if (imf.arm && e.button === 0) {
     const what = imf.arm; imf.arm = null; banner(null); setTool(S.tool);
@@ -7410,21 +7536,70 @@ async function imfFillAction(all, onlyAt = null) {
   invalidate(); updateInfo(); renderTimeline(); render();
   toast(`Image fill → ${lbl}: ${r.nL} curve(s) on ${r.nF} frame(s)`);
 }
+// ---------- copy / paste ----------
+const PICK = { on: false, set: new Set() };   // choosing single curves to copy; "class:index"
+function clipText() { return S.clip ? `Copied: F${S.clip.from} · ${S.clip.part ? S.clip.names : "whole frame"} (${CLASSES.reduce((s, c) => s + S.clip.curves[c.id].length, 0)} curves)` : "Nothing copied yet"; }
 function copyFrame() {
-  S.clip = { from: curFrame().num, curves: clone(curFrame().curves) };
+  if (PICK.on) { copyPicked(); return; }
+  S.clip = { from: curFrame().num, curves: clone(curFrame().curves), part: false };
   const n = CLASSES.reduce((s, c) => s + S.clip.curves[c.id].length, 0);
-  $("clipInfo").textContent = `Clipboard: F${S.clip.from} · ${n} curve(s)`;
+  $("clipInfo").textContent = clipText();
   toast(`Copied ${n} curve(s) from F${S.clip.from}`);
 }
-function pasteTo(indices) {
-  if (!S.clip) { toast("Copy a frame first (Ctrl+C)"); return; }
+// copied curves onto one frame: a whole frame replaces what is there; chosen curves are added (one Lumen and one Wall per frame, so those replace)
+function putCurves(f, clip) {
+  if (!clip.part) { f.curves = clone(clip.curves); return; }
+  for (const c of CLASSES) {
+    const add = clip.curves[c.id]; if (!add.length) continue;
+    if (c.single) f.curves[c.id] = clone(add);
+    else { const have = new Set(f.curves[c.id].map(l => JSON.stringify(l))); for (const l of add) if (!have.has(JSON.stringify(l))) f.curves[c.id].push(clone(l)); }
+  }
+}
+function pasteTo(indices, clip = S.clip) {
+  if (!clip) { toast("Copy a frame or a curve first"); return; }
   indices = indices.filter(i => i >= 0 && i < S.frames.length);
   if (!indices.length) return;
+  pickStop();
   pushUndo(indices.length > 1 || indices[0] !== S.idx);
-  for (const i of indices) { const f = S.frames[i]; f.curves = clone(S.clip.curves); markEdited(f, CLASSES.filter(c => f.curves[c.id].length).map(c => c.id), true); }
-  invalidate(); updateInfo(); renderTimeline();
+  for (const i of indices) { const f = S.frames[i]; putCurves(f, clip); markEdited(f, CLASSES.filter(c => clip.curves[c.id].length).map(c => c.id), true); }
+  S.sel = -1; invalidate(); updateInfo(); renderTimeline();
   if (indices.length === 1) goFrame(indices[0]); else render();
-  toast(`Pasted F${S.clip.from} → ${indices.length} frame(s)`);
+  toast(`Pasted F${clip.from} → ${indices.length > 1 ? indices.length + " frames" : "F" + S.frames[indices[0]].num} · ${/Mac|iP/.test(navigator.platform) ? "⌘" : "Ctrl+"}Z to undo`);
+}
+function pasteFromPrevious() {   // one click: every curve of the previous frame onto this one
+  const p = S.frames[S.idx - 1];
+  if (!p) { toast("This is the first frame"); return; }
+  if (!CLASSES.some(c => p.curves[c.id].length)) { toast(`F${p.num} has no curves`); return; }
+  pasteTo([S.idx], { from: p.num, curves: p.curves, part: false });
+}
+function pickStart() {
+  const f = curFrame(); if (!CLASSES.some(c => f.curves[c.id].length)) { toast("This frame has no curves to copy"); return; }
+  const pre = S.sel >= 0 && f.curves[S.active][S.sel] ? S.active + ":" + S.sel : "";
+  setTool("edit"); PICK.on = true; PICK.set = new Set(pre ? [pre] : []); pickList(); render();
+}
+function pickStop() { if (!PICK.on) return; PICK.on = false; PICK.set.clear(); $("pickBox").classList.add("hidden"); $("bCopyCurve").classList.remove("on"); render(); }
+function pickToggle(key) { PICK.set.has(key) ? PICK.set.delete(key) : PICK.set.add(key); pickList(); render(); }
+function pickList() {
+  const f = curFrame(), rows = [];
+  for (const c of CLASSES) f.curves[c.id].forEach((l, k) => rows.push({ c, key: c.id + ":" + k, name: c.label + (f.curves[c.id].length > 1 ? ` ${k + 1}` : "") }));
+  for (const k of [...PICK.set]) if (!rows.some(r => r.key === k)) PICK.set.delete(k);
+  $("bCopyCurve").classList.add("on"); $("pickBox").classList.remove("hidden");
+  $("pickRows").innerHTML = rows.map(r => `<label class="chk pick"><input type="checkbox" data-k="${r.key}"${PICK.set.has(r.key) ? " checked" : ""} /><i style="background:${r.c.color}"></i>${esc(r.name)}</label>`).join("");
+  $("pickRows").querySelectorAll("input").forEach(i => i.onchange = () => pickToggle(i.dataset.k));
+  $("pickAll").textContent = PICK.set.size === rows.length ? "None" : "All"; $("pickAll").onclick = () => { const all = PICK.set.size === rows.length; PICK.set = new Set(all ? [] : rows.map(r => r.key)); pickList(); render(); };
+  $("pickGo").disabled = !PICK.set.size; $("pickGo").textContent = PICK.set.size ? `Copy ${PICK.set.size} curve${PICK.set.size > 1 ? "s" : ""}` : "Copy";
+}
+function copyPicked() {
+  if (!PICK.set.size) { toast("Choose at least one curve"); return; }
+  const f = curFrame(), curves = {}, names = [];
+  for (const c of CLASSES) { curves[c.id] = f.curves[c.id].filter((l, k) => PICK.set.has(c.id + ":" + k)).map(l => clone(l)); if (curves[c.id].length) names.push(c.label); }
+  S.clip = { from: f.num, curves, part: true, names: names.join(", ") };
+  const n = PICK.set.size; pickStop(); $("clipInfo").textContent = clipText(); toast(`Copied ${n} curve(s) from F${f.num}: ${S.clip.names}`);
+}
+function pickAt(sx, sy) {   // a click on the image chooses the nearest curve
+  let best = null, bd = S.touchInput ? 18 : 10; const f = curFrame(), ip = toImg(sx, sy);
+  for (const c of CLASSES) if (S.visible[c.id]) f.curves[c.id].forEach((l, k) => { if (l.length < 3) return; const d = nearestPointOnPoly(ip, evalClosedCatmullRom(l, 12)).dist * S.view.s; if (d < bd) { bd = d; best = c.id + ":" + k; } });
+  if (best) pickToggle(best);
 }
 
 // ============================================================================
@@ -7762,6 +7937,7 @@ addEventListener("keydown", (e) => {
   if (mod && (k === "v" || k === "V")) { e.preventDefault(); pasteTo([S.idx]); return; }
   if (mod && (k === "s" || k === "S")) { e.preventDefault(); saveNow(); exportJSON(); return; }
   if (mod) return;
+  if (k === "Escape" && PICK.on) { pickStop(); return; }
   if (k === " ") { spaceDown = true; cv.style.cursor = "grab"; e.preventDefault(); return; }
   if (/^[1-9]$/.test(k)) { setActive(CLASSES[+k - 1].id); if (["draw", "sline", "cbool", "circle"].includes(S.tool)) setTool(S.tool); return; }
   const map = { v: "edit", n: "draw", l: "sline", g: "line", a: "arc", c: "circle", f: "cbool", m: "measure", h: "pan" };
@@ -7930,14 +8106,18 @@ function wire() {
   $("prcCustom").onchange = (e) => { const v = Math.max(0.02, Math.min(2, parseFloat(e.target.value) || 0.15)); e.target.value = v; prcState.tol = v; LS.set(PRC_TOL_KEY, v); toast("Built-curve precision " + v + " px"); };
   $("bCopy").onclick = copyFrame;
   $("bPasteNext").onclick = () => pasteTo([S.idx + 1]);
-  $("bPastePrev").onclick = () => pasteTo([S.idx - 1]);
+  $("bPastePrev").onclick = pasteFromPrevious;
+  $("bPasteHere").onclick = () => pasteTo([S.idx]);
+  $("bCopyCurve").onclick = () => PICK.on ? pickStop() : pickStart();
+  $("pickGo").onclick = copyPicked; $("pickNo").onclick = pickStop;
   $("bPasteRange").onclick = async () => {
     const a = parseInt($("pFrom").value, 10), b = parseInt($("pTo").value, 10);
     if (!isFinite(a) || !isFinite(b)) { toast("Type the first and last frame numbers"); return; }
     const lo = Math.min(a, b), hi = Math.max(a, b), idx = [];
     S.frames.forEach((f, i) => { if (f.num >= lo && f.num <= hi && i !== S.idx) idx.push(i); });
     if (!idx.length) { toast("No frames in that range"); return; }
-    if (!(await ask(`Paste F${S.clip ? S.clip.from : "?"} curves onto ${idx.length} frame(s) F${lo}–F${hi}? Their curves are replaced.`))) return;
+    if (!S.clip) { toast("Copy a frame or a curve first"); return; }
+    if (!(await ask(`Paste ${S.clip.part ? S.clip.names : "all curves"} of F${S.clip.from} onto ${idx.length} frame(s) F${lo}–F${hi}? ${S.clip.part ? "Their other curves stay; Lumen and Wall are replaced if copied." : "Their curves are replaced."}`))) return;
     pasteTo(idx);
   };
   // image card
@@ -7957,7 +8137,9 @@ function wire() {
   $("dispB").oninput = (e) => { S.disp.b = +e.target.value; render(); };
   $("dispC").oninput = (e) => { S.disp.c = +e.target.value; render(); };
   $("dispEnh").onchange = (e) => { S.disp.enh = e.target.checked; LS.set("ivusstudio_enhance", S.disp.enh ? "1" : "0"); render(); toast(S.disp.enh ? "✨ Enhanced view: 2× upscaled and sharpened (display only — your curves and exports are not affected)" : "Original image"); };
-  $("dispReset").onclick = () => { S.disp.b = S.disp.c = 1; $("dispB").value = $("dispC").value = 1; render(); };
+  $("dispReset").onclick = () => { S.disp.b = S.disp.c = 1; $("dispB").value = $("dispC").value = 1; setW(1.3); render(); };
+  const setW = (w) => { S.disp.w = Math.max(0.5, Math.min(4, +w || 1.3)); $("dispW").value = S.disp.w; $("dispWv").textContent = S.disp.w.toFixed(1) + " px"; LS.set("ivusplatform_curvewidth", String(S.disp.w)); };
+  setW(LS.get("ivusplatform_curvewidth", "1.3")); $("dispW").oninput = (e) => { setW(e.target.value); render(); };
   S.disp.enh = LS.get("ivusstudio_enhance", "0") === "1"; $("dispEnh").checked = S.disp.enh;
   // frame card
   $("frameNote").onchange = (e) => { curFrame().note = e.target.value; scheduleSave(); };
@@ -8048,7 +8230,7 @@ async function closeCase(backup) {
     dirHandle: null, dcmHandle: null, dcmPending: null });
   renderRecent();
   invalidate();
-  $("clipInfo").textContent = "Clipboard empty"; $("dcmInfo").textContent = "not loaded";
+  pickStop(); $("clipInfo").textContent = "Nothing copied yet"; $("dcmInfo").textContent = "not loaded";
   $("dicomCard").classList.add("collapsed"); $("bDcmFold").textContent = "▸";
   for (const id of ["st1", "st2", "st3"]) { $(id).classList.remove("done"); $(id + "res").textContent = ""; }
   $("caseName").value = ""; $("btnGo").disabled = true; $("startHint").textContent = "Open the frames folder to begin.";
