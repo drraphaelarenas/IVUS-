@@ -340,6 +340,7 @@ body.phone #saveState.warn { display: inline-flex; }
 #side [data-pane] > .folded { padding-bottom: 0; } #side [data-pane] > .folded > .fold-hd { margin-bottom: 0; }
 #side .fold-box > .card { border: 0; border-radius: 0; background: none; margin: 0; padding: 12px 0; } #side .fold-box > .card + .card { position: relative; margin-top: 6px; padding-top: 18px; } #side .fold-box > .card + .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(167,139,250,0), #a78bfa 14%, #c4b5fd 50%, #a78bfa 86%, rgba(167,139,250,0)); box-shadow: 0 0 9px 1px rgba(139,92,246,.85); } #side .fold-box > .card h4 { color: #a9a6de; font-size: 11px; }
 .reb { border-top: 1px solid rgba(255,255,255,.10); border-bottom: 1px solid rgba(255,255,255,.10); margin: 10px 0; padding: 8px 0; } .reb input[type=range] { width: 100%; accent-color: #8b5cf6; margin: 6px 0 2px; } #rebNum { width: 58px; text-align: center; }
+#side .copy-row { flex-wrap: wrap; gap: 6px; } #side .copy-row > span { display: inline-flex; gap: 6px; } #side .copy-row .btn { white-space: nowrap; }
 #projBar { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0 2px; } #projBar.hidden { display: none; }
 .pj { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 99px; border: 1px solid #34326a; background: #16153a; color: #cfcdf3; font: 12.5px Inter, sans-serif; cursor: pointer; } .pj b { font-weight: 600; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pj span { color: #8f8cc4; font-size: 11.5px; } .pj.on { background: rgba(139,92,246,.32); border-color: #a78bfa; color: #fff; } .pj.act { border-style: dashed; color: #a9a6de; }
 .pj-hd { display: flex; width: 100%; align-items: center; gap: 8px; padding: 8px 4px 4px; background: none; border: 0; color: #c4b5fd; font: 700 12.5px Inter, sans-serif; cursor: pointer; text-align: left; } .pj-hd i { font-style: normal; color: #8f8cc4; width: 10px; } .pj-hd b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pj-hd span { color: #8f8cc4; font-weight: 500; }
@@ -852,9 +853,8 @@ em.tw { font-style: normal; }
           <div class="mini">Built edges reuse the neighbouring curves' points and are refined until they stay within this distance.</div>
         </div>
         <div class="card"><h4>Copy curves</h4>
-          <div class="row"><button class="btn sm" id="bCopy" title="Copy every curve of this frame">Copy frame</button><button class="btn sm" id="bCopyCurve" title="Choose which curves to copy">Copy curve…</button></div>
+          <div class="row copy-row"><span><button class="btn sm" id="bCopy" title="Copy every curve of this frame">Copy frame</button><button class="btn sm" id="bCopyCurve" title="Choose which curves to copy">Copy curve…</button></span><span><button class="btn sm" id="bPastePrev" title="Takes all the curves of the previous frame to this one — no need to copy first">← Paste</button><button class="btn sm" id="bPasteHere" title="Paste what you copied onto this frame">Paste here</button><button class="btn sm" id="bPasteNext" title="Paste what you copied onto the next frame">Paste →</button></span></div>
           <div id="pickBox" class="hidden"><div class="mini">Tick the curves here, or click them on the image.</div><div id="pickRows"></div><div class="row"><button class="btn sm ghost" id="pickAll">All</button><span class="sp grow"></span><button class="btn sm ghost" id="pickNo">Cancel</button><button class="btn sm primary" id="pickGo">Copy</button></div></div>
-          <div class="row"><button class="btn sm" id="bPastePrev" title="Takes all the curves of the previous frame to this one — no need to copy first">← Paste</button><button class="btn sm" id="bPasteHere" title="Paste what you copied onto this frame">Paste here</button><button class="btn sm" id="bPasteNext" title="Paste what you copied onto the next frame">Paste →</button></div>
           <div class="row"><span class="lbl">Paste to F</span><input type="number" id="pFrom" /><span class="lbl">–</span><input type="number" id="pTo" /><button class="btn sm" id="bPasteRange">Paste</button></div>
           <div class="mini" id="clipInfo">Nothing copied yet</div>
           <div class="mini">← Paste brings all the curves of the previous frame.</div>
@@ -879,6 +879,7 @@ em.tw { font-style: normal; }
           <div class="row"><span class="lbl">Brightness</span><input type="range" id="dispB" min="0.4" max="2" step="0.05" value="1" class="grow" /></div>
           <div class="row"><span class="lbl">Contrast</span><input type="range" id="dispC" min="0.4" max="2.5" step="0.05" value="1" class="grow" /></div>
           <div class="row"><span class="lbl">Curve width</span><input type="range" id="dispW" min="0.5" max="4" step="0.1" value="1.3" class="grow" /><span class="lbl" id="dispWv" style="min-width:40px;text-align:right">1.3 px</span></div>
+          <div class="row"><span class="lbl">Point size</span><input type="range" id="dispP" min="2.5" max="10" step="0.5" value="5" class="grow" /><span class="lbl" id="dispPv" style="min-width:40px;text-align:right">5.0 px</span></div>
           <div class="row"><label class="chk" title="Shows the frame 2× upscaled and sharpened, for a crisper view when zoomed in. Display only: curves, fills and exports use the original image."><input type="checkbox" id="dispEnh" /> ✨ Enhance image (2× upscale)</label><div class="grow"></div><button class="btn sm" id="dispReset" title="Brightness and contrast back to normal">Reset</button></div>
         </div>
       </div>
@@ -5508,7 +5509,7 @@ function qvDraw() {
     g.lineWidth = 1.8; g.strokeStyle = cl.color; g.stroke();
   }
   if (QV.edit) for (const cl of DRAW_ORDER_CLASSES) for (const lp of QV.cur[cl.id] || []) for (const p of lp) {
-    g.beginPath(); g.arc(ox + p[0] * k, oy + p[1] * k, isPhone() ? 6 : 4.5, 0, 7); g.fillStyle = "#0b1020"; g.fill(); g.lineWidth = 2; g.strokeStyle = cl.color; g.stroke();
+    g.beginPath(); g.arc(ox + p[0] * k, oy + p[1] * k, Math.max(isPhone() ? 6.5 : 4.5, S.disp.p), 0, 7); g.fillStyle = "#0b1020"; g.fill(); g.lineWidth = 2; g.strokeStyle = cl.color; g.stroke();
   }
 }
 function qvPointer(e) {
@@ -6495,7 +6496,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.39", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.40", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -6507,7 +6508,7 @@ const S = {
   fill: true, hide: false, straight: false, snap: true,
   view: { s: 1, x: 0, y: 0 }, undo: [], redo: [], clip: null, guides: {}, measures: {},
   mmpp: 0.01749253, reviewer: "", caseName: "", scanId: "", folderName: "", fps: 30, rate: 1,
-  editOrder: [], lastPtr: -1, disp: { b: 1, c: 1 }, pv: { rest: false, thin: false, img: false },
+  editOrder: [], lastPtr: -1, disp: { b: 1, c: 1, p: 5 }, pv: { rest: false, thin: false, img: false },
   thinMm: 0.2, delGuides: false, boolDone: new Map(), arcRmm: null, draw: null, drag: null, hover: null, mouse: null,
   restored: null, imported: null, started: false, brushR: 22, mode: "edit", touchInput: false,
   showPts: LS.get("ivusstudio_show_points", "1") !== "0",
@@ -7439,11 +7440,13 @@ function render() {
             if (!S.showPts && !hov) continue;
             const q = toScr(lp[i]);
             if (dense && !hov && near && Math.hypot(q[0] - near[0], q[1] - near[1]) > 46) continue;
-            const r = hov ? 4 : dense ? 2 : 2.8;
-            g.fillStyle = hov ? "#fff" : dense ? c.color : "#0b0c1d"; g.strokeStyle = c.color; g.lineWidth = 1.2;
-            g.beginPath();
-            if (lp[i][2]) g.rect(q[0] - r, q[1] - r, 2 * r, 2 * r); else g.arc(q[0], q[1], r, 0, Math.PI * 2);
-            g.fill(); if (hov || !dense) g.stroke();
+            // points that sit close together get smaller, so each one can still be told apart
+            const a = lp[(i - 1 + lp.length) % lp.length], b = lp[(i + 1) % lp.length], gap = Math.min(Math.hypot(a[0] - lp[i][0], a[1] - lp[i][1]), Math.hypot(b[0] - lp[i][0], b[1] - lp[i][1])) * v.s;
+            const r = hov ? S.disp.p + 2 : Math.min(S.disp.p, Math.max(2.6, gap * 0.46));
+            const shape = (e) => { g.beginPath(); if (lp[i][2]) g.rect(q[0] - r - e, q[1] - r - e, 2 * (r + e), 2 * (r + e)); else g.arc(q[0], q[1], r + e, 0, Math.PI * 2); };
+            shape(1.4); g.fillStyle = "rgba(5,6,18,.85)"; g.fill();                       // dark edge: visible on bright tissue
+            shape(0); g.fillStyle = hov ? c.color : "#fff"; g.fill();                      // white ring …
+            shape(-Math.max(1.1, r * 0.3)); g.fillStyle = hov ? "#fff" : c.color === "#FFFFFF" ? "#475569" : c.color; g.fill();   // … with the class colour inside
           }
         });
       }
@@ -7646,7 +7649,7 @@ let spaceDown = false;
 function evtPt(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function hitHandle(sx, sy) {
   const loops = curFrame().curves[S.active];
-  let best = null, bd = S.touchInput ? 20 : 8;
+  let best = null, bd = S.touchInput ? 22 : Math.max(9, S.disp.p + 5);   // bigger points are also easier to grab
   loops.forEach((lp, k) => {
     if (S.sel >= 0 && k !== S.sel && loops.length > 1) return;
     lp.forEach((p, i) => { const q = toScr(p), d = Math.hypot(q[0] - sx, q[1] - sy); if (d < bd) { bd = d; best = { loop: k, pt: i }; } });
@@ -8588,9 +8591,11 @@ function wire() {
   $("dispB").oninput = (e) => { S.disp.b = +e.target.value; render(); };
   $("dispC").oninput = (e) => { S.disp.c = +e.target.value; render(); };
   $("dispEnh").onchange = (e) => { S.disp.enh = e.target.checked; LS.set("ivusstudio_enhance", S.disp.enh ? "1" : "0"); render(); toast(S.disp.enh ? "✨ Enhanced view: 2× upscaled and sharpened (display only — your curves and exports are not affected)" : "Original image"); };
-  $("dispReset").onclick = () => { S.disp.b = S.disp.c = 1; $("dispB").value = $("dispC").value = 1; setW(1.3); render(); };
+  $("dispReset").onclick = () => { S.disp.b = S.disp.c = 1; $("dispB").value = $("dispC").value = 1; setW(1.3); setP(5); render(); };
   const setW = (w) => { S.disp.w = Math.max(0.5, Math.min(4, +w || 1.3)); $("dispW").value = S.disp.w; $("dispWv").textContent = S.disp.w.toFixed(1) + " px"; LS.set("ivusplatform_curvewidth", String(S.disp.w)); };
   setW(LS.get("ivusplatform_curvewidth", "1.3")); $("dispW").oninput = (e) => { setW(e.target.value); render(); };
+  const setP = (p) => { S.disp.p = Math.max(2.5, Math.min(10, +p || 5)); $("dispP").value = S.disp.p; $("dispPv").textContent = S.disp.p.toFixed(1) + " px"; LS.set("ivusplatform_pointsize", String(S.disp.p)); };
+  setP(LS.get("ivusplatform_pointsize", "5")); $("dispP").oninput = (e) => { setP(e.target.value); render(); };
   S.disp.enh = LS.get("ivusstudio_enhance", "0") === "1"; $("dispEnh").checked = S.disp.enh;
   // frame card
   $("frameNote").onchange = (e) => { curFrame().note = e.target.value; scheduleSave(); };
