@@ -840,6 +840,7 @@ em.tw { font-style: normal; }
         </div>
         <div class="card" data-fold="guides"><h4 class="fold-hd">Guides <span class="sp"></span><i class="chev"></i></h4>
           <div class="row"><span class="lbl">Arc radius</span><input type="number" id="arcR" step="0.05" min="0" placeholder="3-pt" /><span class="lbl">mm</span></div>
+          <div class="mini">Click a line or arc to select it, then press Delete or the ✕ beside it. Right-click deletes it at once.</div>
           <div class="row"><button class="btn sm" id="bClearGuides" title="Removes every line and arc guide on this frame (curves are not touched)">Clear guides · this frame</button><button class="btn sm" id="bClearGuidesAll" title="Removes every line and arc guide on ALL frames of the case (curves are not touched)">Clear guides · all frames</button></div>
           <div class="row"><label class="chk"><input type="checkbox" id="chkDelInput" /> Delete guides when Curve Boolean is finished</label></div>
         </div>
@@ -6317,6 +6318,7 @@ const mselList = () => { const f = curFrame(); return [...MSEL.set].map(k => { c
 function mselClear(quiet) { if (!MSEL.set.size && !MSEL.box) return; MSEL.set.clear(); MSEL.box = null; if (!quiet) render(); }
 function mselSeed() { if (!MSEL.set.size && S.sel >= 0 && curFrame().curves[S.active][S.sel]) MSEL.set.add(S.active + ":" + S.sel); }
 function mselToggleAt(sx, sy) {
+  const gd = guideHit(sx, sy); if (gd) { GSEL.has(gd) ? GSEL.delete(gd) : GSEL.add(gd); render(); return; }
   const a0 = S.active, s0 = S.sel; mselSeed();
   if (!selectLoopAt(sx, sy)) { S.active = a0; S.sel = s0; return; }
   const k = S.active + ":" + S.sel; MSEL.set.has(k) ? MSEL.set.delete(k) : MSEL.set.add(k);
@@ -6332,9 +6334,9 @@ function mselBox() {   // like Rhino: dragged to the right = curves completely i
   const b = MSEL.box, all = b.x1 >= b.x0; MSEL.box = null; mselSeed();
   const p = toImg(Math.min(b.x0, b.x1), Math.min(b.y0, b.y1)), q = toImg(Math.max(b.x0, b.x1), Math.max(b.y0, b.y1)), f = curFrame();
   for (const c of CLASSES) if (S.visible[c.id]) f.curves[c.id].forEach((lp, k) => { if (lp.length >= 3 && evalClosedCatmullRom(lp, 8)[all ? "every" : "some"](x => x[0] >= p[0] && x[0] <= q[0] && x[1] >= p[1] && x[1] <= q[1])) MSEL.set.add(c.id + ":" + k); });
-  mselSettle();
+  guideBox(p, q, all); mselSettle();
 }
-function mselAll() { const f = curFrame(); MSEL.set.clear(); for (const c of CLASSES) if (S.visible[c.id]) f.curves[c.id].forEach((_, k) => MSEL.set.add(c.id + ":" + k)); mselSettle(); }
+function mselAll() { const f = curFrame(); GSEL.clear(); MSEL.set.clear(); for (const c of CLASSES) if (S.visible[c.id]) f.curves[c.id].forEach((_, k) => MSEL.set.add(c.id + ":" + k)); mselSettle(); }
 function mselMode(on) { MSEL.on = on; $("bMulti").classList.toggle("on", on); $("bMulti").textContent = on ? "✓ Done selecting" : "☑ Select several"; if (on) { if (S.tool !== "edit") setTool("edit"); mselSeed(); S.sel = -1; toast("Click each curve to add it or take it out", 3500); } else mselSettle(); render(); }
 function mselDraw(g) {
   for (const { c, lp } of mselList()) {
@@ -6357,6 +6359,62 @@ function mselRelabel(to) {
 function mselSeg(straight) { const l = mselList(); if (!l.length) return false; pushUndo(); for (const { lp } of l) for (const p of lp) { if (straight) p[2] = 1; else p.length = 2; } invalidate(); for (const c of new Set(l.map(x => x.c))) markEdited(curFrame(), c); render(); toast(`${l.length} curves → ${straight ? "straight" : "curved"}`); return true; }
 function mselCard() { const l = mselList(), on = l.length > 0 || MSEL.on; $("selCard").classList.toggle("multi", on); $("selTitle").textContent = on ? `${l.length} curves selected` : "Selected curve"; $("mselNames").textContent = on ? (mselNames(l) || "Click the curves you want") : ""; return on; }
 function initMsel() { $("bMulti").onclick = () => mselMode(!MSEL.on); }
+
+// ============================================================================
+// IVUS Platform v1.44 — line and arc guides are selected with a click and deleted with Delete, the ✕ beside them, or a right-click
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const GSEL = new Set();   // the guide objects themselves: a frame change, an undo or a clear leaves nothing wrongly selected
+let G_HOVER = null, G_BADGE = null;
+const gselList = () => S.frames.length ? frameGuides().filter(g => GSEL.has(g)) : [];
+function guideHit(sx, sy) {   // the guide under the cursor, unless a visible curve is as close (guides usually end on a curve)
+  const ip = toImg(sx, sy), tol = (S.touchInput ? 14 : 8) / S.view.s; let best = null, bd = tol;
+  for (const g of frameGuides()) { const d = nearestPointOnPoly(ip, g.pts, false).dist; if (d < bd) { bd = d; best = g; } }
+  if (!best) return null;
+  const f = curFrame();
+  for (const c of CLASSES) if (S.visible[c.id]) for (const lp of f.curves[c.id]) if (lp.length >= 3 && nearestPointOnPoly(ip, evalClosedCatmullRom(lp, 12)).dist <= bd + 0.5 / S.view.s) return null;
+  return best;
+}
+const guideMid = (g) => { const p = g.pts, i = p.length >> 1; return p.length === 2 ? [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2] : p[i]; };
+const badgeHit = (sx, sy) => !!G_BADGE && S.tool === "edit" && gselList().length > 0 && Math.hypot(sx - G_BADGE[0], sy - G_BADGE[1]) < (S.touchInput ? 20 : 12);
+function guideHover(sx, sy) {   // returns true when the guide under the mouse changed
+  const g = S.draw || badgeHit(sx, sy) ? null : guideHit(sx, sy), was = G_HOVER; G_HOVER = g; return was !== g;
+}
+function guideDraw(g) {
+  const sel = gselList(), path = (gd) => { g.beginPath(); gd.pts.forEach((p, i) => { const q = toScr(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); };
+  G_BADGE = null; g.save();
+  if (G_HOVER && !GSEL.has(G_HOVER) && frameGuides().includes(G_HOVER)) { path(G_HOVER); g.strokeStyle = "rgba(251,191,36,.75)"; g.lineWidth = 2.6; g.stroke(); }
+  for (const gd of sel) { path(gd); g.shadowColor = "#fbbf24"; g.shadowBlur = 10; g.strokeStyle = "#fbbf24"; g.lineWidth = 3; g.stroke(); g.shadowBlur = 0; }
+  if (sel.length && S.tool === "edit") {   // ✕ beside the last one
+    const gd = sel[sel.length - 1], n = gd.pts.length, i = Math.max(1, n >> 1), m = toScr(guideMid(gd)), a = toScr(gd.pts[i - 1]), b = toScr(gd.pts[Math.min(n - 1, n === 2 ? 1 : i + 1)]), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const q = G_BADGE = [Math.min(CW - 14, Math.max(14, m[0] - (b[1] - a[1]) / L * 20)), Math.min(CH - 14, Math.max(14, m[1] + (b[0] - a[0]) / L * 20))];
+    g.beginPath(); g.arc(q[0], q[1], 10, 0, Math.PI * 2); g.fillStyle = "#dc2626"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.stroke();
+    g.beginPath(); g.moveTo(q[0] - 3.8, q[1] - 3.8); g.lineTo(q[0] + 3.8, q[1] + 3.8); g.moveTo(q[0] + 3.8, q[1] - 3.8); g.lineTo(q[0] - 3.8, q[1] + 3.8); g.lineWidth = 2; g.stroke();
+  }
+  g.restore();
+}
+function guidesRemove(list, undoDone) {
+  if (!list.length) return false;
+  if (!undoDone) pushUndo();
+  const gone = new Set(list), arr = frameGuides(); S.guides[curFrame().f0] = arr.filter(g => !gone.has(g));
+  GSEL.clear(); G_HOVER = null; boolState.key = null; boolState.hover = null; scheduleSave(); return true;
+}
+const guideWord = (l) => l.length === 1 ? (l[0].type === "arc" ? "Arc" : "Line") : `${l.length} guides`;
+function guideDelete() {   // Delete / Backspace / ✕. True when it did something
+  const drawing = ["line", "arc", "cbool"].includes(S.tool), sel = drawing && G_HOVER && frameGuides().includes(G_HOVER) ? [G_HOVER] : gselList();
+  if (!sel.length) return false;
+  const cur = drawing ? [] : mselList(); if (!drawing && !cur.length && S.sel >= 0 && curFrame().curves[S.active][S.sel]) cur.push({ c: S.active, i: S.sel });
+  pushUndo(); if (cur.length) mselDrop(cur); guidesRemove(sel, true);
+  const msg = guideWord(sel) + (cur.length ? ` and ${cur.length} curve${cur.length > 1 ? "s" : ""}` : "") + " deleted (Ctrl+Z brings back)";
+  if (cur.length) mselDone(msg, cur.map(x => x.c)); else { render(); toast(msg); }
+  return true;
+}
+function guideBox(p, q, all) {   // Shift+drag box, same rule as for curves
+  for (const g of frameGuides()) {
+    const d = g.pts.length > 2 ? g.pts : Array.from({ length: 33 }, (_, i) => [0, 1].map(k => g.pts[0][k] + (g.pts[1][k] - g.pts[0][k]) * i / 32));
+    if (d[all ? "every" : "some"](x => x[0] >= p[0] && x[0] <= q[0] && x[1] >= p[1] && x[1] <= q[1])) GSEL.add(g);
+  }
+}
 
 // ============================================================================
 // IVUS Platform v1.38 — a DICOM's own file name is never shown or stored, only a code
@@ -6714,7 +6772,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.43", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.44", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -7470,7 +7528,7 @@ function goFrame(i) {
   if (!S.frames.length) return;
   i = Math.max(0, Math.min(S.frames.length - 1, i));
   if (S.draw) S.draw = null;
-  S.idx = i; S.sel = -1; MSEL.set.clear(); MSEL.box = null; boolState.key = null; boolState.hover = null;
+  S.idx = i; S.sel = -1; GSEL.clear(); G_HOVER = null; MSEL.set.clear(); MSEL.box = null; boolState.key = null; boolState.hover = null;
   const f = curFrame();
   ensureImage(f);
   if (CMP.on) setTimeout(cmpOnFrame, 0);
@@ -7679,7 +7737,7 @@ function render() {
   // guides
   g.save(); g.setLineDash([6, 4]); g.lineWidth = 1.4; g.strokeStyle = "rgba(255,255,255,.85)";
   for (const gd of frameGuides()) { g.beginPath(); gd.pts.forEach((p, i) => { const q = toScr(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); }
-  g.restore();
+  g.restore(); guideDraw(g);
   // curve boolean hover region
   if (S.tool === "cbool" && boolState.hover && S.mouse) {
     const h = boolState.hover;
@@ -7851,13 +7909,13 @@ function setTool(t) {
   if (S.tool === "cbool" && ["edit", "draw", "sline", "circle"].includes(t)) finishBoolean();
   else if (t === "line" || t === "arc") S.boolDone.delete(S.idx);   // new guides are being added to this frame
   if (t !== "edit") { MSEL.set.clear(); if (MSEL.on) mselMode(false); }
-  S.tool = t; imf.arm = null; banner(null); boolState.hover = null;
+  GSEL.clear(); G_HOVER = null; S.tool = t; imf.arm = null; banner(null); boolState.hover = null;
   document.querySelectorAll(".tool[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
   const tips = {
     draw: "Draw " + clsMeta(S.active).label + ": click points · Enter / double-click to close · Backspace = undo point · Esc = cancel",
-    line: "Line guide: click start, then end (Shift = 15° steps) · right-click a guide to delete it",
+    line: "Line guide: click start, then end (Shift = 15° steps) · Delete removes the one just drawn, or the one under the mouse",
     circle: "Circle 3 points: click 3 points on the circle — it becomes a " + clsMeta(S.active).label + " curve · right-click / Esc cancels",
-    arc: "Arc guide: click start, end, then a point on the arc" + (S.arcRmm ? ` (radius ${S.arcRmm} mm)` : "") + " · right-click deletes",
+    arc: "Arc guide: click start, end, then a point on the arc" + (S.arcRmm ? ` (radius ${S.arcRmm} mm)` : "") + " · Delete removes the one just drawn, or the one under the mouse",
     cbool: "Curve Boolean: click inside closed regions to fill them with " + clsMeta(S.active).label + " · to finish, click the ◧ button again or right-click",
     measure: "Measure: drag to measure in mm · right-click a ruler to delete it",
     sline: "Straight lines " + clsMeta(S.active).label + ": click the corners · Enter / double-click to close · Backspace = undo point · Esc = cancel",
@@ -7959,6 +8017,8 @@ cv.addEventListener("mousedown", async (e) => {
     } else imfFillAction(false, ip);
     return;
   }
+  if (e.button === 0 && badgeHit(sx, sy)) { deleteSelected(); return; }   // the ✕ beside a selected guide
+  if (e.button === 0 && !(S.tool === "edit" && (e.shiftKey || MSEL.on))) GSEL.clear();
   if (S.tool === "measure") {
     if (e.button === 2) { const ms = S.measures[f.f0] || []; const i = ms.findIndex(m => nearestPointOnPoly(ip, [m.a, m.b], false).dist < 8 / S.view.s); if (i >= 0) { ms.splice(i, 1); scheduleSave(); refreshStats(); render(); } return; }
     S.drag = { kind: "measure", m: { a: ip, b: ip } }; return;
@@ -7995,11 +8055,11 @@ cv.addEventListener("mousedown", async (e) => {
     S.draw.pts.push(p);
     if (S.tool === "line" && S.draw.pts.length === 2) {
       pushUndo(); frameGuides().push({ type: "line", pts: S.draw.pts.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]) });
-      S.draw = null; boolState.key = null; scheduleSave(); render(); return;
+      S.draw = null; S.sel = -1; MSEL.set.clear(); GSEL.add(frameGuides().at(-1)); boolState.key = null; scheduleSave(); render(); return;   // just drawn = selected: Delete removes it
     }
     if (S.tool === "arc" && S.draw.pts.length === 3) {
       const a = buildArc(S.draw.pts[0], S.draw.pts[1], S.draw.pts[2], S.arcRmm ? S.arcRmm / S.mmpp : null);
-      if (a) { pushUndo(); frameGuides().push({ type: a.type, pts: a.pts }); }
+      if (a) { pushUndo(); frameGuides().push({ type: a.type, pts: a.pts }); S.sel = -1; MSEL.set.clear(); GSEL.add(frameGuides().at(-1)); }
       S.draw = null; boolState.key = null; scheduleSave(); render();
       if (a && a.r) toast(`Arc radius ${(a.r * S.mmpp).toFixed(2)} mm`);
       return;
@@ -8024,6 +8084,10 @@ cv.addEventListener("mousedown", async (e) => {
   }
   // ---- edit tool ----
   if (e.button === 0 && (e.shiftKey || MSEL.on)) { S.drag = { kind: "msel", x: sx, y: sy }; return; }   // Shift+click adds a curve, Shift+drag draws a selection box
+  const gh = guideHit(sx, sy);
+  const gr = e.button === 2 && !hitHandle(sx, sy) ? frameGuides()[guideNear(sx, sy)] : null;   // right-click works on a guide that lies on a curve, too
+  if (gr) { guidesRemove([gr]); render(); toast(`${guideWord([gr])} deleted (Ctrl+Z brings back)`); return; }
+  if (gh && e.button === 0 && !hitHandle(sx, sy)) { MSEL.set.clear(); S.sel = -1; GSEL.add(gh); G_HOVER = null; render(); return; }   // click a guide = select it
   if (e.button === 0 && MSEL.set.size) { MSEL.set.clear(); S.sel = -1; selectLoopAt(sx, sy); render(); return; }
   const h = hitHandle(sx, sy);
   if (h && e.button === 2) {
@@ -8078,11 +8142,12 @@ addEventListener("mousemove", (e) => {
   $("hudPos").style.display = ip[0] >= 0 && ip[1] >= 0 && ip[0] < IMG_W && ip[1] < IMG_H ? "" : "none";
   $("hudPos").textContent = ip[0] >= 0 && ip[1] >= 0 && ip[0] < IMG_W && ip[1] < IMG_H ? `x ${ip[0].toFixed(0)} · y ${ip[1].toFixed(0)}` : "";
   if (S.tool === "edit") {
-    const h = hitHandle(sx, sy), old = S.hover; S.hover = h;
-    cv.style.cursor = h ? "move" : hitEdge(sx, sy) ? "copy" : "default";
+    const h = hitHandle(sx, sy), old = S.hover; S.hover = h; if (guideHover(sx, sy)) render();
+    cv.style.cursor = (G_HOVER && !h) || badgeHit(sx, sy) ? "pointer" : h ? "move" : hitEdge(sx, sy) ? "copy" : "default";
     if ((old && !h) || (h && (!old || old.pt !== h.pt || old.loop !== h.loop))) render();
     return;
   }
+  if ((S.tool === "line" || S.tool === "arc" || S.tool === "cbool") && guideHover(sx, sy)) render();
   if (S.tool === "cbool") { boolRegionAt(curFrame(), ip); render(); return; }
   if (S.draw) render();
 });
@@ -8649,16 +8714,16 @@ addEventListener("keydown", (e) => {
     case "p": case "P": openPdfDialog(); break;
     case "d": case "D": setSplit(!S.split); break;
     case "Enter": if (S.draw && S.draw.kind === "draw") finishDraw(); break;
-    case "Escape": if (LOOP.on) loopStop(); else if (S.draw) { S.draw = null; render(); } else if (imf.arm) { imf.arm = null; setTool(S.tool); } else if (MSEL.set.size || MSEL.on) { MSEL.set.clear(); if (MSEL.on) mselMode(false); else render(); } else if (S.sel >= 0) { S.sel = -1; render(); } break;
+    case "Escape": if (LOOP.on) loopStop(); else if (S.draw) { S.draw = null; render(); } else if (imf.arm) { imf.arm = null; setTool(S.tool); } else if (gselList().length || MSEL.set.size || MSEL.on) { GSEL.clear(); MSEL.set.clear(); if (MSEL.on) mselMode(false); else render(); } else if (S.sel >= 0) { S.sel = -1; render(); } break;
     case "Backspace": if (S.draw && S.draw.pts.length) { S.draw.pts.pop(); render(); } else deleteSelected(); break;
     case "Delete": deleteSelected(); break;
   }
 });
 addEventListener("keyup", (e) => { if (e.key === " ") { spaceDown = false; cv.style.cursor = S.tool === "pan" ? "grab" : "default"; } });
 function deleteSelected() {
-  if (mselDelete()) return;
+  if (guideDelete() || mselDelete()) return;
   const f = curFrame(), loops = f.curves[S.active];
-  if (S.sel < 0 || !loops[S.sel]) { toast("Select a curve first (click it)"); return; }
+  if (S.sel < 0 || !loops[S.sel]) { toast("Select a curve or a guide first (click it)"); return; }
   pushUndo(); loops.splice(S.sel, 1); S.sel = -1; invalidate();
   markEdited(f, S.active); render(); toast(clsMeta(S.active).label + " curve deleted");
 }
