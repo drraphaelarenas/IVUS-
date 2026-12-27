@@ -1044,7 +1044,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
         <button data-exp="csv">CSV (.zip)<small>one file per class, Rhino CSV v1.3 format</small></button>
         <button data-exp="both">JSON + CSV<small>both in one .zip</small></button>
         <button data-exp="pkg">📦 Case package (.zip)<small>images, DICOM and curves, to open on another device</small></button>
-        <div class="menu-sep"></div><button data-exp="pdf">📄 Review PDF<small>frames + segmentation, dark or light pages</small></button>
+        <div class="menu-sep"></div><button data-exp="pdf">📄 Review PDF<small>frames + segmentation, dark pages</small></button>
         <button data-exp="stats">📊 Case statistics<small>frames &amp; % with Calcium, Fibrosis, Fibrolipid, Lipid — view, CSV or PDF</small></button>
         <button class="menu-cancel" data-exp="cancel">Cancel</button>
       </div>
@@ -1153,8 +1153,6 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
       <select id="pdfAlpha"><option value="0.10">Very light (10%)</option><option value="0.16" selected>Light (16%)</option><option value="0.25">Medium (25%)</option><option value="0.38">Strong (38%)</option></select></div>
     <div class="field">Image quality
       <select id="pdfQ"><option value="std">Standard (smaller file)</option><option value="hi">High (larger file)</option></select></div>
-    <div class="field">Page style
-      <select id="pdfTheme"><option value="dark" selected>Dark (on screen)</option><option value="light">Light (for printing)</option></select></div>
   </div>
   <div class="pdf-sub">People named on the PDF</div>
   <div class="pdf-people"><div class="field">Segmented by<input type="text" id="pdfSeg" placeholder="Name of who traced the frames" /></div><div class="field">Reviewer<input type="text" id="pdfRev" placeholder="e.g. Dr. Chatzizisis" /></div></div>
@@ -3762,17 +3760,16 @@ function platformFrameUrl(num) {
   const base = /^https?:$/.test(location.protocol) && !IN_FRAME ? location.origin + location.pathname : PLATFORM_URL;
   return base + "#open=" + encodeURIComponent(S.scanId) + "&f=" + num;
 }
-// v1.33: the review PDF is in dark mode — light colours of the page design are swapped for their dark counterparts
+// v1.33: the review PDF is always in dark mode — light colours of the page design are swapped for their dark counterparts
 const PDF_BG = "#0d0b24";
 const PDF_DARK_TEXT = { "#1f1d3a": "#ecebff", "#6b6a99": "#9a98c8", "#5b21b6": "#c4b5fd", "#4c1d95": "#ddd6fe", "#4b4a73": "#b9b7e0",
   "#7c3aed": "#c4b5fd", "#b0b0c0": "#4f4d78", "#b45309": "#fbbf24", "#059669": "#34d399", "#dc2626": "#f87171", "#6d28d9": "#c4b5fd", "#065f46": "#a7f3d0" };
 const PDF_DARK_FILL = { "#ede9fe": "#2a2462", "#f4f4f7": "#18163a", "#f4f2ff": "#1b1846", "#e5e7eb": "#34335c", "#eeeef2": "#24224a",
   "#d4d4dc": "#33325c", "#120f33": "#1a1550", "#d1fae5": "#0c3a30" };
 const PDF_DARK_STROKE = { "#d4d4dc": "#33325c", "#ddd6fe": "#3b3486", "#cfcfe0": "#4a4975", "#111111": "#f5f5ff", "#555577": "#8886b5", "#a78bfa": "#7c6bd6" };
-let PDF_THEME = "dark";   // "dark" (default) or "light" (for printing)
-const pdfDark = (map, c) => (PDF_THEME === "dark" && c && map[String(c).toLowerCase()]) || c;
+const pdfDark = (map, c) => (c && map[String(c).toLowerCase()]) || c;
 class PdfPage {
-  constructor() { this.ops = []; this.draw = []; this.imgs = new Set(); this.links = []; if (PDF_THEME === "dark") this.rect(0, 0, 792, 612, PDF_BG); }
+  constructor() { this.ops = []; this.draw = []; this.imgs = new Set(); this.links = []; this.rect(0, 0, 792, 612, PDF_BG); }
   text(x, y, t, size = 10, color = "#1f1d3a", bold = false) { this.draw.push(["t", x, y, t, size, pdfDark(PDF_DARK_TEXT, color), bold]); this.ops.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${pdfRGB(pdfDark(PDF_DARK_TEXT, color))} rg ${pdfNum(x)} ${pdfNum(y)} Td ${pdfStr(t)} Tj ET`); }
   rect(x, y, w, h, fill, stroke = null, lw = 1) {
     let o = "q ";
@@ -3877,7 +3874,6 @@ async function makeReviewPdf() {
   const images = [], pages = [], outline = [];
   let imgId = 0;
   const fA = frames[0].num, fB = frames[frames.length - 1].num, listed = pdfMode === "list";
-  PDF_THEME = $("pdfTheme").value === "light" ? "light" : "dark";   // page style must be known before the pages exist
   const framePages = frames.map(() => new PdfPage());
   const withReport = $("pdfReport").checked;   // optional page 1: the review report
   PDF_NOTES = $("pdfNotes").checked;            // reviewers' drawing notes on the pictures
@@ -3957,7 +3953,7 @@ async function makeReviewPdf() {
     pdfPreviewOpen(fname, blob, pages, openPdfDialog);
   } catch (err) {
     $("pdfInfo").innerHTML = `<span style="color:#f87171">PDF failed: ${err.message}</span>`;
-  } finally { $("pdfGo").disabled = false; PDF_NOTES = false; PDF_THEME = "dark"; }
+  } finally { $("pdfGo").disabled = false; PDF_NOTES = false; }
 }
 
 // ---------- page 1: the review report ----------
@@ -6965,7 +6961,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.45", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.46", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
