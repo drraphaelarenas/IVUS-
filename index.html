@@ -725,6 +725,8 @@ html.nogap .intro-gate > *:not(:last-child) { margin-bottom: 8px; }
 html.nogap .pdf-pics > *:not(:last-child) { margin-right: 14px; } html.nogap .pdf-pics > * { margin-bottom: 5px; }
 html.nogap .recent-main > *:not(:last-child) { margin-right: 14px; }
 html.nogap .recent-txt > *:not(:last-child) { margin-bottom: 2px; }
+.tool { padding: 0; } .tool svg { flex: none; } .k-search { -webkit-appearance: none; appearance: none; }
+html.nogap select { -webkit-appearance: none; appearance: none; padding-right: 24px !important; background-image: linear-gradient(45deg, transparent 50%, #a78bfa 50%), linear-gradient(135deg, #a78bfa 50%, transparent 50%) !important; background-position: calc(100% - 13px) 55%, calc(100% - 8px) 55% !important; background-size: 5px 5px !important; background-repeat: no-repeat !important; } html.nogap .k-search { line-height: normal; height: 38px; }
 html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas { height: 90px; }
 </style>
 </head>
@@ -752,7 +754,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
       <img src="" data-logo="1" alt="" />
       <div><h1>CASES</h1><p>From Pixels to Plaque</p></div>
       <div style="flex:1"></div>
-      <div class="k-role" title="How you are working today — remembered on this device"><button data-role="segment">✎ Segment</button><button data-role="reviewer">🩺 Review</button></div>
+      <div class="k-role" title="How you are working today — remembered on this device"><button data-role="segment">✎ Segment</button><button data-role="reviewer">👁 Review</button></div>
       <input type="search" id="caseSearch" class="k-search" placeholder="🔍 Search cases…" />
       <button class="btn sm" id="bWho" title="Your name, shown on reviews, flags and exports">👤 Add your name</button>
       <button class="btn sm hidden" id="bLabChat" title="Lab chat">💬<span id="labChatBadge" class="badge hidden"></span></button>
@@ -1063,7 +1065,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
     <button class="btn sm ghost" id="chatClose" title="Close">✕</button>
   </div>
   <div id="chatPeople" class="chat-people hidden"></div>
-  <div class="chat-tabs" id="chatTabs"><button data-tab="case">📁 <span id="chatCase">Case</span><em class="hidden"></em></button><button data-tab="all">👥 Everyone<em class="hidden"></em></button><button data-tab="dm">✉️ Direct<em class="hidden"></em></button><button data-tab="grp">🫂 Groups<em class="hidden"></em></button></div>
+  <div class="chat-tabs" id="chatTabs"><button data-tab="case">📁 <span id="chatCase">Case</span><em class="hidden"></em></button><button data-tab="all">👥 Everyone<em class="hidden"></em></button><button data-tab="dm">✉️ Direct<em class="hidden"></em></button><button data-tab="grp">👪 Groups<em class="hidden"></em></button></div>
   <div id="chatSub"></div>
   <div id="chatList"></div>
   <div id="chatStatus" class="lbl hidden"></div>
@@ -1092,7 +1094,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
 <div id="closeDlg" class="dlg hidden"><div class="start-card">
   <img src="" data-logo="1" alt="" />
   <h2>Close this case?</h2>
-  <label class="chk" style="justify-content:center;margin:8px 0"><input type="checkbox" id="closeFinished" /> This case is <b>finished</b></label>
+  <label class="chk" style="justify-content:center;margin:8px 0"><input type="checkbox" id="closeFinished" /> <span>This case is <b>finished</b></span></label>
   <div class="lbl" id="closeAuto" style="text-align:center;margin-bottom:8px"></div>
   <div class="dlg-sum" id="closeSum"></div>
   <div class="dlg-sum">Your work stays auto-saved in this browser. A JSON backup is the safe copy for another computer.</div>
@@ -1248,6 +1250,29 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
     var im = new Image(); im.onerror = function () { if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", png); else png(); }; im.src = "data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==";
   }
   layout();
+  // Older Safari gives the image row of the page no height (the frame disappears and the bars slide to the top): the rows are set in pixels there
+  var broken = false, sig = "";
+  function rows() {
+    var a = D.getElementById("app"), st = D.getElementById("stage"); if (!a || !st || !a.offsetParent && !a.offsetHeight) return;
+    if (broken) a.style.removeProperty("grid-template-rows");
+    var cs = getComputedStyle(a), ar = (cs.gridTemplateAreas || "").match(/"[^"]*"/g), r = (cs.gridTemplateRows || "").split(/\s+/).map(parseFloat); if (!ar || ar.length !== r.length) return;
+    var k = -1, rest = 0; ar.forEach(function (x, i) { if (/\bstage\b/.test(x)) k = i; else rest += r[i]; }); if (k < 0) return;
+    var want = Math.max(120, a.getBoundingClientRect().height - rest);
+    if (!broken && Math.abs(r[k] - want) <= 2) return;
+    broken = true; r[k] = want; a.style.setProperty("grid-template-rows", r.map(function (x) { return x + "px"; }).join(" "), "important");
+  }
+  W.fixStageRows = rows;
+  function watch() {
+    var s = D.body.className + "|" + W.innerWidth + "x" + W.innerHeight; ["app", "tools", "time", "top", "psetBar"].forEach(function (id) { var e = D.getElementById(id); if (e) s += "|" + e.className + e.scrollHeight; });
+    if (s !== sig) { sig = s; rows(); }
+  }
+  if (H.classList.contains("nogap")) {
+    setInterval(watch, 250);
+    // an error on an older device is shown, so that a photo of the screen tells what to fix
+    var told = 0; function tell(m) { if (!m || told++ > 3) return; var d = D.createElement("div"); d.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:998;background:#7f1d1d;color:#fff;font:12px/1.4 -apple-system,sans-serif;padding:8px 12px;border-radius:8px"; d.textContent = "Please send a photo of this message: " + m; D.body.appendChild(d); setTimeout(function () { D.body.removeChild(d); }, 15000); }
+    W.addEventListener("error", function (e) { if (e.message) tell(e.message + " (" + e.lineno + ":" + e.colno + ")"); });
+    W.addEventListener("unhandledrejection", function (e) { var r = e.reason || {}; if (r.message && !r.code && r.name !== "AbortError") tell(r.message + " " + String(r.stack || "").split("\n")[0].slice(0, 80)); });
+  }
   // never again a silent black screen: if the program could not start, say so
   setTimeout(function () {
     if (W.IVUS_READY) return;
@@ -6961,7 +6986,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.46", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.47", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -7795,6 +7820,7 @@ function gotoFrameNumber(txt) {
 const cv = $("cv"), ctx = cv.getContext("2d");
 let CW = 800, CH = 600;
 function resizeStage() {
+  if (window.fixStageRows) fixStageRows();
   const r = $("stage").getBoundingClientRect(), d = devicePixelRatio || 1;
   CW = Math.max(50, r.width * (S.split && !S.splitV ? 1 - S.splitFrac : 1) - (S.split && !S.splitV ? 3 : 0));
   CH = Math.max(50, r.height * (S.split && S.splitV ? 1 - S.splitFrac : 1) - (S.split && S.splitV ? 3 : 0));
@@ -9151,6 +9177,7 @@ function wire() {
   $("bDcmFold").onclick = () => { $("dicomCard").classList.toggle("collapsed"); $("bDcmFold").textContent = $("dicomCard").classList.contains("collapsed") ? "▸" : "▾"; renderDicom(); };
   $("dcmOff").onchange = (e) => { const v = parseInt(e.target.value, 10); dcmOffset = isFinite(v) ? v : 1; LS.set("ivusstudio_dcm_offset", dcmOffset); renderDicom(); };
   // window
+  addEventListener("orientationchange", () => setTimeout(() => { if (S.started) { resizeStage(); fitView(); } }, 600));   // tablet or phone turned: the whole image again
   new ResizeObserver(() => { if (S.started) { applyPhone(); const old = { w: CW, h: CH }; if (S.split) layoutSplit(); else resizeStage(); if (Math.abs(old.w - CW) > 1 || Math.abs(old.h - CH) > 1) { S.view.x += (CW - old.w) / 2; S.view.y += (CH - old.h) / 2; render(); } renderTimeline(); renderDicom(); } }).observe(document.body);
   addEventListener("beforeunload", () => { if (S.started) saveNow(); });
 }
@@ -9167,7 +9194,12 @@ function askCloseCase() {
   $("closeSum").innerHTML = caseSummary(); closeStatusFill();
   $("closeDlg").classList.remove("hidden");
 }
-async function closeCase(backup) {
+async function closeCase(backup) {   // the last upload can take a while on a slow device: say so
+  const cloud = !!CLOUD.id; $("closeDlg").classList.add("hidden");
+  if (cloud) busy.show("Closing " + S.caseName, "Uploading your latest changes to the lab cloud…");
+  try { await closeCaseNow(backup); } finally { if (cloud) busy.hide(); }
+}
+async function closeCaseNow(backup) {
   if (CMP.on) closeCompare(); if (PT.on) stopPaint();
   $("closeDlg").classList.add("hidden"); chatOnCaseClose();
   if (S.started && S.scanId) await libTouch().catch(() => {});   // case statistics for the Cases screen
