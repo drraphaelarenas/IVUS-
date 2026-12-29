@@ -320,8 +320,6 @@ body.cmp #splitPane { border-right: 2px solid #2f2d66; }
 .cmp-lbl { position: absolute; top: 10px; left: 12px; z-index: 6; font: 800 14px Inter, sans-serif; color: #fff; background: rgba(0,0,0,.6); padding: 6px 10px; border-radius: 9px; pointer-events: none; }
 .cmp-lbl small { display: block; font: 500 11px Inter, sans-serif; color: #c9c7ef; }
 .cmp-lbl.ed { border: 1px solid #8b5cf6; }
-#cmpDiff { position: absolute; right: 12px; top: 10px; z-index: 6; background: rgba(20,19,47,.92); border: 1px solid #34326a; border-radius: 10px; padding: 8px 10px; font: 12px Inter, sans-serif; color: #e9e7ff; line-height: 1.55; pointer-events: none; }
-#cmpDiff .hd { font-weight: 700; } #cmpDiff b { color: #fbbf24; }
 /* v1.34 cleaner workspace */
 .ico { display: inline-block; vertical-align: -3px; flex: none; }
 .fold-hd { cursor: pointer; user-select: none; } .chev::before { content: "▾"; font-style: normal; color: var(--muted); font-size: 12px; } .folded .chev::before { content: "▸"; } .chev { font-style: normal; }
@@ -388,6 +386,14 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 #ptBar .t.on { background: #6d28d9; border-color: #c4b5fd; }
 #ptBar .t.sz i { display: block; border-radius: 50%; background: #e9e7ff; }
 #ptBar .sw { width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; border: 2px solid #34326a; cursor: pointer; }
+#colPop { position: fixed; z-index: 200; width: 226px; padding: 12px; background: #14132f; border: 1px solid #4c3fa0; border-radius: 14px; box-shadow: 0 14px 36px rgba(0,0,0,.55); color: #e9e7ff; font: 500 12.5px Inter, sans-serif; }
+#colPop .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } #colPop .hd b { color: #fff; font-size: 13.5px; }
+#colPop .g { display: grid; grid-template-columns: repeat(6, 26px); grid-gap: 9px; }
+#colPop .g button { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid #34326a; cursor: pointer; } #colPop .g button.on { border-color: #fff; box-shadow: 0 0 0 2px #7c3aed; }
+#colPop .own { display: flex; align-items: center; margin: 12px 0 0; cursor: pointer; } #colPop .own input { width: 40px; height: 26px; padding: 0; margin-right: 10px; border: 1px solid #4c3fa0; border-radius: 7px; background: none; cursor: pointer; }
+#colPop .nt { color: #fbbf24; font-size: 11.5px; margin-top: 8px; } #colPop .nt:empty { display: none; }
+#colPop .row { margin-top: 12px; }
+.layer .sw:hover { box-shadow: 0 0 0 2px #a78bfa; }
 #ptBar .sw.on { border-color: #fff; box-shadow: 0 0 0 2px #7c3aed; }
 #ptBar .sep { height: 1px; background: #34326a; margin: 2px 0; }
 #ptNotes { position: absolute; right: 12px; top: 12px; z-index: 8; width: 270px; max-height: 60%; overflow: auto; padding: 12px; background: #14132f; border: 1px solid #4c3fa0; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
@@ -412,7 +418,7 @@ body.paint #reviewBar #rbRev, body.paint #reviewBar #rbAll { opacity: .5; }
 #cmpBar .grow { flex: 1; } #cmpBar b { color: #fff; font: 700 13px Inter, sans-serif; }
 body.cmp .hud { display: none; }
 body.phone #cmpBar .cmp-hint { display: none; } body.phone #cmpBar .btn { font-size: 12px; padding: 6px 9px; }
-body.phone .cmp-lbl small { display: none; } body.phone .cmp-lbl { font-size: 12px; padding: 4px 8px; } body.phone #cmpDiff { top: 8px; right: 8px; font-size: 10.5px; padding: 5px 7px; z-index: 8; } #cmpEditLbl, #cmpDiff { z-index: 8; }
+body.phone .cmp-lbl small { display: none; } body.phone .cmp-lbl { font-size: 12px; padding: 4px 8px; } #cmpEditLbl { z-index: 8; }
 /* v1.30: tagged frame menu + quick view */
 #tagBack { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 97; background: transparent; }
 body.phone #tagBack { background: rgba(0,0,0,.55); }
@@ -897,7 +903,6 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
     <div id="splitPane" class="hidden"><canvas id="dcmSplitCv"></canvas><canvas id="cmpRefCv"></canvas><div id="cmpRefLbl" class="cmp-lbl hidden"></div>
       <div class="split-tools"><button class="btn sm" id="bSplitSide" title="Put the DICOM on the left or on the right of the image">⇄ DICOM on the right</button><button class="btn sm" id="bSplitClose" title="Back to the side panel">✕ Close split</button></div></div>
     <div id="cmpEditLbl" class="cmp-lbl ed hidden">✎ Your edit<small>drag the dots to change the curves — updates in real time</small></div>
-    <div id="cmpDiff" class="hidden"></div>
     <div id="cmpBar" class="hidden"><button class="btn sm" id="cmpPrev" title="Previous frame (both sides)">◀</button><b id="cmpF"></b><button class="btn sm" id="cmpNext" title="Next frame (both sides)">▶</button><span class="cmp-win" role="group" aria-label="Windows"><button class="btn sm" id="cmpOne" title="One window: only the frame you are editing">▢ One window</button><button class="btn sm" id="cmpTwo" title="Two windows: the current segmentation on the left, your edit on the right">◫ Compare</button></span><span class="grow"></span>
       <button class="btn sm" id="cmpDiscard">Discard edit</button><button class="btn sm" id="cmpOk">✓ Current is OK — mark reviewed</button><button class="btn sm primary" id="cmpApply">Apply my edit &amp; mark reviewed</button><button class="btn sm ghost" id="cmpClose">✕ Close</button></div>
     <div class="hud"><span class="chip">Active <b id="hudCls">Lumen</b></span><span class="chip" id="hudZoom">100%</span><span class="chip" id="hudPos"></span></div>
@@ -5098,6 +5103,75 @@ function initStats() {
 }
 
 // ============================================================================
+// IVUS Platform v1.51 — the colour of every layer, chosen by the user
+// Created by Raphael Arenas Pecora, MD
+// Only the display changes (screen, PDF, screenshots, video): classes, curves and data stay the same.
+// Kept in this browser, for all cases.
+// ============================================================================
+const COL_KEY = "ivus_layer_colors";
+const COL_DEF = Object.fromEntries(CLASSES.map(c => [c.id, c.color]));
+const COL_PLQ = Object.fromEntries(PLAQUE.map(p => [p.id, [p.color, p.pdf]]));
+const COL_SET = ["#FF0000", "#FFA500", "#FFFF00", "#00FF00", "#00A86B", "#00FFFF", "#3B82F6", "#807FFF", "#FF00FF", "#FF8FC7", "#DEB887", "#FFFFFF"];
+let colPop = null, colAt = null;
+const colRGB = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function colPaint() {   // puts the colours of CLASSES everywhere
+  for (const p of PLAQUE) {
+    const c = CLS[p.id].color, own = c !== COL_DEF[p.id], v = colRGB(c);
+    p.color = own ? c : COL_PLQ[p.id][0]; p.pdf = own ? (Math.min(...v) > 225 ? "#9ca3af" : c) : COL_PLQ[p.id][1];
+  }
+}
+function colSave() {
+  const o = {}; for (const c of CLASSES) if (c.color !== COL_DEF[c.id]) o[c.id] = c.color;
+  try { localStorage.setItem(COL_KEY, JSON.stringify(o)); } catch (e) {}
+}
+function colLoad() {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(COL_KEY) || "{}") || {}; } catch (e) {}
+  for (const c of CLASSES) c.color = /^#[0-9A-F]{6}$/i.test(o[c.id] || "") ? o[c.id].toUpperCase() : COL_DEF[c.id];
+  colPaint();
+}
+function colApply(id, hex) {
+  if (id) CLS[id].color = hex.toUpperCase(); else for (const c of CLASSES) c.color = COL_DEF[c.id];
+  colSave(); colPaint(); colRefresh();
+}
+function colRefresh() {
+  for (const row of $("layerList").children) { const s = row.querySelector(".sw"); if (s) s.style.background = CLS[row.dataset.cid].color; }
+  if (S.started) { boolState.key = null; render(); refreshLayerCounts(); updateInfo(); }
+}
+function colClose() { if (colPop) { colPop.remove(); colPop = null; colAt = null; } }
+function colNote(id) {   // two layers that look the same are easy to mix up
+  const a = colRGB(CLS[id].color), same = CLASSES.filter(c => c.id !== id && Math.hypot(...colRGB(c.color).map((v, i) => v - a[i])) < 60);
+  return same.length ? `⚠ Almost the same color as ${same.map(c => c.label).join(", ")}` : "";
+}
+function colOpen(id, sw) {
+  if (colAt === id) { colClose(); return; }
+  colClose(); colAt = id;
+  const b = colPop = document.createElement("div"), c = CLS[id]; b.id = "colPop";
+  b.innerHTML = `<div class="hd"><b>${c.label}</b><button class="btn sm ghost" data-x title="Close">✕</button></div>` +
+    `<div class="g">${COL_SET.map(h => `<button data-h="${h}" style="background:${h}" title="${h}"></button>`).join("")}</div>` +
+    `<label class="own"><input type="color" /> <span>Any other color…</span></label><div class="nt"></div>` +
+    `<div class="row"><button class="btn sm" data-d>Default color</button><button class="btn sm ghost" data-all>Reset all layers</button></div>`;
+  document.body.appendChild(b);
+  const inp = b.querySelector("input"), show = () => {
+    inp.value = c.color.toLowerCase(); b.querySelectorAll("[data-h]").forEach(x => x.classList.toggle("on", x.dataset.h === c.color));
+    const n = colNote(id); b.querySelector(".nt").textContent = n; b.querySelector("[data-d]").disabled = c.color === COL_DEF[id];
+    b.querySelector("[data-all]").disabled = !CLASSES.some(x => x.color !== COL_DEF[x.id]);
+  };
+  b.querySelectorAll("[data-h]").forEach(x => x.onclick = () => { colApply(id, x.dataset.h); show(); });
+  inp.oninput = () => { colApply(id, inp.value); show(); };
+  b.querySelector("[data-d]").onclick = () => { colApply(id, COL_DEF[id]); show(); };
+  b.querySelector("[data-all]").onclick = () => { colApply(null); show(); };
+  b.querySelector("[data-x]").onclick = colClose;
+  show();
+  const r = sw.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
+  b.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left - w - 12 > 8 ? r.left - w - 12 : r.left)) + "px";
+  b.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.left - w - 12 > 8 ? r.top - 12 : r.bottom + 8)) + "px";
+}
+addEventListener("mousedown", (e) => { if (colPop && !colPop.contains(e.target) && !(e.target.classList && e.target.classList.contains("sw"))) colClose(); }, true);
+addEventListener("keydown", (e) => { if (colPop && e.key === "Escape") { e.stopImmediatePropagation(); colClose(); } }, true);
+addEventListener("storage", (e) => { if (e.key === COL_KEY) { colLoad(); colRefresh(); } });   // changed in another tab
+colLoad();
+
+// ============================================================================
 // IVUS Platform — chat: 📁 case chat (notes per frame, 🚩 flags for review), 👥 Everyone, ✉️ Direct and 🫂 Groups,
 // people with online / away / offline status, screenshots and file attachments.
 // Lab cloud layout (covered by the existing cases/** rules):
@@ -5725,7 +5799,7 @@ function startCompare() {
   if (dcm.popup && !dcm.popup.closed) { /* the DICOM window stays as it is */ }
   S.splitSide = "left"; S.splitFrac = 0.5;
   document.body.classList.add("cmp");
-  $("cmpBar").classList.remove("hidden"); $("cmpEditLbl").classList.remove("hidden"); $("cmpDiff").classList.remove("hidden");
+  $("cmpBar").classList.remove("hidden"); $("cmpEditLbl").classList.remove("hidden");
   cmpWindows();
   cmpTake();
   if (S.mode !== "edit") setMode("edit");
@@ -5748,7 +5822,7 @@ function closeCompare() {
   const kept = [...CMP.snap.keys()].filter(i => cmpChanged(i));
   CMP.on = false; CMP.snap.clear();
   document.body.classList.remove("cmp", "cmp-one");
-  for (const id of ["cmpBar", "cmpRefLbl", "cmpEditLbl", "cmpDiff"]) $(id).classList.add("hidden");
+  for (const id of ["cmpBar", "cmpRefLbl", "cmpEditLbl"]) $(id).classList.add("hidden");
   const p = CMP.prev || {};
   S.splitSide = p.side || "right"; S.splitFrac = p.frac || 0.5;
   if (p.split) { S.split = true; layoutSplit(); fitView(); renderDicom(); } else setSplit(false);
@@ -5763,17 +5837,7 @@ function cmpUpdate() {
   $("cmpF").textContent = `F${f.num}` + (f.reviewed ? " · reviewed" : "");
   const by = s.editedBy || (f.edited ? "" : "imported tracing");
   $("cmpRefLbl").innerHTML = `🔒 Current segmentation — reference<small>frozen · F${f.num}${by ? " · " + esc(by) : ""} · cannot be changed here</small>`;
-  const areas = (cv) => { const a = (id) => (cv[id] || []).reduce((t, lp) => t + (lp.length >= 3 ? loopAreaMm2(lp) : 0), 0); const L = a("lumen"), E = a("eem"); return { L, E, PB: L && E ? (E - L) / E * 100 : 0 }; };
-  const A = areas(s.curves), B = areas(f.curves), changed = cmpChanged();
-  const row = (lbl, a, b, unit, d = 2) => {
-    if (!a && !b) return "";
-    const diff = Math.abs(b - a) > (unit === "%" ? 0.05 : 0.005);
-    const pc = a && unit !== "%" ? ` (${b >= a ? "+" : ""}${((b - a) / a * 100).toFixed(1)}%)` : "";
-    return `<div>${lbl} ${diff ? `<b>${a.toFixed(d)} → ${b.toFixed(d)} ${unit}${pc}</b>` : `${b.toFixed(d)} ${unit}`}</div>`;
-  };
-  $("cmpDiff").innerHTML = `<div class="hd">Changes vs current</div>` + (changed
-    ? row("Lumen area", A.L, B.L, "mm²") + row("EEM area", A.E, B.E, "mm²") + row("Plaque burden", A.PB, B.PB, "%", 1) + (S.frames[S.idx].curves && JSON.stringify(s.curves.lumen) === JSON.stringify(f.curves.lumen) && JSON.stringify(s.curves.eem) === JSON.stringify(f.curves.eem) ? `<div class="lbl">plaque components changed</div>` : "")
-    : `<div class="lbl">No changes yet — drag the dots to edit</div>`);
+  const changed = cmpChanged();
   $("cmpDiscard").disabled = !changed;
   $("cmpApply").textContent = changed ? "Apply my edit & mark reviewed" : "Apply & mark reviewed";
 }
@@ -6395,7 +6459,7 @@ function drawRoundImage(g, im, x, y, w, h) {
 }
 function drawFrameNumber(g, f, x, y, s) {   // once: current / last frame. Bottom right of the image; stays in view when zoomed in
   if (!f) return;
-  const bar = $("reviewBar"), hid = isPhone() && bar && bar.offsetParent ? bar.offsetHeight + 14 : 0;
+  const bar = $("reviewBar"), hid = CMP.on ? (CMP.one || !S.splitV ? cmpBarH() : 0) : isPhone() && bar && bar.offsetParent ? bar.offsetHeight + 14 : 0;   // above the bar at the bottom
   g.save(); g.textAlign = "right"; g.textBaseline = "bottom"; g.fillStyle = "rgba(255,255,255,.85)"; g.shadowColor = "#000"; g.shadowBlur = 4;
   g.font = `600 ${Math.max(11, Math.min(18, s * 0.026))}px Inter, Helvetica, sans-serif`;
   g.fillText(`Frame ${f.num}/${S.frames[S.frames.length - 1].num}`, Math.min(x + s * 0.99, CW - 14), Math.min(y + s * 0.985, CH - 12 - hid)); g.restore();
@@ -7400,7 +7464,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.50", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.51", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -8271,8 +8335,8 @@ function previewLayer(kind) {
   const f = curFrame(), P = PV[kind];
   const base = f.f0 + "|" + JSON.stringify(f.curves);
   let key, build;
-  if (kind === "rest") { key = base; build = () => { const r = restRegionMask(f); return r ? [r.mask, PRC_SZ, "#FF00FF"] : null; }; }
-  else if (kind === "thin") { key = base + "|" + S.thinMm; build = () => { const r = thinWallMask(f, S.thinMm); return r ? [r.mask, IMG, "#DEB887"] : null; }; }
+  if (kind === "rest") { key = base; build = () => { const r = restRegionMask(f); return r ? [r.mask, PRC_SZ, CLS.fibrolipid.color] : null; }; }
+  else if (kind === "thin") { key = base + "|" + S.thinMm; build = () => { const r = thinWallMask(f, S.thinMm); return r ? [r.mask, IMG, CLS.intima.color] : null; }; }
   else { key = base + "|" + JSON.stringify([imf.cls, imf.lo, imf.hi, imf.tex, imf.smooth, imf.minArea]) + "|" + !!(f.img && f.img.complete); build = () => { const r = imfRegion(f, imf.cls); return r ? [r.mask, PRC_SZ, clsMeta(imf.cls).color] : null; }; }
   if (key !== P.key) {
     P.key = key; const r = build();
@@ -8477,8 +8541,9 @@ function buildLayerList() {
   for (const c of CLASSES) {
     const row = document.createElement("div");
     row.className = "layer"; row.dataset.cid = c.id;
-    row.innerHTML = `<span class="sw" style="background:${c.color}"></span><span class="nm">${c.label}</span><span class="ct">0</span><span class="kk">${c.key}</span><span class="eye" title="Show / hide">👁</span>`;
+    row.innerHTML = `<span class="sw" title="Change the color" style="background:${c.color}"></span><span class="nm">${c.label}</span><span class="ct">0</span><span class="kk">${c.key}</span><span class="eye" title="Show / hide">👁</span>`;
     row.onclick = (e) => {
+      if (e.target.classList.contains("sw")) { colOpen(c.id, e.target); return; }
       if (e.target.classList.contains("eye")) { S.visible[c.id] = !S.visible[c.id]; boolState.key = null; refreshLayerCounts(); render(); return; }
       setActive(c.id);
     };
