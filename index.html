@@ -3936,11 +3936,14 @@ async function makeReviewPdf() {
   const reportPage = withReport ? new PdfPage() : null;
   pages.push(...(withReport ? [reportPage] : []), ...framePages);
   const violet = "#5b21b6", ink = "#1f1d3a", muted = "#6b6a99";
+  const logo = await pdfLogo("#1a1550"); if (logo) { logo.id = ++imgId; images.push(logo); }
+  const hx = logo ? 40 : 0;
   const header = (p, title, sub) => {
     p.rect(0, 572, 792, 40, "#120f33");
-    p.text(36, 587, "IVUS PLATFORM", 13, "#ffffff", true);
-    p.text(166, 587, "CDCI Simulations", 9, "#c4b5fd");
-    p.text(290, 587, title, 12, "#ffffff", true);
+    if (logo) p.image(logo, 34, 575, 34, 34);
+    p.text(36 + hx, 587, "IVUS PLATFORM", 13, "#ffffff", true);
+    p.text(166 + hx, 587, "CDCI Simulations", 9, "#c4b5fd");
+    p.text(290 + hx, 587, title, 12, "#ffffff", true);
     if (sub) p.text(756 - textW(sub, 9), 587, sub, 9, "#c4b5fd");
     p.text(36, 16, (p.foot ? p.foot + " · " : "") + "Created with IVUS Platform · Developed by Raphael Arenas Pecora, MD", 7.5, muted);
   };
@@ -3972,9 +3975,9 @@ async function makeReviewPdf() {
         else { p.rect(nx, 548, w, 16, "#f4f4f7", "#d4d4dc", 0.6); p.text(nx + 7, 553, lbl, 9, "#b0b0c0", true); }
         nx += w + 8;
       }
-      // EDITED / REVIEWED appears only once the whole case is segmented
-      const status = whole ? (f.reviewed ? "REVIEWED" : f.edited ? "EDITED" : "") : "", stX = status ? 752 - textW(status, 10, true) : 770;
-      if (status) p.text(stX, 553, status, 10, f.reviewed ? "#059669" : "#b45309", true);
+      // REVIEWED appears only once the whole case is segmented
+      const status = whole && f.reviewed ? "REVIEWED" : "", stX = status ? 752 - textW(status, 10, true) : 770;
+      if (status) p.text(stX, 553, status, 10, "#059669", true);
       // open this very frame in IVUS Platform (the lab's web address)
       const oLbl = "Open F" + f.num + " in IVUS Platform", ow = textW(oLbl, 9, true) + 16, ox = stX - 14 - ow;
       p.rect(ox, 548, ow, 16, "#5b21b6", "#4c1d95", 0.6); p.text(ox + 8, 553, oLbl, 9, "#ffffff", true);
@@ -3993,7 +3996,7 @@ async function makeReviewPdf() {
         p.text(lx, f.note ? ly - 30 : ly - 18, `Drawing notes: ${f.notes.length}${by ? " by " + by : ""}${st.open ? " · to correct" : st.doneBy ? " · observation done by " + st.doneBy : ""}` + (f.notes.some(n => n.text) ? " · " + f.notes.filter(n => n.text).map(n => "'" + n.text + "'").join("  ").slice(0, 110) : ""), 8.5, "#7c3aed");
       }
 
-      outline.push({ title: `F${f.num}` + (f.edited ? " · edited" : "") + (f.reviewed ? " · reviewed" : ""), page: p });
+      outline.push({ title: `F${f.num}` + (f.reviewed ? " · reviewed" : ""), page: p });
     }
     if (withReport) { drawReportPage(reportPage, frames, pages.length, header);
       if (setUrl) {
@@ -4095,6 +4098,19 @@ function drawReportPage(p, frames, nPages, header) {
     ty -= 13 * lines.length + 4;
   }
   p.text(36, 30, "Frame pages follow this report, one per frame; each links back here (‹ Report) and to the previous / next frame.", 7.5, "#9b9ab8");
+}
+
+// the CDCI logo for the bar at the top of every page (PDF images here are JPEG, so it is drawn on the bar's colour)
+async function pdfLogo(bg) {
+  const src = (document.querySelector("img[data-logo]") || {}).src; if (!src) return null;
+  try {
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const N = 200, c = document.createElement("canvas"); c.width = c.height = N;
+    const g = c.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, N, N);
+    const k = Math.min(N / im.naturalWidth, N / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    g.drawImage(im, (N - w) / 2, (N - h) / 2, w, h);
+    return { w: N, h: N, data: canvasJpeg(c, 0.95), mode: "logo" };
+  } catch (e) { return null; }   // the PDF is made without it
 }
 
 // ============================================================================
@@ -5031,11 +5047,12 @@ function statsCSV() {
   download(`${safeName(name)}_Case_statistics_${stamp()}.csv`, new Blob([L.join("\r\n") + "\r\n"], { type: "text/csv" }));
 }
 function csvCell(t) { t = String(t); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
-function statsPDF() {
+async function statsPDF() {
   const { s, name } = STATS_SHOWN, p = new PdfPage(), ink = "#1f1d3a", muted = "#6b6a99";
   p.rect(0, 572, 792, 40, "#120f33");
-  p.text(36, 587, "IVUS PLATFORM", 13, "#ffffff", true); p.text(166, 587, "CDCI Simulations", 9, "#c4b5fd");
-  p.text(290, 587, "Case statistics · " + name, 12, "#ffffff", true);
+  const logo = await pdfLogo("#1a1550"), hx = logo ? 40 : 0; if (logo) { logo.id = 1; p.image(logo, 34, 575, 34, 34); }
+  p.text(36 + hx, 587, "IVUS PLATFORM", 13, "#ffffff", true); p.text(166 + hx, 587, "CDCI Simulations", 9, "#c4b5fd");
+  p.text(290 + hx, 587, "Case statistics · " + name, 12, "#ffffff", true);
   p.text(36, 540, "Counted at " + new Date(s.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }), 9, muted);
   const tiles = [[s.nFrames, "frames in the case"], [s.nSeg, `frames segmented · ${pct0(s.nSeg, s.nFrames)}%`], [s.nRev, `frames reviewed · ${pct0(s.nRev, s.nFrames)}%`], [s.anyPlaque || 0, `with any plaque · ${pct0(s.anyPlaque || 0, s.nFrames)}%`]];
   tiles.forEach(([v, l], i) => { const x = 36 + i * 182; p.rect(x, 462, 170, 62, "#f4f2ff", "#ddd6fe", 0.8); p.text(x + 12, 496, String(v), 22, "#5b21b6", true); p.text(x + 12, 474, l, 9, ink); });
@@ -5051,7 +5068,7 @@ function statsPDF() {
   p.text(36, y - 40, "A frame counts once for a component when at least one closed tracing of that component is in the frame.", 8.5, muted);
   p.text(36, y - 53, "Guidewire, wall (EEM), lumen, intima and calcium shadow are not counted as plaque components.", 8.5, muted);
   p.text(36, 18, "Created with IVUS Platform · Developed by Raphael Arenas Pecora, MD", 7.5, muted);
-  pdfPreviewOpen(`${safeName(name)}_Case_statistics_${stamp()}.pdf`, buildPdf([p], [], [], `IVUS Platform case statistics - ${name}`), [p], null);
+  pdfPreviewOpen(`${safeName(name)}_Case_statistics_${stamp()}.pdf`, buildPdf([p], logo ? [logo] : [], [], `IVUS Platform case statistics - ${name}`), [p], null);
 }
 async function statsCopy() {
   const { s, name } = STATS_SHOWN;
@@ -7215,7 +7232,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.48", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.49", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
