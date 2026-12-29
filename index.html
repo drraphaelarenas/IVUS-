@@ -392,9 +392,7 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 #ptBar .sep { height: 1px; background: #34326a; margin: 2px 0; }
 #ptNotes { position: absolute; right: 12px; top: 12px; z-index: 8; width: 270px; max-height: 60%; overflow: auto; padding: 12px; background: #14132f; border: 1px solid #4c3fa0; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 #ptNotes h4 { margin: 0 0 2px; color: #fff; font: 700 13px Inter, sans-serif; }
-#ptNotes .n { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #262457; }
-#ptNotes .n .ic { width: 22px; text-align: center; font-weight: 800; } #ptNotes .n .tx { flex: 1; font-size: 12.5px; color: #e9e7ff; }
-#ptNotes .n small { display: block; color: #8f8cc4; font-size: 11px; }
+#ptNotes textarea { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 10px; resize: vertical; background: #0b0a1f; color: #f5f3ff; border: 1px solid #4c3fa0; border-radius: 9px; font: 500 13px/1.4 Inter, sans-serif; }
 #ptNotes .acts { margin-top: 10px; gap: 6px; flex-wrap: wrap; }
 #ptObs { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
   padding: 8px 12px; background: rgba(46, 16, 101, .96); border: 1px solid #a78bfa; border-radius: 12px; color: #f5f3ff; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.4); max-width: 92%; }
@@ -686,7 +684,6 @@ html.nogap .vid-main > *:not(:last-child) { margin-right: 20px; }
 html.nogap .pick > *:not(:last-child) { margin-right: 8px; }
 html.nogap .rb-mode > *:not(:last-child) { margin-right: 0; }
 html.nogap #ptBar > *:not(:last-child) { margin-bottom: 5px; }
-html.nogap #ptNotes .n > *:not(:last-child) { margin-right: 8px; }
 html.nogap #ptNotes .acts > *:not(:last-child) { margin-right: 6px; } html.nogap #ptNotes .acts > * { margin-bottom: 5px; }
 html.nogap #ptObs > *:not(:last-child) { margin-right: 10px; } html.nogap #ptObs > * { margin-bottom: 5px; }
 html.nogap #cmpBar > *:not(:last-child) { margin-right: 8px; } html.nogap #cmpBar > * { margin-bottom: 5px; }
@@ -784,7 +781,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
   <div class="stats-top" id="statsTop"></div>
   <table class="stats-t"><thead><tr><th>Plaque component</th><th>Frames</th><th>% of all frames</th><th>% of segmented</th></tr></thead><tbody id="statsRows"></tbody></table>
   <div class="lbl">A frame counts once for a component when at least one closed tracing of that component is in the frame. Guidewire, wall, lumen, intima and calcium shadow are left out.</div>
-  <div class="row stats-acts"><button class="btn sm" id="statsCsv">⤓ CSV</button><button class="btn sm" id="statsPdf">⤓ PDF</button><button class="btn sm" id="statsCopy">⧉ Copy table</button><button class="btn sm primary" id="statsClose">Close</button></div>
+  <div class="row stats-acts"><button class="btn sm" id="statsCsv" title="One row per frame: areas in mm², plaque burden, plaque components">⤓ CSV</button><button class="btn sm" id="statsPdf" title="The report of this window, as a document">⤓ PDF</button><button class="btn sm" id="statsCopy">⧉ Copy table</button><button class="btn sm primary" id="statsClose">Close</button></div>
 </div></div>
 <div id="busy" class="hidden"><div class="busy-card"><img src="" data-logo="1" alt="" /><b id="busyTitle">Opening…</b><div class="busy-bar"><i id="busyBar"></i></div><span id="busyText" class="lbl"></span></div></div>
 
@@ -1168,7 +1165,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
   <div class="pdf-sub">Options</div>
   <div class="pdf-pics col">
     <label class="chk"><input type="checkbox" id="pdfReport" /> 📊 Add the report page first (tiles, pullback map, plaque components, research team)</label>
-    <label class="chk"><input type="checkbox" id="pdfNotes" checked /> 🖌 Include drawing notes on the frame pages</label>
+    <label class="chk"><input type="checkbox" id="pdfNotes" checked /> 🖌 Include the drawings and the comment on the frame pages</label>
   </div>
   <div class="dlg-sum" id="pdfInfo" style="margin-top:12px"></div>
   <div class="dlg-btns" style="justify-content:flex-end"><button class="btn ghost" id="pdfCancel">Cancel</button><button class="btn primary" id="pdfGo">Preview PDF</button></div>
@@ -2203,9 +2200,9 @@ const CLASSES = [
   { id: "calcium", label: "Calcium", csv: "Calcium", color: "#FFFFFF", key: "3" },
   { id: "fibrosis", label: "Fibrosis", csv: "Fibrosis", color: "#00FF00", key: "4" },
   { id: "fibrolipid", label: "Fibrolipid", csv: "Fibrolipid", color: "#FF00FF", key: "5" },
-  { id: "lipid", label: "Lipid", csv: "Lipid", color: "#807FFF", key: "6" },
+  { id: "lipid", label: "Lipid", csv: "Lipid", color: "#FFFF00", key: "6" },
   { id: "intima", label: "Intima", csv: "Intima", color: "#DEB887", key: "7" },
-  { id: "guidewire_shadow", label: "Guidewire", csv: "Guidewire", color: "#FFFF00", key: "8" },
+  { id: "guidewire_shadow", label: "Guidewire", csv: "Guidewire", color: "#807FFF", key: "8" },
   { id: "calcium_shadow", label: "Calcium shadow", csv: "Calciumshadow", color: "#FFA500", key: "9" },
 ];
 const CLS = Object.fromEntries(CLASSES.map(c => [c.id, c]));
@@ -3701,7 +3698,7 @@ function pdfKeep() {
     edited: (f) => f.edited,
     unreviewed: (f) => !f.reviewed,
   }[which] || (() => true);
-  if ($("pdfNotes").checked) return (f) => keep(f) || !!(f.notes && f.notes.length);   // frames with drawing notes are always included
+  if ($("pdfNotes").checked) return (f) => keep(f) || !!(f.notes && f.notes.length) || !!noteComment(f);   // frames with drawing notes are always included
   return keep;
 }
 function pdfFramesSelected() {
@@ -3991,11 +3988,11 @@ async function makeReviewPdf() {
       const team = pdfTeam(), who = [["SEGMENTED BY", (f.edited && !team.segSet && f.editedBy) || team.seg, "seg"], [f.reviewed ? "REVIEWED BY" : "REVIEWER", (f.reviewed && !team.revSet && f.reviewedBy) || team.rev, "rev"]];
       pdfWho(p, who, lx);
       if (f.note) p.text(lx, ly - 18, "Note: " + f.note.slice(0, 140), 8.5, ink);
-      if (PDF_NOTES && f.notes && f.notes.length) {
-        const st = f.noteState || {}, by = [...new Set(f.notes.map(n => n.by).filter(Boolean))].join(", ");
-        p.text(lx, f.note ? ly - 30 : ly - 18, `Drawing notes: ${f.notes.length}${by ? " by " + by : ""}${st.open ? " · to correct" : st.doneBy ? " · observation done by " + st.doneBy : ""}` + (f.notes.some(n => n.text) ? " · " + f.notes.filter(n => n.text).map(n => "'" + n.text + "'").join("  ").slice(0, 110) : ""), 8.5, "#7c3aed");
+      if (PDF_NOTES && noteComment(f)) {   // the reviewer's one comment, on one or two lines
+        const st = f.noteState, lines = [""], y = f.note ? ly - 30 : ly - 18;
+        for (const w of (`Comment${st.textBy ? " (" + st.textBy + ")" : ""}: ` + noteComment(f).replace(/\s+/g, " ")).split(" ")) { const k = lines.length - 1; if ((lines[k] + " " + w).length > 160 && lines.length < 2) lines.push(w); else lines[k] += (lines[k] ? " " : "") + w; }
+        lines.forEach((t, k) => p.text(lx, y - k * 11, t, 8.5, "#7c3aed"));
       }
-
       outline.push({ title: `F${f.num}` + (f.reviewed ? " · reviewed" : ""), page: p });
     }
     if (withReport) { drawReportPage(reportPage, frames, pages.length, header);
@@ -4329,7 +4326,7 @@ function renderCaseDetail() {
     if (!userName() && !(await askName())) return;
     e.cloud ? cloudOpenCase(e) : openLibCase(e);
   }, "btn primary");
-  btn("📊 Statistics", "Frames and % with Calcium, Fibrosis, Fibrolipid and Lipid", () => showStats(k.st ? Object.assign({}, k.st, { nFrames: k.n || k.st.nFrames }) : null, e.caseName || e.scanId));
+  btn("📊 Statistics", "Frames and % with Calcium, Fibrosis, Fibrolipid and Lipid", () => showStats(k.st ? Object.assign({}, k.st, { nFrames: k.n || k.st.nFrames }) : null, e.caseName || e.scanId, () => statsLoad(e)));
   if (!e.legacy) {
     btn(e.status === "finished" ? "↺ Back to ongoing" : "✓ Mark finished", e.status === "finished" ? "Move back to ongoing cases" : "Move to finished cases",
       async () => { const st = e.status === "finished" ? "ongoing" : "finished"; await setCaseStatus(e.scanId, !!e.cloud, st, st === "ongoing"); renderCases(); });
@@ -4991,7 +4988,7 @@ const PLAQUE = [
   { id: "calcium", label: "Calcium", color: "#e5e7eb", pdf: "#9ca3af" },
   { id: "fibrosis", label: "Fibrosis", color: "#22c55e", pdf: "#16a34a" },
   { id: "fibrolipid", label: "Fibrolipid", color: "#e879f9", pdf: "#c026d3" },
-  { id: "lipid", label: "Lipid", color: "#818cf8", pdf: "#6366f1" },
+  { id: "lipid", label: "Lipid", color: "#FFFF00", pdf: "#facc15" },
 ];
 // frames: [{num, curves:{id:[loops]}, reviewed, flag}]
 function caseStats(frames, nFrames) {
@@ -5020,9 +5017,10 @@ const pct0 = (a, b) => b ? Math.round(a / b * 100) : 0;
 
 // ---------- the window ----------
 let STATS_SHOWN = null;
-function showStats(stats, caseName) {
+// load: gives { frames, mmpp } with the tracings, for the CSV table
+function showStats(stats, caseName, load) {
   if (!stats) { toast("No statistics yet — open the case once so its tracings can be counted", 5000); return; }
-  STATS_SHOWN = { s: stats, name: caseName };
+  STATS_SHOWN = { s: stats, name: caseName, load };
   const s = stats;
   $("statsTitle").textContent = "📊 Case statistics · " + caseName;
   $("statsWhen").textContent = "Counted on the tracings as they were at " + new Date(s.at || Date.now()).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
@@ -5038,13 +5036,32 @@ function statsRows() {
   const { s } = STATS_SHOWN;
   return PLAQUE.map(p => { const n = s.mat[p.id] || 0; return [p.label, n, pct1(n, s.nFrames), pct1(n, s.nSeg)]; });
 }
-function statsCSV() {
-  const { s, name } = STATS_SHOWN;
-  const L = [`# IVUS Platform case statistics — Created by Raphael Arenas Pecora, MD`, `Case,${csvCell(name)}`, `Counted at,${new Date(s.at).toISOString()}`,
-    `Frames in the case,${s.nFrames}`, `Frames segmented,${s.nSeg},${pct1(s.nSeg, s.nFrames)}%`, `Frames reviewed,${s.nRev},${pct1(s.nRev, s.nFrames)}%`,
-    `Frames with any plaque component,${s.anyPlaque || 0},${pct1(s.anyPlaque || 0, s.nFrames)}%`, ``,
-    `Plaque component,Frames,% of all frames,% of segmented frames`, ...statsRows().map(r => r.join(","))];
-  download(`${safeName(name)}_Case_statistics_${stamp()}.csv`, new Blob([L.join("\r\n") + "\r\n"], { type: "text/csv" }));
+// CSV = data for Excel / SPSS / R: one row per frame, one header row, areas in mm2 (the summary is in the PDF)
+async function statsCSV() {
+  const { name, load } = STATS_SHOWN, b = $("statsCsv"), was = b.textContent; let d = null;
+  b.disabled = true; b.textContent = "Reading…";
+  try { d = await load(); } catch (e) {}
+  b.disabled = false; b.textContent = was;
+  if (!d || !d.frames.length) { toast("The tracings of this case could not be read — open the case once, then try again", 5000); return; }
+  const mats = CLASSES.filter(c => c.id !== "lumen" && c.id !== "eem"), k2 = d.mmpp * d.mmpp, r3 = (v) => v.toFixed(3);
+  const rows = [["case", "frame", "segmented", "reviewed", "flagged", "lumen_mm2", "wall_eem_mm2", "plaque_media_mm2", "plaque_burden_pct"].concat(...mats.map(c => [c.id, c.id + "_mm2"]))];
+  for (const f of d.frames) {
+    const lps = (id) => ((f.curves || {})[id] || []).filter(lp => lp && lp.length >= 3), ar = (id) => lps(id).reduce((t, lp) => t + polyArea(evalClosedCatmullRom(lp, 10)) * k2, 0);
+    const L = ar("lumen"), E = ar("eem"), both = L > 0 && E > 0;
+    rows.push([csvCell(name), f.num, CLASSES.some(c => lps(c.id).length) ? 1 : 0, f.reviewed ? 1 : 0, f.flag && f.flag.open ? 1 : 0, L ? r3(L) : "", E ? r3(E) : "", both ? r3(E - L) : "", both ? ((E - L) / E * 100).toFixed(1) : ""]
+      .concat(...mats.map(c => { const n = lps(c.id).length; return [n ? 1 : 0, n ? r3(ar(c.id)) : ""]; })));
+  }
+  if (await download(`${safeName(name)}_Frame_data_${stamp()}.csv`, new Blob(["\ufeff" + rows.map(r => r.join(",")).join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" })) !== false) toast(`CSV saved: one row per frame, ${d.frames.length} frames`, 4000);
+}
+// the tracings of a case that is not open: the newest of this device's copy and the lab cloud's
+async function statsLoad(e) {
+  const id = e.scanId || (e.cloud && e.cloud.id), local = await idbGet("case_" + id).catch(() => null);
+  let remote = null; if (e.cloud) { try { remote = await cJSON(`cases/${e.cloud.id}/state.json`); } catch (err) {} }
+  const st = remote ? (local ? mergeState(local, remote) : remote) : local; if (!st) return null;
+  const map = {}; for (const k in st.frames || {}) map[+k + 1] = st.frames[k];
+  let nums = e.cloud && e.cloud.frameNames ? e.cloud.frameNames.map(frameNumberFromName) : (await getCaseFrames(id).catch(() => [])).map((x, i) => frameNumberFromName((x && x.name) || "", i));
+  if (!nums.length) nums = Object.keys(map).map(Number);
+  return { mmpp: st.mmpp || e.mmpp || 0.01749253, frames: [...new Set(nums)].sort((a, b) => a - b).map(n => Object.assign({ num: n, curves: {} }, map[n])) };
 }
 function csvCell(t) { t = String(t); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
 async function statsPDF() {
@@ -5616,8 +5633,18 @@ function chatQuickFlag() {   // from the review bar / Frame tab
 // ---------- 📷 screenshots ----------
 async function screenshotBlob(withOverlay = true) {   // the whole frame at full resolution, with the tracings as in the Review PDF
   const f = curFrame(); await ensureImage(f); await findBurnedText();   // the scanner text must be known, so that it can be removed
-  const W = IMG_W, H = IMG_H, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const W = IMG_W, H = IMG_H, two = CMP.on && !CMP.one, gap = 6, top = two ? 34 : 0, c = document.createElement("canvas"); c.width = two ? 2 * W + gap : W; c.height = H + top;
   const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+  if (two) {   // Compare with two windows: the frozen reference on the left, the edit on the right
+    const kind = !withOverlay ? "raw" : S.fill ? "fill" : "lines", num = `Frame ${f.num}/${S.frames[S.frames.length - 1].num}`, was = CMP.snap.get(S.idx) || cmpSnapOf(f);
+    g.fillStyle = "#14132f"; g.fillRect(0, 0, c.width, c.height);
+    for (const [i, fr, label, col] of [[0, Object.assign({}, f, { curves: was.curves }), "Current segmentation (reference)", "#c4b5fd"], [1, f, "Edit", "#67e8f9"]]) {
+      const one = document.createElement("canvas"); one.width = W; one.height = H; const q = one.getContext("2d"); q.imageSmoothingQuality = "high";
+      drawFrameTo(q, fr, displayImage(f), IMG, kind, 0.25, num);
+      g.drawImage(one, i * (W + gap), top); g.fillStyle = col; g.font = "700 15px Inter, Helvetica, sans-serif"; g.textBaseline = "middle"; g.fillText(label, i * (W + gap) + 12, top / 2 + 1);
+    }
+    return await new Promise(r => c.toBlob(r, "image/png"));
+  }
   // colour fill only when "Translucent fill" is ticked; one frame number, as on the screen
   drawFrameTo(g, f, displayImage(f), IMG, !withOverlay ? "raw" : S.fill ? "fill" : "lines", 0.25, `Frame ${f.num}/${S.frames[S.frames.length - 1].num}`);
   return await new Promise(r => c.toBlob(r, "image/png"));
@@ -5994,15 +6021,29 @@ function initReview2() {
 // frame is flagged for correction; whoever corrects it sees the notes and presses “✓ Observation done”.
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
-const PT = { on: false, tool: "pen", color: "#ef4444", size: 2, cur: null, hide: false };
+const PT = { on: false, tool: "pen", color: "#ef4444", size: 2, cur: null, hide: false, sel: null, drag: null, hist: [], tap: 0 };
 const PT_COLORS = ["#ef4444", "#facc15", "#22d3ee", "#ffffff"];
 const PT_SIZES = [2, 4, 7];
-const PT_ICON = { get pen() { return icon("draw", 18); }, get line() { return icon("line", 18); }, arrow: "↗", circle: "◯", rect: "▭", get paint() { return icon("marker", 18); }, text: "T" };
-const PT_NAME = { pen: "Pen", line: "Line", arrow: "Arrow", circle: "Circle", rect: "Rectangle", paint: "Paint", text: "Text" };
+const PT_ICON = { move: "✥", get pen() { return icon("draw", 18); }, get line() { return icon("line", 18); }, arrow: "↗", circle: "◯", rect: "▭", get paint() { return icon("marker", 18); }, text: "T" };
+const PT_NAME = { move: "Move: drag a drawing or a text; double-click a text to edit it", pen: "Pen", line: "Line", arrow: "Arrow", circle: "Circle", rect: "Rectangle", paint: "Paint", text: "Text" };
 const notesOf = (f) => (f && f.notes) || [];
-const notesOpen = (f) => !!(f && f.noteState && f.noteState.open && notesOf(f).length);
+const notesOpen = (f) => !!(f && f.noteState && f.noteState.open && (notesOf(f).length || noteComment(f)));
+const noteComment = (f) => String((f && f.noteState && f.noteState.text) || "").trim();   // the one comment of the reviewer on this frame
 
 // ---------- drawing the notes (screen canvas, PDF pictures) ----------
+// a text note: its lines (n.w = width of the box in image px, set with the handle) and the box around it
+function noteText(g, n, map, k) {
+  const fs = Math.round((12 + 4 * n.size) * Math.max(0.7, Math.min(1.8, k))), lh = Math.round(fs * 1.22), p = map(n.pts[0]), s = map([n.pts[0][0] + 1, n.pts[0][1]])[0] - p[0], max = n.w ? Math.max(fs * 2, n.w * s) : Infinity;
+  g.font = `700 ${fs}px Inter, Helvetica, sans-serif`;
+  const lines = [];
+  for (const par of String(n.text || "").split("\n")) {
+    let cur = "";
+    for (const wd of par.split(" ")) { const t = cur ? cur + " " + wd : wd; if (cur && g.measureText(t).width > max) { lines.push(cur); cur = wd; } else cur = t; }
+    lines.push(cur);
+  }
+  const w = Math.max(10, ...lines.map(t => g.measureText(t).width));
+  return { fs, lh, lines, x: p[0], y: p[1] - fs * 0.85, w: n.w ? Math.max(w, max) : w, h: (lines.length - 1) * lh + fs * 1.12 };
+}
 function drawNotesOn(g, f, map, k) {
   const ns = notesOf(f); if (!ns.length) return;
   g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.setLineDash([]);
@@ -6011,9 +6052,8 @@ function drawNotesOn(g, f, map, k) {
     g.strokeStyle = n.color; g.fillStyle = n.color;
     if (n.type === "paint") { g.globalAlpha = 0.38; g.lineWidth = w * 4.5; } else { g.globalAlpha = 1; g.lineWidth = w; }
     if (n.type === "text") {
-      const fs = Math.round((12 + 4 * n.size) * Math.max(0.7, Math.min(1.8, k)));
-      g.font = `700 ${fs}px Inter, Helvetica, sans-serif`; g.lineWidth = Math.max(2, fs / 5); g.strokeStyle = "rgba(0,0,0,.75)";
-      g.strokeText(n.text, P[0][0], P[0][1]); g.fillStyle = n.color; g.fillText(n.text, P[0][0], P[0][1]);
+      const b = noteText(g, n, map, k); g.lineWidth = Math.max(2, b.fs / 5); g.strokeStyle = "rgba(0,0,0,.75)"; g.fillStyle = n.color;
+      b.lines.forEach((t, i) => { const y = P[0][1] + i * b.lh; g.strokeText(t, P[0][0], y); g.fillText(t, P[0][0], y); });
       continue;
     }
     g.beginPath();
@@ -6037,7 +6077,38 @@ function drawNotesScreen(g) {
   if (!show) return;
   const tmp = PT.cur ? Object.assign({}, f, { notes: [...notesOf(f), PT.cur] }) : f;
   drawNotesOn(g, tmp, toScr, S.view.s);
+  if (PT.on && PT.sel) ptDrawSel(g);
+  if (PT.on && PT.tool === "erase" && PT.at) { const q = toScr(PT.at); g.save(); g.beginPath(); g.arc(q[0], q[1], PT_RUB[PT.size] || 14, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,.18)"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#fff"; g.stroke(); g.restore(); }
 }
+// ---------- the selected note: box, ✕ delete, ✎ edit, handle for the width of a text ----------
+function ptBox(n) {   // screen px
+  if (n.type === "text") { const b = noteText($("cv").getContext("2d"), n, toScr, S.view.s); return { x: b.x - 7, y: b.y - 6, w: b.w + 14, h: b.h + 12 }; }
+  const P = n.pts.map(toScr), xs = P.map(p => p[0]), ys = P.map(p => p[1]), x = Math.min(...xs) - 9, y = Math.min(...ys) - 9; return { x, y, w: Math.max(...xs) + 9 - x, h: Math.max(...ys) + 9 - y };
+}
+function ptKnobs(n) { const b = ptBox(n), k = { del: [b.x + b.w, b.y] }; if (n.type === "text") { k.edit = [b.x, b.y]; k.wide = [b.x + b.w, b.y + b.h / 2 + (b.h < 44 ? 9 : 0)]; } return k; }
+function ptDrawSel(g) {
+  const n = PT.sel; if (!notesOf(curFrame()).includes(n)) { PT.sel = null; return; }
+  g.save(); const b = ptBox(n), k = ptKnobs(n);
+  g.setLineDash([5, 4]); g.lineWidth = 1.5; g.strokeStyle = "#c4b5fd"; g.fillStyle = "rgba(109,40,217,.16)"; g.beginPath(); g.rect(b.x, b.y, b.w, b.h); g.fill(); g.stroke(); g.setLineDash([]);
+  const dot = (p, c, r) => { g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI * 2); g.fillStyle = c; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#fff"; g.stroke(); };
+  if (k.wide) dot(k.wide, "#6d28d9", 6);
+  dot(k.del, "#dc2626", 10); g.beginPath(); g.moveTo(k.del[0] - 3.6, k.del[1] - 3.6); g.lineTo(k.del[0] + 3.6, k.del[1] + 3.6); g.moveTo(k.del[0] + 3.6, k.del[1] - 3.6); g.lineTo(k.del[0] - 3.6, k.del[1] + 3.6); g.lineWidth = 2; g.stroke();
+  if (k.edit) { dot(k.edit, "#6d28d9", 10); g.font = "700 12px Inter, Helvetica, sans-serif"; g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("✎", k.edit[0], k.edit[1] + 0.5); }
+  g.restore();
+}
+function ptHist(f) { PT.hist.push({ f, notes: JSON.stringify(notesOf(f)) }); if (PT.hist.length > 40) PT.hist.shift(); }
+function ptPick(f, p, textOnly) {   // the note under the finger / mouse, the newest first
+  const q = toScr(p), ns = notesOf(f), pad = S.touchInput ? 8 : 0;
+  for (let i = ns.length - 1; i >= 0; i--) if (ns[i].type === "text") { const b = ptBox(ns[i]); if (q[0] >= b.x - pad && q[0] <= b.x + b.w + pad && q[1] >= b.y - pad && q[1] <= b.y + b.h + pad) return ns[i]; }
+  if (textOnly) return null;
+  const i = ptNear(f, p); return i >= 0 ? ns[i] : null;
+}
+function ptDelete(n) { const f = curFrame(), i = notesOf(f).indexOf(n); if (i < 0) return; ptHist(f); f.notes.splice(i, 1); PT.sel = null; ptChanged(f); }
+async function ptEditText(n) {
+  const f = curFrame(), t = await askText("Edit the text:", n.text, "Save"); if (!t || !t.trim() || t.trim() === n.text || !notesOf(f).includes(n)) return;
+  ptHist(f); n.text = t.trim().slice(0, 240); ptChanged(f);
+}
+function ptStyle() { const f = curFrame(); if (PT.sel && notesOf(f).includes(PT.sel)) { ptHist(f); PT.sel.color = PT.color; PT.sel.size = PT.size; ptChanged(f); } }
 
 // ---------- painting mode ----------
 function startPaint() {
@@ -6051,7 +6122,7 @@ function startPaint() {
 }
 function stopPaint() {
   if (!PT.on) return;
-  PT.on = false; PT.cur = null;
+  PT.on = false; PT.cur = null; PT.sel = null; PT.drag = null; PT.rub = null; PT.at = null;
   document.body.classList.remove("paint");
   for (const id of ["ptBar", "ptNotes", "ptLayer"]) $(id).classList.add("hidden");
   ptModeButtons(); render(); ptBanner();
@@ -6066,38 +6137,49 @@ function ptPlaceLayer() {
 function ptRenderBar() {
   const b = $("ptBar");
   b.innerHTML = Object.keys(PT_ICON).map(t => `<button class="t${PT.tool === t ? " on" : ""}" data-t="${t}" title="${PT_NAME[t]}">${PT_ICON[t]}</button>`).join("") +
-    `<button class="t${PT.tool === "erase" ? " on" : ""}" data-t="erase" title="Eraser — click a drawing to remove it">${icon("eraser", 18)}</button><div class="sep"></div>` +
+    `<button class="t${PT.tool === "erase" ? " on" : ""}" data-t="erase" style="color:#f9a8d4" title="Eraser (E): click a drawing or a text to delete it, or rub to erase only a part. The three dots set its size">${icon("eraser", 18)}</button><div class="sep"></div>` +
     PT_COLORS.map(c => `<button class="sw${PT.color === c ? " on" : ""}" data-c="${c}" style="background:${c}" title="Colour"></button>`).join("") +
     `<div class="sep"></div>` + PT_SIZES.map((s, i) => `<button class="t sz${PT.size === i ? " on" : ""}" data-s="${i}" title="Size"><i style="width:${4 + i * 4}px;height:${4 + i * 4}px"></i></button>`).join("") +
     `<div class="sep"></div><button class="t" data-a="undo" title="Undo the last drawing">↶</button><button class="t" data-a="close" title="Leave drawing mode">✕</button>`;
-  b.querySelectorAll("[data-t]").forEach(x => x.onclick = () => { PT.tool = x.dataset.t; ptRenderBar(); });
-  b.querySelectorAll("[data-c]").forEach(x => x.onclick = () => { PT.color = x.dataset.c; ptRenderBar(); });
-  b.querySelectorAll("[data-s]").forEach(x => x.onclick = () => { PT.size = +x.dataset.s; ptRenderBar(); });
+  b.querySelectorAll("[data-t]").forEach(x => x.onclick = () => { PT.tool = x.dataset.t; if (PT.tool !== "move") PT.sel = null; $("ptLayer").style.cursor = PT.tool === "move" ? "default" : ""; ptRenderBar(); render(); });
+  b.querySelectorAll("[data-c]").forEach(x => x.onclick = () => { PT.color = x.dataset.c; ptRenderBar(); ptStyle(); });
+  b.querySelectorAll("[data-s]").forEach(x => x.onclick = () => { PT.size = +x.dataset.s; ptRenderBar(); ptStyle(); });
   b.querySelector('[data-a="undo"]').onclick = ptUndo; b.querySelector('[data-a="close"]').onclick = stopPaint;
 }
-function ptRenderNotes() {
-  const f = curFrame(), ns = notesOf(f), box = $("ptNotes");
-  const st = f.noteState || {};
-  box.innerHTML = `<h4>🖌 Drawing notes · F${f.num}</h4><div class="lbl">Saved with this frame — whoever corrects it sees them</div>` +
-    (ns.length ? ns.map((n, i) => `<div class="n"><span class="ic" style="color:${n.color}">${n.type === "text" ? "T" : PT_ICON[n.type] || "•"}</span><div class="tx">${esc(PT_NAME[n.type] || n.type)}${n.text ? ` · “${esc(n.text)}”` : ""}<small>${esc(n.by || "")} · ${new Date(n.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small></div><button class="btn sm ghost" data-del="${i}" title="Remove">✕</button></div>`).join("")
-      : `<div class="lbl" style="margin-top:8px">Nothing drawn yet. Pick a tool on the left and draw on the frame.</div>`) +
-    `<div class="row acts">${st.open ? `<span class="lbl">🚩 flagged for correction${st.by ? " by " + esc(st.by) : ""}</span>` : `<button class="btn sm primary" id="ptFlag"${ns.length ? "" : " disabled"}>✓ Save notes &amp; flag for correction</button>`}<button class="btn sm" id="ptClear"${ns.length ? "" : " disabled"}>Clear all</button></div>`;
-  box.querySelectorAll("[data-del]").forEach(x => x.onclick = () => { f.notes.splice(+x.dataset.del, 1); ptChanged(f); });
-  const fl = $("ptFlag"); if (fl) fl.onclick = ptFlagForCorrection;
-  $("ptClear").onclick = async () => { if (await ask(`Remove all ${ns.length} drawing note(s) on F${f.num}?`, "Remove")) { f.notes = []; if (f.noteState) f.noteState.open = false; ptChanged(f); } };
+function ptRenderNotes() {   // one comment for the whole frame, whatever is drawn on it
+  const f = curFrame(), box = $("ptNotes"), st = f.noteState || {};
+  const n = notesOf(f).length, any = () => notesOf(f).length || noteComment(f);
+  box.innerHTML = `<h4>💬 Comment · F${f.num}</h4>` +
+    `<textarea id="ptComment" rows="3" maxlength="300" placeholder="Optional: one comment for this frame"></textarea>` +
+    `<div class="row acts">${st.open ? `<span class="lbl">🚩 flagged for correction${st.by ? " by " + esc(st.by) : ""}</span>` : `<button class="btn sm primary" id="ptFlag">✓ Save &amp; flag for correction</button>`}${n ? `<button class="btn sm" id="ptClear">Clear drawings</button>` : ""}</div>`;
+  const t = $("ptComment"), fl = $("ptFlag"), cl = $("ptClear");
+  t.value = st.text || ""; if (fl) { fl.disabled = !any(); fl.onclick = ptFlagForCorrection; }
+  t.oninput = () => {
+    f.noteState = Object.assign({}, f.noteState, { text: t.value, textBy: whoAmI() }); f.touchedAt = Date.now(); scheduleSave();
+    if (f.noteState.open && !any()) { f.noteState.open = false; }
+    if (f.flag && f.flag.open && /^🖌/.test(f.flag.note || "")) f.flag.note = "🖌 " + (noteComment(f) || "See the drawings on this frame") + " — please correct";
+    if (fl) fl.disabled = !any();
+  };
+  t.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Escape") t.blur(); };
+  if (cl) cl.onclick = async () => { if (await ask(`Remove everything drawn on F${f.num}? The comment stays.`, "Remove")) { ptHist(f); PT.sel = null; f.notes = []; if (f.noteState && !noteComment(f)) f.noteState.open = false; ptChanged(f); } };
 }
 function ptChanged(f) {
   f.touchedAt = Date.now(); scheduleSave(); render(); ptRenderNotes(); updateInfo(); renderTimeline(); ptBanner();
 }
-function ptUndo() { const f = curFrame(); if (!notesOf(f).length) return; f.notes.pop(); ptChanged(f); }
+function ptUndo() {   // undoes the last step on this frame: a drawing, a move, an edit or a removal
+  const f = curFrame(); let k = PT.hist.length - 1; while (k >= 0 && PT.hist[k].f !== f) k--;
+  if (k < 0) { toast("Nothing to undo on this frame"); return; }
+  f.notes = JSON.parse(PT.hist.splice(k, 1)[0].notes); PT.sel = null; ptChanged(f);
+}
+function ptTool(t) { PT.tool = t; $("ptLayer").style.cursor = t === "move" ? "default" : ""; ptRenderBar(); }
 async function ptFlagForCorrection() {
-  const f = curFrame(), n = notesOf(f).length; if (!n) return;
-  const now = Date.now(), who = whoAmI();
-  f.noteState = { open: true, by: who, at: now };
-  f.flag = { open: true, by: who, at: now, note: `🖌 ${n} drawing note${n > 1 ? "s" : ""} — please correct` };
+  const f = curFrame(), c = noteComment(f); if (!notesOf(f).length && !c) return;
+  const now = Date.now(), who = whoAmI(), msg = "🖌 " + (c || "See the drawings on this frame") + " — please correct";
+  f.noteState = { open: true, by: who, at: now, text: c, textBy: c ? who : "" };
+  f.flag = { open: true, by: who, at: now, note: msg };
   ptChanged(f); clearTimeout(saveT); await saveNow();
-  try { await chatStore({ key: `${now}_${chatMyId()}.json`, at: now, uid: chatMyId(), by: who, text: `🖌 ${n} drawing note${n > 1 ? "s" : ""} on this frame — please correct`, kind: "flag", frame: f.num, files: [] }, { key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat` }); } catch (e) {}
-  toast(`🚩 F${f.num} flagged for correction with ${n} drawing note${n > 1 ? "s" : ""}`, 4000);
+  try { await chatStore({ key: `${now}_${chatMyId()}.json`, at: now, uid: chatMyId(), by: who, text: msg, kind: "flag", frame: f.num, files: [] }, { key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat` }); } catch (e) {}
+  toast(`🚩 F${f.num} flagged for correction`, 4000);
 }
 async function ptObservationDone() {
   const f = curFrame(); if (!notesOpen(f)) return;
@@ -6105,7 +6187,7 @@ async function ptObservationDone() {
   f.noteState = Object.assign({}, f.noteState, { open: false, doneBy: who, doneAt: now });
   if (f.flag && f.flag.open && /^🖌/.test(f.flag.note || "")) f.flag = Object.assign({}, f.flag, { open: false, resolvedBy: who, resolvedAt: now });
   ptChanged(f); clearTimeout(saveT); await saveNow();
-  try { await chatStore({ key: `${now}_${chatMyId()}.json`, at: now, uid: chatMyId(), by: who, text: "Drawing notes addressed — observation done", kind: "resolve", frame: f.num, files: [] }, { key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat` }); } catch (e) {}
+  try { await chatStore({ key: `${now}_${chatMyId()}.json`, at: now, uid: chatMyId(), by: who, text: "Correction done", kind: "resolve", frame: f.num, files: [] }, { key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat` }); } catch (e) {}
   toast(`✓ Observation done on F${f.num}`);
 }
 // banner for whoever corrects the frame
@@ -6114,13 +6196,13 @@ function ptBanner() {
   const f = curFrame(), on = notesOpen(f) && !PT.on;
   b.classList.toggle("hidden", !on);
   if (!on) return;
-  const n = notesOf(f).length, by = (f.noteState && f.noteState.by) || (f.notes[0] && f.notes[0].by) || "A reviewer";
-  b.innerHTML = `🖌 <b>${esc(String(by).split(/[\s@]/)[0])} left ${n} drawing note${n > 1 ? "s" : ""} on F${f.num}</b><span class="lbl">correct the tracing, then</span>` +
-    `<button class="btn sm primary" id="ptDone">✓ Observation done</button><button class="btn sm" id="ptHide">${PT.hide ? "👁 Show notes" : "👁 Hide notes"}</button>`;
+  const c = noteComment(f), by = (f.noteState && f.noteState.by) || (notesOf(f)[0] && notesOf(f)[0].by) || "A reviewer";
+  b.innerHTML = `🖌 <b>${esc(String(by).split(/[\s@]/)[0])} ${c ? "on F" + f.num + ":</b> <span>“" + esc(c) + "”</span>" : "marked F" + f.num + " for correction</b>"}` +
+    `<button class="btn sm primary" id="ptDone">✓ Observation done</button><button class="btn sm" id="ptHide">${PT.hide ? "👁 Show drawings" : "👁 Hide drawings"}</button>`;
   $("ptDone").onclick = ptObservationDone;
   $("ptHide").onclick = () => { PT.hide = !PT.hide; render(); ptBanner(); };
 }
-function ptOnFrame() { PT.cur = null; if (PT.on) ptRenderNotes(); ptBanner(); }
+function ptOnFrame() { PT.cur = null; PT.sel = null; PT.drag = null; PT.rub = null; PT.at = null; if (PT.on) ptRenderNotes(); ptBanner(); }
 
 // ---------- pointer input on the layer above the canvas ----------
 function ptEvt(e) { const r = cv.getBoundingClientRect(); return toImg(e.clientX - r.left, e.clientY - r.top); }
@@ -6144,39 +6226,125 @@ async function ptDown(e) {
   if (!PT.on || e.button > 0) return;
   e.preventDefault();
   const f = curFrame(), p = ptEvt(e);
-  if (PT.tool === "erase") { const i = ptNear(f, p); if (i >= 0) { f.notes.splice(i, 1); ptChanged(f); } return; }
+  if (PT.tool === "erase") {
+    PT.rub = { f, from: p, last: p, before: JSON.stringify(notesOf(f)), done: false, moved: false }; PT.at = p; $("ptLayer").setPointerCapture(e.pointerId); render(); return;   // a click deletes the whole drawing (ptUp), rubbing erases the part under it
+  }
+  if (PT.tool === "move" || PT.tool === "text") {
+    const q = toScr(p);
+    if (PT.sel && notesOf(f).includes(PT.sel)) {
+      const k = ptKnobs(PT.sel), R = S.touchInput || e.pointerType === "touch" ? 20 : 12, at = (o) => o && Math.hypot(o[0] - q[0], o[1] - q[1]) < R;
+      if (at(k.del)) { ptDelete(PT.sel); return; }
+      if (at(k.edit)) { ptEditText(PT.sel); return; }
+      if (at(k.wide)) { PT.drag = { n: PT.sel, wide: true, from: p, w: ptBox(PT.sel).w - 14, before: JSON.stringify(notesOf(f)) }; $("ptLayer").setPointerCapture(e.pointerId); return; }
+    }
+    const n = ptPick(f, p, PT.tool === "text");
+    if (n) {
+      if (PT.tool !== "move") ptTool("move");
+      const twice = PT.sel === n && n.type === "text" && Date.now() - PT.tap < 380;
+      PT.tap = Date.now(); PT.sel = n; PT.color = n.color; PT.size = n.size; ptRenderBar();
+      PT.drag = { n, twice, from: p, pts: n.pts.map(x => x.slice()), before: JSON.stringify(notesOf(f)) }; $("ptLayer").setPointerCapture(e.pointerId); render(); return;
+    }
+    if (PT.tool === "move") { PT.sel = null; render(); return; }
+  }
   if (PT.tool === "text") {
     const t = await askText("Text to place on the frame:", "", "Add");
     if (!t || !t.trim()) return;
-    f.notes = notesOf(f).concat([{ type: "text", color: PT.color, size: PT.size, pts: [p], text: t.trim().slice(0, 120), by: whoAmI(), at: Date.now() }]);
-    ptChanged(f); return;
+    ptHist(f); f.notes = notesOf(f).concat([{ type: "text", color: PT.color, size: PT.size, pts: [p], text: t.trim().slice(0, 240), by: whoAmI(), at: Date.now() }]);
+    PT.sel = f.notes[f.notes.length - 1]; if (ptBox(PT.sel).w > IMG_W * 0.42 * S.view.s) PT.sel.w = Math.round(IMG_W * 0.4);   // a long text wraps by itself
+    ptTool("move"); ptChanged(f);   // new text is selected: drag it to its place
+    if (!PT.told) { PT.told = true; toast("Drag the text to move it · ✎ or double-click edits it · the round handle changes its width", 5000); }
+    return;
   }
   PT.cur = { type: PT.tool, color: PT.color, size: PT.size, pts: PT.tool === "pen" || PT.tool === "paint" ? [p] : [p, p], by: whoAmI(), at: Date.now() };
   $("ptLayer").setPointerCapture(e.pointerId);
   render();
 }
+// ---------- the eraser: rubs out the part of a drawing it passes over ----------
+const PT_RUB = [8, 14, 24];   // radius, screen px (the three size buttons)
+const ptRubR = () => (PT_RUB[PT.size] || 14) / S.view.s;
+function ptOutline(n) {   // the points of a drawing, close enough together to cut it anywhere (image px)
+  let P = n.pts;
+  if (n.type === "rect") { const [a, b] = P; P = [a, [b[0], a[1]], b, [a[0], b[1]], a]; }
+  if (n.type === "circle") { const [a, b] = P, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, rx = Math.abs(b[0] - a[0]) / 2, ry = Math.abs(b[1] - a[1]) / 2; P = []; for (let i = 0; i <= 72; i++) P.push([cx + rx * Math.cos(i * Math.PI / 36), cy + ry * Math.sin(i * Math.PI / 36)]); }
+  const out = [P[0]];
+  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)); for (let k = 1; k <= m; k++) out.push([a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m]); }
+  return out;
+}
+function ptRub(f, a, b) {
+  const R = ptRubR(), out = []; let hit = false;
+  for (const n of notesOf(f)) {
+    if (n.type === "text") { out.push(n); continue; }
+    const P = ptOutline(n), gone = P.map(q => segDist(q, a, b) < R + (n.type === "paint" ? 3 : 0));
+    if (!gone.includes(true)) { out.push(n); continue; }
+    hit = true; if (n.type === "arrow") continue;   // half an arrow says nothing: it goes as a whole
+    let run = []; const parts = [];
+    P.forEach((q, i) => { if (gone[i]) { if (run.length) parts.push(run); run = []; } else run.push(q); }); if (run.length) parts.push(run);
+    if ((n.type === "circle" || n.type === "rect") && parts.length > 1 && !gone[0] && !gone[P.length - 1]) parts[0] = parts.pop().concat(parts[0].slice(1));
+    for (const q of parts) if (q.length > 2) out.push(Object.assign({}, n, { type: n.type === "paint" ? "paint" : "pen", pts: q.map(v => [Math.round(v[0] * 10) / 10, Math.round(v[1] * 10) / 10]) }));
+  }
+  if (hit) { f.notes = out; if (PT.rub) PT.rub.done = true; }
+}
 function ptMove(e) {
-  if (!PT.cur) return;
+  if (PT.tool === "erase") {
+    const p = ptEvt(e); PT.at = p; const r = PT.rub; if (r && r.f === curFrame() && (r.moved || Math.hypot(p[0] - r.from[0], p[1] - r.from[1]) * S.view.s > 5)) { r.moved = true; ptRub(r.f, r.last, p); r.last = p; }
+    render(); return;
+  }
+  if (PT.drag) {
+    const d = PT.drag, p = ptEvt(e), dx = p[0] - d.from[0], dy = p[1] - d.from[1]; if (!d.moved && Math.hypot(dx, dy) * S.view.s < 4) return; d.moved = true;
+    if (d.wide) d.n.w = Math.max(24 / S.view.s, d.w / S.view.s + dx); else d.n.pts = d.pts.map(q => [q[0] + dx, q[1] + dy]);
+    render(); return;
+  }
+  if (!PT.cur) { if (PT.tool === "move" && e.pointerType !== "touch") { const p = ptEvt(e), q = toScr(p), k = PT.sel && notesOf(curFrame()).includes(PT.sel) ? ptKnobs(PT.sel) : {}, at = (o) => o && Math.hypot(o[0] - q[0], o[1] - q[1]) < 12; $("ptLayer").style.cursor = at(k.del) || at(k.edit) ? "pointer" : at(k.wide) ? "ew-resize" : ptPick(curFrame(), p) ? "move" : "default"; } return; }
   const p = ptEvt(e), c = PT.cur;
   if (c.type === "pen" || c.type === "paint") { const q = c.pts[c.pts.length - 1]; if (Math.hypot(q[0] - p[0], q[1] - p[1]) * S.view.s > 2) c.pts.push(p); }
   else c.pts[1] = p;
   render();
 }
-function ptUp() {
+function ptUp(e) {
+  if (PT.rub) {
+    const r = PT.rub; if (!r.moved && e && e.type === "pointerup" && r.f === curFrame()) { const n = ptPick(r.f, r.from); if (n) { r.f.notes = notesOf(r.f).filter(x => x !== n); r.done = true; } }
+    PT.rub = null; if (e && e.pointerType === "touch") PT.at = null; if (r.done) { PT.hist.push({ f: r.f, notes: r.before }); ptChanged(r.f); } render(); return; }
+  const d = PT.drag;
+  if (d) {
+    PT.drag = null; if (!d.moved) { if (d.twice) { PT.tap = 0; ptEditText(d.n); } return; } const f = curFrame(); if (!notesOf(f).includes(d.n)) return;
+    const r = (v) => Math.round(v * 10) / 10; PT.tap = 0;
+    // it stays on the picture, so that it can always be found again
+    const cl = (v, m) => Math.max(4, Math.min(m - 4, v)), a = d.n.pts[0], sx = cl(a[0], IMG_W) - a[0], sy = cl(a[1], IMG_H) - a[1]; d.n.pts = d.n.pts.map(q => [r(q[0] + sx), r(q[1] + sy)]); if (d.n.w) d.n.w = r(d.n.w);
+    PT.hist.push({ f, notes: d.before }); ptChanged(f); return;
+  }
   const c = PT.cur; if (!c) return;
   PT.cur = null;
   const f = curFrame(), P = c.pts, span = Math.hypot(P[P.length - 1][0] - P[0][0], P[P.length - 1][1] - P[0][1]) * S.view.s;
-  if ((c.type === "pen" || c.type === "paint") ? P.length < 2 : span < 4) { render(); return; }
+  if ((c.type === "pen" || c.type === "paint") ? P.length < 2 : span < 4) {   // a click, not a drawing: it selects the drawing under it (✕ deletes)
+    const n = e && e.type === "pointerup" ? ptPick(f, P[0]) : null; if (n) { PT.sel = n; ptTool("move"); } render(); return;
+  }
   c.pts = c.pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]);
-  f.notes = notesOf(f).concat([c]);
+  ptHist(f); f.notes = notesOf(f).concat([c]);
   ptChanged(f);
 }
 function initPaint() {
   const L = $("ptLayer");
   L.addEventListener("pointerdown", ptDown); L.addEventListener("pointermove", ptMove);
   L.addEventListener("pointerup", ptUp); L.addEventListener("pointercancel", ptUp);
+  L.addEventListener("pointerleave", () => { if (PT.at && !PT.rub) { PT.at = null; render(); } });
   L.addEventListener("wheel", (e) => { e.preventDefault(); cv.dispatchEvent(new WheelEvent("wheel", e)); }, { passive: false });
   L.addEventListener("contextmenu", (e) => e.preventDefault());
+  addEventListener("keydown", (e) => {
+    if (!PT.on || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "") || document.querySelector(".dlg:not(.hidden)")) return;
+    const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    if ((e.key === "Delete" || e.key === "Backspace") && PT.sel) { stop(); ptDelete(PT.sel); }
+    else if (e.key.toLowerCase() === "e" && !e.ctrlKey && !e.metaKey && !e.altKey) { stop(); PT.sel = null; ptTool("erase"); render(); }
+    else if (e.key === "Escape" && PT.sel) { stop(); PT.sel = null; render(); }
+    else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") { stop(); ptUndo(); }
+  }, true);
+  // review mode without the drawing tools: a click on a drawing opens them with that drawing selected
+  let dn = null; const cvs = $("cv");
+  cvs.addEventListener("pointerdown", (e) => { dn = [e.clientX, e.clientY]; });
+  cvs.addEventListener("click", (e) => {
+    if (PT.on || !S.started || S.mode !== "review" || CMP.on || !dn || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 5) return;
+    const f = curFrame(); if (!notesOpen(f) || PT.hide) return; const n = ptPick(f, ptEvt(e)); if (!n) return;
+    startPaint(); ptTool("move"); PT.sel = n; render();
+  });
   $("rbDraw").onclick = () => PT.on ? stopPaint() : startPaint();
   $("rbSeg").onclick = () => { if (PT.on) stopPaint(); CMP.on ? closeCompare() : startCompare(); ptModeButtons(); };
   $("bDrawFrame").onclick = () => PT.on ? stopPaint() : startPaint();
@@ -7232,7 +7400,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.49", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.50", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -8012,7 +8180,7 @@ function updateInfo() {
   const f = curFrame();
   $("fLbl").textContent = "F" + f.num;
   const st = $("fState");
-  st.textContent = notesOpen(f) ? `🖌 ${notesOf(f).length} to fix` : "🚩 flagged";
+  st.textContent = notesOpen(f) ? `🖌 to fix` : "🚩 flagged";
   st.classList.toggle("hidden", !notesOpen(f) && !(f.flag && f.flag.open));   // shown only when the frame needs correcting
   st.title = f.flag && f.flag.open ? "Flagged for review by " + (f.flag.by || "?") + ": " + (f.flag.note || "") : "";
   st.classList.toggle("edited", f.edited || f.reviewed);
@@ -9272,7 +9440,7 @@ function wire() {
   $("btnExport").onclick = (e) => { e.stopPropagation(); $("expMenu").classList.contains("hidden") ? openExportMenu() : closeExportMenu(); };
   document.querySelectorAll("#expMenu [data-exp]").forEach(b => b.onclick = () => {
     closeExportMenu(); const k = b.dataset.exp;
-    if (k === "json") exportJSON(); else if (k === "csv") exportCSV(); else if (k === "both") exportBoth(); else if (k === "pkg") exportCasePackage(); else if (k === "pdf") openPdfDialog(); else if (k === "video") openVideoDialog(); else if (k === "stats") showStats(liveStats(), S.caseName);
+    if (k === "json") exportJSON(); else if (k === "csv") exportCSV(); else if (k === "both") exportBoth(); else if (k === "pkg") exportCasePackage(); else if (k === "pdf") openPdfDialog(); else if (k === "video") openVideoDialog(); else if (k === "stats") showStats(liveStats(), S.caseName, async () => S);
   });
   $("expBack").onclick = closeExportMenu;
   document.addEventListener("click", (e) => { if (!e.target.closest("#expMenu") && !e.target.closest("#btnExport")) closeExportMenu(); });
