@@ -396,6 +396,13 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 .layer .sw:hover { box-shadow: 0 0 0 2px #a78bfa; }
 #ptBar .sw.on { border-color: #fff; box-shadow: 0 0 0 2px #7c3aed; }
 #ptBar .sep { height: 1px; background: #34326a; margin: 2px 0; }
+@media (min-width: 769px) and (max-height: 830px) {
+  #ptBar { gap: 3px; padding: 6px; } #ptBar .t { height: 26px; font-size: 13px; } #ptBar .sw { width: 20px; height: 20px; } #ptBar .sep { margin: 1px 0; }
+}
+@media (min-width: 769px) and (max-height: 660px), (min-width: 769px) and (max-height: 830px) and (pointer: coarse) {
+  #ptBar { display: grid; grid-template-columns: 38px 38px; grid-gap: 5px; } #ptBar .t { height: 34px; } #ptBar .sw { width: 26px; height: 26px; } #ptBar .sep { grid-column: 1 / -1; }
+}
+body.paint #stage .hud { display: none; }
 #ptNotes { position: absolute; right: 12px; top: 12px; z-index: 8; width: 270px; max-height: 60%; overflow: auto; padding: 12px; background: #14132f; border: 1px solid #4c3fa0; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 #ptNotes h4 { margin: 0 0 2px; color: #fff; font: 700 13px Inter, sans-serif; }
 #ptNotes textarea { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 10px; resize: vertical; background: #0b0a1f; color: #f5f3ff; border: 1px solid #4c3fa0; border-radius: 9px; font: 500 13px/1.4 Inter, sans-serif; }
@@ -690,6 +697,7 @@ html.nogap .vid-main > *:not(:last-child) { margin-right: 20px; }
 html.nogap .pick > *:not(:last-child) { margin-right: 8px; }
 html.nogap .rb-mode > *:not(:last-child) { margin-right: 0; }
 html.nogap #ptBar > *:not(:last-child) { margin-bottom: 5px; }
+@media (min-width: 769px) and (max-height: 830px) { html.nogap #ptBar > *:not(:last-child) { margin-right: 3px; } }
 html.nogap #ptNotes .acts > *:not(:last-child) { margin-right: 6px; } html.nogap #ptNotes .acts > * { margin-bottom: 5px; }
 html.nogap #ptObs > *:not(:last-child) { margin-right: 10px; } html.nogap #ptObs > * { margin-bottom: 5px; }
 html.nogap #cmpBar > *:not(:last-child) { margin-right: 8px; } html.nogap #cmpBar > * { margin-bottom: 5px; }
@@ -6085,7 +6093,7 @@ function initReview2() {
 // frame is flagged for correction; whoever corrects it sees the notes and presses “✓ Observation done”.
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
-const PT = { on: false, tool: "pen", color: "#ef4444", size: 2, cur: null, hide: false, sel: null, drag: null, hist: [], tap: 0 };
+const PT = { on: false, tool: "pen", color: "#ef4444", size: 0, mySize: 0, cur: null, hide: false, sel: null, drag: null, hist: [], tap: 0 };
 const PT_COLORS = ["#ef4444", "#facc15", "#22d3ee", "#ffffff"];
 const PT_SIZES = [2, 4, 7];
 const PT_ICON = { move: "✥", get pen() { return icon("draw", 18); }, get line() { return icon("line", 18); }, arrow: "↗", circle: "◯", rect: "▭", get paint() { return icon("marker", 18); }, text: "T" };
@@ -6178,7 +6186,7 @@ function ptStyle() { const f = curFrame(); if (PT.sel && notesOf(f).includes(PT.
 function startPaint() {
   if (!S.started) return;
   if (CMP.on) closeCompare();
-  PT.on = true; PT.hide = false;
+  PT.on = true; PT.hide = false; PT.size = PT.mySize = 0;   // always starts with the smallest size
   document.body.classList.add("paint");
   $("ptBar").classList.remove("hidden"); $("ptNotes").classList.remove("hidden"); $("ptLayer").classList.remove("hidden");
   ptPlaceLayer(); ptRenderBar(); ptRenderNotes(); ptModeButtons(); render(); ptBanner();
@@ -6205,9 +6213,10 @@ function ptRenderBar() {
     PT_COLORS.map(c => `<button class="sw${PT.color === c ? " on" : ""}" data-c="${c}" style="background:${c}" title="Colour"></button>`).join("") +
     `<div class="sep"></div>` + PT_SIZES.map((s, i) => `<button class="t sz${PT.size === i ? " on" : ""}" data-s="${i}" title="Size"><i style="width:${4 + i * 4}px;height:${4 + i * 4}px"></i></button>`).join("") +
     `<div class="sep"></div><button class="t" data-a="undo" title="Undo the last drawing">↶</button><button class="t" data-a="close" title="Leave drawing mode">✕</button>`;
-  b.querySelectorAll("[data-t]").forEach(x => x.onclick = () => { PT.tool = x.dataset.t; if (PT.tool !== "move") PT.sel = null; $("ptLayer").style.cursor = PT.tool === "move" ? "default" : ""; ptRenderBar(); render(); });
+  b.querySelectorAll("[data-t]").forEach(x => x.onclick = () => { PT.tool = x.dataset.t; if (PT.tool !== "move") { PT.sel = null; PT.size = PT.mySize; }   // the size of a drawing selected before is not carried over
+     $("ptLayer").style.cursor = PT.tool === "move" ? "default" : ""; ptRenderBar(); render(); });
   b.querySelectorAll("[data-c]").forEach(x => x.onclick = () => { PT.color = x.dataset.c; ptRenderBar(); ptStyle(); });
-  b.querySelectorAll("[data-s]").forEach(x => x.onclick = () => { PT.size = +x.dataset.s; ptRenderBar(); ptStyle(); });
+  b.querySelectorAll("[data-s]").forEach(x => x.onclick = () => { PT.size = +x.dataset.s; if (!PT.sel) PT.mySize = PT.size; ptRenderBar(); ptStyle(); });
   b.querySelector('[data-a="undo"]').onclick = ptUndo; b.querySelector('[data-a="close"]').onclick = stopPaint;
 }
 function ptRenderNotes() {   // one comment for the whole frame, whatever is drawn on it
@@ -6397,7 +6406,7 @@ function initPaint() {
     if (!PT.on || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "") || document.querySelector(".dlg:not(.hidden)")) return;
     const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     if ((e.key === "Delete" || e.key === "Backspace") && PT.sel) { stop(); ptDelete(PT.sel); }
-    else if (e.key.toLowerCase() === "e" && !e.ctrlKey && !e.metaKey && !e.altKey) { stop(); PT.sel = null; ptTool("erase"); render(); }
+    else if (e.key.toLowerCase() === "e" && !e.ctrlKey && !e.metaKey && !e.altKey) { stop(); PT.sel = null; PT.size = PT.mySize; ptTool("erase"); render(); }
     else if (e.key === "Escape" && PT.sel) { stop(); PT.sel = null; render(); }
     else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") { stop(); ptUndo(); }
   }, true);
@@ -7464,7 +7473,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.51", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.52", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
