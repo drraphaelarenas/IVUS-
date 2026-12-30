@@ -261,6 +261,7 @@ body.phone #btnHelp0 { display: none; }
   body.phone #reviewBar .btn { padding: 7px 10px; }
 }
 body.phone .hud .chip:not(:first-child) { display: none; }
+body.phone .hud { flex-wrap: wrap; right: 12px; } body.phone .hud #hudDcm { display: block; }
 body.phone #banner { bottom: 76px; font-size: 11.5px; }
 @media (max-width: 768px) {
   #start { align-items: flex-start; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 14px) 0 30px; }
@@ -7119,7 +7120,7 @@ function initBox() {
 // The DICOM frame is found by comparing good images with the DICOM, so it is always the same position of the pullback.
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
-const BF = { off: null, offFor: "", told: "" };
+const BF = { off: null, for: "", at: new Map(), last: null, szFor: "", sz: 0, told: "", busy: 0 };
 const bfCv = document.createElement("canvas"); bfCv.width = bfCv.height = 64;
 function bfSmall(im) {   // the round picture, 64 x 64, without the corners where the scanner writes its text
   const g = bfCv.getContext("2d", { willReadFrequently: true }); g.fillStyle = "#000"; g.fillRect(0, 0, 64, 64); g.drawImage(im, 0, 0, 64, 64);
@@ -7128,39 +7129,56 @@ function bfSmall(im) {   // the round picture, 64 x 64, without the corners wher
 }
 function bfBlack(im) { const v = bfSmall(im); let m = 0, n = 0; for (const x of v) { m += x; if (x > 10) n++; } return m / v.length < 2.5 && n / v.length < 0.01; }
 function bfSame(a, b) { const n = a.length, ma = a.reduce((s, x) => s + x, 0) / n, mb = b.reduce((s, x) => s + x, 0) / n; let ab = 0, aa = 0, bb = 0; for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; ab += x * y; aa += x * x; bb += y * y; } return ab / (Math.sqrt(aa * bb) || 1); }
-async function bfOffset() {   // DICOM frame = image number - offset; null when the DICOM is not the one of these images
-  const key = S.scanId + "|" + dcm.name + "|" + dcmOffset; if (BF.offFor === key) return BF.off;
-  const ok = [], n = S.frames.length, tries = [curFrame(), S.frames[0], S.frames[n >> 2], S.frames[n >> 1], S.frames[n - 1]].concat(S.frames.filter(f => f.img && !f.fromDcm)); let res = null;
-  for (const f of new Set(tries)) {
-    if (ok.length >= 2) break; const im = f.img && !f.fromDcm ? f.img : await loadImageFile(f.file).catch(() => null); if (!im || bfBlack(im)) continue;
-    const a = bfSmall(im); let best = { r: 0, k: 0 };
-    for (const k of [0, 1, -1, 2, -2]) { const i = f.num - dcmOffset + k; if (i < 0 || i >= dcm.meta.nFrames) continue; const b = await decodeDcmFrame(i), r = bfSame(a, bfSmall(b)); if (b.close) b.close(); if (r > best.r + 0.0005) best = { r, k }; if (k === 0 && r > 0.997) break; }
-    if (im !== f.img) URL.revokeObjectURL(im.src); ok.push(best.r > 0.9 ? best.k : null);
+// exact comparison: the ring around the catheter, pixel by pixel. The same frame gives 0.99 or more, its neighbours less
+const bfBig = document.createElement("canvas");
+function bfRing(im) {
+  const n = 512; if (bfBig.width !== n) bfBig.width = bfBig.height = n; const g = bfBig.getContext("2d", { willReadFrequently: true }); g.fillStyle = "#000"; g.fillRect(0, 0, n, n); g.drawImage(im, 0, 0, n, n);
+  const d = g.getImageData(0, 0, n, n).data, o = []; for (let y = 86; y < 426; y += 2) for (let x = 86; x < 426; x += 2) { const q = (x - 256) ** 2 + (y - 256) ** 2; if (q > 2000 && q < 28900) { const i = (y * n + x) * 4; o.push(d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11); } }
+  return o;
+}
+async function bfMatch(f, im) {   // image number - DICOM frame index of a good image; null when no DICOM frame is that picture
+  const key = S.scanId + "|" + dcm.name; if (BF.for !== key) { BF.for = key; BF.at = new Map(); BF.last = null; } if (BF.at.has(f)) return BF.at.get(f);
+  const a = bfRing(im), R = []; let res = null;
+  for (const off of new Set([BF.last === null ? dcmOffset : BF.last, dcmOffset, dcmOffset - 1, dcmOffset + 1, dcmOffset - 2, dcmOffset + 2, dcmOffset - 3, dcmOffset + 3])) {
+    const i = f.num - off; if (i < 0 || i >= dcm.meta.nFrames) continue; const b = await decodeDcmFrame(i), r = bfSame(a, bfRing(b)); if (b.close) b.close(); R.push([r, off]); if (r > 0.997) break;
   }
-  if (ok.length && ok[0] !== null && ok.every(k => k === ok[0])) res = dcmOffset - ok[0];
-  BF.offFor = key; BF.off = res; return res;
+  R.sort((p, q) => q[0] - p[0]); if (R.length && R[0][0] > 0.985 && (R[0][0] > 0.997 || !R[1] || R[0][0] - R[1][0] > 0.004)) { res = R[0][1]; BF.last = res; }
+  BF.at.set(f, res); return res;
+}
+async function bfNear(f, dir) {   // the closest good image before / after a black one. Files much smaller than the others hold no picture: they are not opened
+  const fr = S.frames; if (BF.szFor !== S.scanId) { BF.szFor = S.scanId; BF.sz = Math.max.apply(null, fr.map(x => x.file ? x.file.size : 0)) * 0.4; }
+  for (let k = fr.indexOf(f) + dir; k >= 0 && k < fr.length; k += dir) {
+    const x = fr[k]; if (x.black || !x.file || x.file.size < BF.sz) continue;
+    const own = x.img && !x.fromDcm, im = own ? x.img : await loadImageFile(x.file).catch(() => null); if (!im) { x.black = true; continue; }
+    const bl = bfBlack(im), off = bl ? null : await bfMatch(x, im); if (!own) URL.revokeObjectURL(im.src); if (!bl) return off; x.black = true;
+  }
+  return undefined;   // no good image on this side
+}
+async function bfOffset(f) {   // DICOM frame = image number - offset, taken from the images next to it: an export can skip a frame of the DICOM
+  const a = await bfNear(f, -1), b = await bfNear(f, 1), k = a === undefined ? b : b === undefined ? a : a === b ? a : null; return BF.off = k === undefined ? null : k;
 }
 let bfQ = Promise.resolve();
 async function bfFix(f, im) {   // im: the image as it is, or null when it could not be read
   f.fromDcm = false; f.black = !im || bfBlack(im); if (!f.black) return im;
   if (!dcm.meta) return im;
+  f.wait = true; if (f === curFrame()) bfHud();
   const run = bfQ.then(async () => {
-    const off = await bfOffset(); if (off === null) return null; const i = f.num - off; if (i < 0 || i >= dcm.meta.nFrames) return null;
+    const off = await bfOffset(f); if (off === null) return null; const i = f.num - off; if (i < 0 || i >= dcm.meta.nFrames) return null;
     const b = await decodeDcmFrame(i), c = document.createElement("canvas"); c.width = b.width; c.height = b.height; c.getContext("2d").drawImage(b, 0, 0); if (b.close) b.close(); if (bfBlack(c)) return null;
     await vidFindText(true).catch(() => {});   // the scanner's text inside the picture is hidden, as on every other image
     if (VID.mask && VID.mask.idx && VID.maskFor === dcm.name + "|" + dcm.meta.nFrames) { const g = c.getContext("2d"), im = g.getImageData(0, 0, c.width, c.height); burnedFill(im.data, c.width, c.height, VID.mask); g.putImageData(im, 0, 0); }
     const blob = await new Promise(r => c.toBlob(r, "image/png")), out = await loadImageFile(new File([blob], f.name, { type: "image/png" })); return out;
   }).catch(() => null);
-  bfQ = run; const r = await run; if (!r) return im; if (im) URL.revokeObjectURL(im.src); f.fromDcm = true;
+  bfQ = run; const r = await run; f.wait = false; if (!r) return im; if (im) URL.revokeObjectURL(im.src); f.fromDcm = true;
   if (BF.told !== S.scanId) { BF.told = S.scanId; toast("Some images of this case are black. They are shown from the DICOM instead", 6000); }
   return r;
 }
 function bfHud() {
-  const f = curFrame(), h = $("hudDcm"); if (!f || !h) return; const t = f.fromDcm ? "Image from the DICOM" : f.black && !dcm.meta ? "⚠ Black image · load the case's DICOM to see it" : f.black ? "⚠ This image is black" : "";
+  const f = curFrame(), h = $("hudDcm"); if (!f || !h) return; const t = f.wait ? "Getting the image from the DICOM…" : f.fromDcm ? "Image from the DICOM" : f.black && !dcm.meta ? "⚠ Black image · load the case's DICOM to see it" : f.black ? "⚠ This image is black" : "";
   h.textContent = t; h.style.display = t ? "" : "none";
 }
 function bfDicomLoaded() {   // the DICOM came after the images
-  BF.offFor = ""; let any = false; for (const f of S.frames) if (f.black && !f.fromDcm) { if (f.img) URL.revokeObjectURL(f.img.src); f.img = null; f._p = null; any = true; } if (any && S.started) { ensureImage(curFrame()); }
+  BF.for = ""; TXT.patch.clear(); let any = false; for (const f of S.frames) if (f.black && !f.fromDcm) { if (f.img) URL.revokeObjectURL(f.img.src); f.img = null; f._p = null; any = true; } if (any && S.started) { ensureImage(curFrame()); }
 }
 
 // ============================================================================
@@ -7745,7 +7763,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.57", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.58", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
