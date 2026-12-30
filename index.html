@@ -926,7 +926,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
     <div id="cmpEditLbl" class="cmp-lbl ed hidden">✎ Your edit<small>drag the dots to change the curves — updates in real time</small></div>
     <div id="cmpBar" class="hidden"><button class="btn sm" id="cmpPrev" title="Previous frame (both sides)">◀</button><b id="cmpF"></b><button class="btn sm" id="cmpNext" title="Next frame (both sides)">▶</button><span class="cmp-win" role="group" aria-label="Windows"><button class="btn sm" id="cmpOne" title="One window: only the frame you are editing">▢ One window</button><button class="btn sm" id="cmpTwo" title="Two windows: the current segmentation on the left, your edit on the right">◫ Compare</button></span><span class="grow"></span>
       <button class="btn sm" id="cmpDiscard">Discard edit</button><button class="btn sm" id="cmpOk">✓ Current is OK — mark reviewed</button><button class="btn sm primary" id="cmpApply">Apply my edit &amp; mark reviewed</button><button class="btn sm ghost" id="cmpClose">✕ Close</button></div>
-    <div class="hud"><span class="chip">Active <b id="hudCls">Lumen</b></span><span class="chip" id="hudZoom">100%</span><span class="chip" id="hudPos"></span></div>
+    <div class="hud"><span class="chip">Active <b id="hudCls">Lumen</b></span><span class="chip" id="hudZoom">100%</span><span class="chip" id="hudPos"></span><span class="chip" id="hudDcm" style="display:none;color:#fde047"></span></div>
     <div id="banner" class="hidden"></div>
     <div id="reviewBar" class="hidden">
       <button class="btn" id="rbPrev" title="Previous frame">◀</button>
@@ -6839,13 +6839,13 @@ async function vidBitmap(i) {
 }
 function vidClear() { for (const b of VID.cache.values()) if (b.close) b.close(); VID.cache.clear(); }
 const vidRound = () => Math.abs(dcm.meta.cols / dcm.meta.rows - 1) <= 0.02;
-async function vidFindText() {   // the scanner's text inside the round image, found on pictures spread over the whole DICOM
+async function vidFindText(always) {   // the scanner's text inside the round image, found on pictures spread over the whole DICOM
   const id = dcm.name + "|" + dcm.meta.nFrames; if (VID.maskFor === id) return;
   const n = dcm.meta.nFrames, N = Math.min(24, n), stack = [], w = dcm.meta.cols, h = dcm.meta.rows, c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true });
   for (let i = 0; i < N; i++) {
     const b = await decodeDcmFrame(Math.round(i * (n - 1) / Math.max(1, N - 1))); g.drawImage(b, 0, 0); if (b.close) b.close();
     const px = g.getImageData(0, 0, w, h).data, l = new Uint8Array(w * h); for (let k = 0, j = 0; k < l.length; k++, j += 4) l[k] = (px[j] * 77 + px[j + 1] * 150 + px[j + 2] * 29) >> 8; stack.push(l);
-    if (!VID.on) return;
+    if (!VID.on && !always) return;
   }
   VID.mask = stack.length >= 8 && vidRound() ? burnedMask(stack, w, h) : null; VID.maskFor = id;
 }
@@ -7111,6 +7111,56 @@ function initBox() {
   boxFavShow();
   $("boxGo").onclick = boxGo; $("boxClose").onclick = () => $("boxDlg").classList.add("hidden"); $("bCloseBox").onclick = openBoxDialog;
   if (HAS_FSA) idbGet("box_dir").then(h => { BOX.dir = h || null; }).catch(() => {});
+}
+
+// ============================================================================
+// IVUS Platform v1.57 — black or unreadable frame images are shown from the case's DICOM
+// (an export program can leave part of the images without a picture; the DICOM still has it)
+// The DICOM frame is found by comparing good images with the DICOM, so it is always the same position of the pullback.
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const BF = { off: null, offFor: "", told: "" };
+const bfCv = document.createElement("canvas"); bfCv.width = bfCv.height = 64;
+function bfSmall(im) {   // the round picture, 64 x 64, without the corners where the scanner writes its text
+  const g = bfCv.getContext("2d", { willReadFrequently: true }); g.fillStyle = "#000"; g.fillRect(0, 0, 64, 64); g.drawImage(im, 0, 0, 64, 64);
+  const d = g.getImageData(0, 0, 64, 64).data, o = []; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if ((x - 31.5) ** 2 + (y - 31.5) ** 2 < 21 * 21) { const i = (y * 64 + x) * 4; o.push(d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11); }
+  return o;
+}
+function bfBlack(im) { const v = bfSmall(im); let m = 0, n = 0; for (const x of v) { m += x; if (x > 10) n++; } return m / v.length < 2.5 && n / v.length < 0.01; }
+function bfSame(a, b) { const n = a.length, ma = a.reduce((s, x) => s + x, 0) / n, mb = b.reduce((s, x) => s + x, 0) / n; let ab = 0, aa = 0, bb = 0; for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; ab += x * y; aa += x * x; bb += y * y; } return ab / (Math.sqrt(aa * bb) || 1); }
+async function bfOffset() {   // DICOM frame = image number - offset; null when the DICOM is not the one of these images
+  const key = S.scanId + "|" + dcm.name + "|" + dcmOffset; if (BF.offFor === key) return BF.off;
+  const ok = [], n = S.frames.length, tries = [curFrame(), S.frames[0], S.frames[n >> 2], S.frames[n >> 1], S.frames[n - 1]].concat(S.frames.filter(f => f.img && !f.fromDcm)); let res = null;
+  for (const f of new Set(tries)) {
+    if (ok.length >= 2) break; const im = f.img && !f.fromDcm ? f.img : await loadImageFile(f.file).catch(() => null); if (!im || bfBlack(im)) continue;
+    const a = bfSmall(im); let best = { r: 0, k: 0 };
+    for (const k of [0, 1, -1, 2, -2]) { const i = f.num - dcmOffset + k; if (i < 0 || i >= dcm.meta.nFrames) continue; const b = await decodeDcmFrame(i), r = bfSame(a, bfSmall(b)); if (b.close) b.close(); if (r > best.r + 0.0005) best = { r, k }; if (k === 0 && r > 0.997) break; }
+    if (im !== f.img) URL.revokeObjectURL(im.src); ok.push(best.r > 0.9 ? best.k : null);
+  }
+  if (ok.length && ok[0] !== null && ok.every(k => k === ok[0])) res = dcmOffset - ok[0];
+  BF.offFor = key; BF.off = res; return res;
+}
+let bfQ = Promise.resolve();
+async function bfFix(f, im) {   // im: the image as it is, or null when it could not be read
+  f.fromDcm = false; f.black = !im || bfBlack(im); if (!f.black) return im;
+  if (!dcm.meta) return im;
+  const run = bfQ.then(async () => {
+    const off = await bfOffset(); if (off === null) return null; const i = f.num - off; if (i < 0 || i >= dcm.meta.nFrames) return null;
+    const b = await decodeDcmFrame(i), c = document.createElement("canvas"); c.width = b.width; c.height = b.height; c.getContext("2d").drawImage(b, 0, 0); if (b.close) b.close(); if (bfBlack(c)) return null;
+    await vidFindText(true).catch(() => {});   // the scanner's text inside the picture is hidden, as on every other image
+    if (VID.mask && VID.mask.idx && VID.maskFor === dcm.name + "|" + dcm.meta.nFrames) { const g = c.getContext("2d"), im = g.getImageData(0, 0, c.width, c.height); burnedFill(im.data, c.width, c.height, VID.mask); g.putImageData(im, 0, 0); }
+    const blob = await new Promise(r => c.toBlob(r, "image/png")), out = await loadImageFile(new File([blob], f.name, { type: "image/png" })); return out;
+  }).catch(() => null);
+  bfQ = run; const r = await run; if (!r) return im; if (im) URL.revokeObjectURL(im.src); f.fromDcm = true;
+  if (BF.told !== S.scanId) { BF.told = S.scanId; toast("Some images of this case are black. They are shown from the DICOM instead", 6000); }
+  return r;
+}
+function bfHud() {
+  const f = curFrame(), h = $("hudDcm"); if (!f || !h) return; const t = f.fromDcm ? "Image from the DICOM" : f.black && !dcm.meta ? "⚠ Black image · load the case's DICOM to see it" : f.black ? "⚠ This image is black" : "";
+  h.textContent = t; h.style.display = t ? "" : "none";
+}
+function bfDicomLoaded() {   // the DICOM came after the images
+  BF.offFor = ""; let any = false; for (const f of S.frames) if (f.black && !f.fromDcm) { if (f.img) URL.revokeObjectURL(f.img.src); f.img = null; f._p = null; any = true; } if (any && S.started) { ensureImage(curFrame()); }
 }
 
 // ============================================================================
@@ -7695,7 +7745,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.56", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.57", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -8454,7 +8504,8 @@ const imgLRU = [];
 function ensureImage(f) {
   if (f.img) return Promise.resolve(f.img);
   if (f._p) return f._p;
-  f._p = loadImageFile(f.file).then(im => {
+  f._p = loadImageFile(f.file).catch(() => null).then(im => bfFix(f, im)).then(im => {
+    if (f === curFrame()) bfHud(); if (!im) { f._p = null; return null; }
     f.img = im; f._p = null; imgLRU.push(f);
     while (imgLRU.length > 60) { const o = imgLRU.shift(); if (o !== curFrame() && o.img) { URL.revokeObjectURL(o.img.src); o.img = null; } }
     if (f === curFrame()) render();
@@ -8473,7 +8524,7 @@ function goFrame(i) {
   setTimeout(ptOnFrame, 0); pickStop();
   for (const d of [1, -1, 2, 3]) { const g = S.frames[i + d]; if (g) ensureImage(g); }
   $("frameNote").value = f.note || "";
-  updateInfo(); render(); renderTimeline(); renderDicom(); chatOnFrame();
+  updateInfo(); render(); renderTimeline(); renderDicom(); chatOnFrame(); bfHud();
 }
 function updateInfo() {
   const f = curFrame();
@@ -9428,7 +9479,7 @@ async function openDicom(file) {
     dcm.fps = S.fps || 30;
     $("dcmInfo").textContent = `${m.nFrames} fr`;
     $("dcmInfo").title = `${dcmShow(code)} · ${m.nFrames} frames · ${m.cols}×${m.rows} · ${m.photo} · ${m.tsName}` + (m.pixelSpacing ? ` · ${m.pixelSpacing} mm/px` : "");
-    $("st2").classList.add("done");
+    $("st2").classList.add("done"); bfDicomLoaded();
     $("st2res").innerHTML = `<b>${dcmShow(code)}</b> · ${m.nFrames} frames · ${m.cols}×${m.rows} · ${m.tsName}` + (m.pixelSpacing ? ` · pixel ${m.pixelSpacing} mm` : "");
     if (S.frames.length) { const mx = Math.max(...S.frames.map(f => f.num)); if (mx - dcmOffset >= m.nFrames) $("st2res").innerHTML += ` <span style="color:#fbbf24">· image numbers go up to ${mx} — check the offset</span>`; }
     if (S.started || !isPhone()) { $("dicomCard").classList.remove("collapsed"); $("bDcmFold").textContent = "▾"; }
