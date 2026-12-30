@@ -388,6 +388,14 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 #ptBar .t.sz i { display: block; border-radius: 50%; background: #e9e7ff; }
 #ptBar .sw { width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; border: 2px solid #34326a; cursor: pointer; }
 .off-note { margin-top: 7px; font-size: 11.5px; color: var(--muted); } .off-note.ok { color: #6ee7b7; } .off-note.bad { color: #fbbf24; }
+#start { overflow-y: auto; } #start > .start-card { margin: auto; }
+.nd-box { display: flex; gap: 14px; margin-top: 14px; padding: 16px; border: 1px solid rgba(34, 211, 238, .4); border-radius: 14px; background: rgba(34, 211, 238, .05); align-items: center; }
+.nd-set { flex: 1; min-width: 0; } .nd-set h3 { margin: 0; font-size: 14px; } .nd-set p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.nd-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; }
+.nd-row input, .nd-row select { background: #0b0c22; border: 1px solid var(--line2); border-radius: 8px; padding: 7px 9px; color: var(--text); } .nd-row input { width: 74px; }
+#ndInfo, .nd-warn { color: #fbbf24; font-size: 12px; } .nd-warn { margin-top: 8px; }
+.nd-box figure { margin: 0; flex: none; } .nd-box canvas { width: 132px; height: 132px; display: block; border-radius: 10px; background: #000; } .nd-box figcaption { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+@media (max-width: 760px) { .nd-box { flex-wrap: wrap; justify-content: center; } .nd-set { flex: 1 1 100%; } }
 #boxDlg > .start-card { width: min(540px, 94vw); text-align: left; max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; }
 #boxDlg .chk { align-items: flex-start; font-size: 13px; margin-top: 9px; } #boxDlg .chk input { margin-top: 2px; } #boxDlg small { display: block; color: #a5a0d6; font-size: 11.5px; font-weight: 400; margin-top: 2px; }
 #boxDlg .box-dir { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #34326a; border-radius: 11px; background: #0f0e2a; } #boxDlg .box-dir > div { flex: 1; min-width: 0; } #boxDlg .box-dir b { word-break: break-word; } #boxDlg .box-dir > span { font-size: 20px; }
@@ -709,6 +717,8 @@ html.nogap .vid-main > *:not(:last-child) { margin-right: 20px; }
 html.nogap .pick > *:not(:last-child) { margin-right: 8px; }
 html.nogap .rb-mode > *:not(:last-child) { margin-right: 0; }
 html.nogap #ptBar > *:not(:last-child) { margin-bottom: 5px; }
+html.nogap .nd-box > *:not(:last-child) { margin-right: 14px; }
+html.nogap .nd-row > *:not(:last-child) { margin-right: 8px; } html.nogap .nd-row > * { margin-bottom: 5px; }
 html.nogap #boxDlg .box-dir > *:not(:last-child) { margin-right: 12px; }
 @media (min-width: 769px) and (max-height: 830px) { html.nogap #ptBar > *:not(:last-child) { margin-right: 3px; } }
 html.nogap #ptNotes .acts > *:not(:last-child) { margin-right: 6px; } html.nogap #ptNotes .acts > * { margin-bottom: 5px; }
@@ -811,7 +821,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
   <div class="lbl">A frame counts once for a component when at least one closed tracing of that component is in the frame. Guidewire, wall, lumen, intima and calcium shadow are left out.</div>
   <div class="row stats-acts"><button class="btn sm" id="statsCsv" title="One row per frame: areas in mm², plaque burden, plaque components">⤓ CSV</button><button class="btn sm" id="statsPdf" title="The report of this window, as a document">⤓ PDF</button><button class="btn sm" id="statsCopy">⧉ Copy table</button><button class="btn sm primary" id="statsClose">Close</button></div>
 </div></div>
-<div id="busy" class="hidden"><div class="busy-card"><img src="" data-logo="1" alt="" /><b id="busyTitle">Opening…</b><div class="busy-bar"><i id="busyBar"></i></div><span id="busyText" class="lbl"></span></div></div>
+<div id="busy" class="hidden"><div class="busy-card"><img src="" data-logo="1" alt="" /><b id="busyTitle">Opening…</b><div class="busy-bar"><i id="busyBar"></i></div><span id="busyText" class="lbl"></span><button class="btn sm hidden" id="busyStop" style="margin-top:12px">Stop</button></div></div>
 
 <!-- ============ START (new case) ============ -->
 <div id="start" class="hidden">
@@ -835,15 +845,15 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
     <div class="steps">
       <div class="step" id="st1">
         <h3><span class="n">1</span> Frames folder</h3>
-        <p>The folder with the frame images (e.g. <i>Segmented Images</i>). The frame number is read from the end of each file name (img-00001-00706.jpg → F706).</p>
+        <p>The folder with the frame images. The frame number is read from the end of each file name (img-00001-00706.jpg → F706). <b>No images? Load only the DICOM.</b></p>
         <div class="res" id="st1res"></div>
         <button class="btn primary" id="btnFolder">Open folder…</button>
         <input type="file" id="inFolder" webkitdirectory directory multiple class="hidden" />
         <input type="file" id="inFiles" multiple accept="image/*,.jpg,.jpeg,.png,.bmp" class="hidden" />
       </div>
       <div class="step" id="st2">
-        <h3><span class="n">2</span> DICOM <span class="lbl">(optional)</span></h3>
-        <p>The case's pullback (.dcm). Shown next to your frames, synced, for reference. Read locally — nothing is uploaded.</p>
+        <h3><span class="n">2</span> DICOM</h3>
+        <p>The case's pullback (.dcm). Shown next to your frames, synced. It can also create the images of the case.</p>
         <div class="res" id="st2res"></div>
         <button class="btn" id="btnDicom0">Load DICOM…</button>
         <input type="file" id="inDicom" class="hidden" />
@@ -856,6 +866,18 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
         <input type="file" id="inPkg" accept=".zip,application/zip" class="hidden" />
         <input type="file" id="inJson" accept=".json,application/json" class="hidden" />
       </div>
+    </div>
+    <div id="ndBox" class="nd-box hidden">
+      <div class="nd-set">
+        <h3>Create the images from this DICOM</h3>
+        <p>Use this when you have no images folder. The scanner's text is left out, and the frame numbers are those of the DICOM.</p>
+        <div class="nd-row">Frames <input type="number" id="ndA" min="1" value="1" aria-label="First frame" /> to <input type="number" id="ndB" min="1" value="1" aria-label="Last frame" /> <span>of <b id="ndTot">0</b></span>
+          <select id="ndK" aria-label="Which frames"><option value="1">every frame</option><option value="2">every 2nd frame</option><option value="3">every 3rd frame</option><option value="5">every 5th frame</option><option value="10">every 10th frame</option></select></div>
+        <div class="nd-warn hidden" id="ndWarn">⚠ This DICOM is not a round IVUS picture: the scanner's text can't be left out.</div>
+        <div class="nd-row"><button class="btn primary" id="ndGo">Create images</button><span id="ndInfo"></span></div>
+      </div>
+      <figure><canvas id="ndC1" width="480" height="480"></canvas><figcaption>First · <b id="ndL1"></b></figcaption></figure>
+      <figure><canvas id="ndC2" width="480" height="480"></canvas><figcaption>Last · <b id="ndL2"></b></figcaption></figure>
     </div>
     <div class="settings-row">
       <div class="field">Case name<input type="text" id="caseName" placeholder="e.g. CASE023 · RCA" /></div>
@@ -873,7 +895,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
     </div>
     <label class="chk share-cloud hidden" id="shareCloudRow" title="Uploads the frames, the DICOM and your tracings so the whole lab can open this case"><input type="checkbox" id="shareCloud" checked /> ☁ Share this case with the lab (upload to the lab cloud)</label>
     <div class="start-go">
-      <div class="hint" id="startHint">Open the frames folder to begin.</div>
+      <div class="hint" id="startHint">Open the frames folder, or load the DICOM, to begin.</div>
       <button class="btn primary" id="btnGo" disabled>Start segmenting →</button>
     </div>
   </div>
@@ -4324,7 +4346,8 @@ function resetNewCaseForm() {
   Object.assign(S, { frames: [], restored: null, imported: null, scanId: "", folderName: "", caseName: "", dirHandle: null, dcmHandle: null, dcmPending: null });
   for (const id of ["st1", "st2", "st3"]) { $(id).classList.remove("done"); $(id + "res").textContent = ""; }
   if (dcm.meta) { $("st2").classList.add("done"); $("st2res").textContent = dcmShow(dcm.name) + " · " + dcm.meta.nFrames + " frames"; }
-  $("caseName").value = ""; $("btnGo").disabled = true; $("startHint").textContent = "Open the frames folder to begin.";
+  $("caseName").placeholder = "e.g. CASE023 · RCA"; ND.key = ""; ndCard();
+  $("caseName").value = ""; $("btnGo").disabled = true; $("startHint").textContent = "Open the frames folder, or load the DICOM, to begin.";
   $("inFolder").value = ""; $("inFiles").value = "";
   $("reviewer").value = userName(); S.project = ""; $("caseProject").value = PROJ.sel && PROJ.sel !== NOPROJ ? PROJ.sel : "";
 }
@@ -7237,6 +7260,64 @@ function offNote() {
 }
 
 // ============================================================================
+// IVUS Platform v1.60 — a new case from the DICOM alone: its frames become the case's images
+// The scanner's text is left out, and the image numbers are the frame numbers of the DICOM.
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const ND = { run: false, stop: false, seq: 0, timer: 0 };
+function ndRange() {
+  const n = dcm.meta ? dcm.meta.nFrames : 0; let a = parseInt($("ndA").value, 10), b = parseInt($("ndB").value, 10), k = parseInt($("ndK").value, 10) || 1; if (a > b) [a, b] = [b, a];
+  const list = []; if (isFinite(a) && isFinite(b) && b >= 1 && a <= n) for (let i = Math.max(1, a); i <= Math.min(n, b); i += k) list.push(i); return list;
+}
+function ndPaint(c, bmp) {   // the round picture alone, without the scanner's text
+  c.width = dcm.meta.cols; c.height = dcm.meta.rows; vidPaint(c.getContext("2d", { willReadFrequently: true }), bmp, 0, { w: c.width, h: c.height, clean: vidRound(), num: false, trace: false });
+}
+function ndCard() {   // shown while a new case is being prepared and a DICOM is loaded
+  const on = !!dcm.meta && !S.started; $("ndBox").classList.toggle("hidden", !on); if (!on) return;
+  const n = dcm.meta.nFrames, key = dcm.name + "|" + n; $("ndTot").textContent = n;
+  if (ND.key !== key) { ND.key = key; $("ndA").value = 1; $("ndB").value = n; $("ndK").value = "1"; }
+  $("ndA").max = $("ndB").max = n; $("ndWarn").classList.toggle("hidden", vidRound()); ndInfo();
+}
+function ndInfo() {
+  const L = ndRange(); $("ndGo").disabled = !L.length; $("ndGo").textContent = L.length ? `Create ${L.length} image${L.length > 1 ? "s" : ""}` : "Create images";
+  $("ndInfo").textContent = L.length ? "" : `Type two numbers between 1 and ${dcm.meta ? dcm.meta.nFrames : 1}`; clearTimeout(ND.timer); ND.timer = setTimeout(ndShow, 250);
+}
+async function ndShow() {   // the first and the last picture of the range
+  const L = ndRange(), q = ++ND.seq; if (!L.length || !dcm.meta) return;
+  try {
+    await vidFindText(true);
+    for (const [cid, lid, i] of [["ndC1", "ndL1", L[0]], ["ndC2", "ndL2", L[L.length - 1]]]) { const b = await decodeDcmFrame(i - 1); if (q !== ND.seq) { if (b.close) b.close(); return; } ndPaint($(cid), b); if (b.close) b.close(); $(lid).textContent = "F" + i; }
+  } catch (e) { $("ndInfo").textContent = "⚠ " + e.message; }
+}
+async function ndCreate() {
+  const L = ndRange(), d = dcm.name; if (!L.length || ND.run) return;
+  ND.run = true; ND.stop = false; busy.show("Creating the images", "Reading the DICOM…"); $("busyStop").classList.remove("hidden");
+  const files = [], black = [], c = document.createElement("canvas"), pad = String(dcm.meta.nFrames).length < 5 ? 5 : 6;
+  try {
+    await vidFindText(true);
+    for (let k = 0; k < L.length; k++) {
+      if (ND.stop) throw new Error("stopped");
+      if (dcm.name !== d) throw new Error("another DICOM was loaded");
+      const b = await decodeDcmFrame(L[k] - 1); ndPaint(c, b); if (b.close) b.close(); if (bfBlack(c)) black.push(L[k]);
+      const blob = await new Promise(r => c.toBlob(r, "image/png")); if (!blob) throw new Error("this browser ran out of memory. Choose fewer frames");
+      files.push(new File([blob], "frame-" + String(L[k]).padStart(pad, "0") + ".png", { type: "image/png" }));
+      if (k % 5 === 0 || k === L.length - 1) { busy.prog(k + 1, L.length, `Image ${k + 1} of ${L.length}`); await tick(); }
+    }
+    dcmOffset = 1; LS.set("ivusstudio_dcm_offset", 1);   // image 1 is the DICOM's first frame
+    const nm = $("caseName").value; await onFolderPicked(files, dcmShow(d), null); if (!nm) { $("caseName").value = ""; $("caseName").placeholder = "Type a name for this case"; }
+    if (IMG_W !== 512 && IMG_W !== 480 && dcm.meta.pixelSpacing) { $("sysPreset").value = "dicom"; $("mmpp").value = dcm.meta.pixelSpacing; }
+    $("st1res").innerHTML += " · from the DICOM"; $("startHint").textContent = "Ready. Type the case name, then start.";
+    if (black.length) $("ndInfo").textContent = `⚠ ${black.length} of these frames are black in the DICOM itself (F${black[0]}${black.length > 1 ? "…" : ""})`;
+    toast(`${files.length} images created from the DICOM`);
+  } catch (e) { if (e.message !== "stopped") toast("⚠ The images were not created: " + e.message, 7000); }
+  finally { ND.run = false; $("busyStop").classList.add("hidden"); busy.hide(); }
+}
+function ndInit() {
+  for (const id of ["ndA", "ndB", "ndK"]) $(id).oninput = $(id).onchange = ndInfo;
+  $("ndGo").onclick = ndCreate; $("busyStop").onclick = () => { ND.stop = true; };
+}
+
+// ============================================================================
 // IVUS Platform v1.37 — cases by project, and finished cases that move by themselves
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
@@ -7818,7 +7899,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.59", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.60", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -9552,7 +9633,7 @@ async function openDicom(file) {
     dcm.fps = S.fps || 30;
     $("dcmInfo").textContent = `${m.nFrames} fr`;
     $("dcmInfo").title = `${dcmShow(code)} · ${m.nFrames} frames · ${m.cols}×${m.rows} · ${m.photo} · ${m.tsName}` + (m.pixelSpacing ? ` · ${m.pixelSpacing} mm/px` : "");
-    $("st2").classList.add("done"); bfDicomLoaded();
+    $("st2").classList.add("done"); bfDicomLoaded(); ndCard();
     $("st2res").innerHTML = `<b>${dcmShow(code)}</b> · ${m.nFrames} frames · ${m.cols}×${m.rows} · ${m.tsName}` + (m.pixelSpacing ? ` · pixel ${m.pixelSpacing} mm` : "");
     if (S.frames.length) { const mx = Math.max(...S.frames.map(f => f.num)); if (mx - dcmOffset >= m.nFrames) $("st2res").innerHTML += ` <span style="color:#fbbf24">· image numbers go up to ${mx} — check the offset</span>`; }
     if (S.started || !isPhone()) { $("dicomCard").classList.remove("collapsed"); $("bDcmFold").textContent = "▾"; }
@@ -10092,7 +10173,7 @@ async function closeCaseNow(backup) {
   pickStop(); $("clipInfo").textContent = "Nothing copied yet"; $("dcmInfo").textContent = "not loaded";
   $("dicomCard").classList.add("collapsed"); $("bDcmFold").textContent = "▸";
   for (const id of ["st1", "st2", "st3"]) { $(id).classList.remove("done"); $(id + "res").textContent = ""; }
-  $("caseName").value = ""; $("btnGo").disabled = true; $("startHint").textContent = "Open the frames folder to begin.";
+  $("caseName").value = ""; $("btnGo").disabled = true; $("startHint").textContent = "Open the frames folder, or load the DICOM, to begin.";
   $("inFolder").value = ""; $("saveState").textContent = "";
   $("app").classList.add("hidden");
   showCases(finished ? "finished" : "ongoing");
@@ -10108,6 +10189,7 @@ async function closeCaseNow(backup) {
   document.addEventListener("click", (e) => { const b = e.target.closest("button, input[type=checkbox]"); if (b && b.closest("#app")) b.blur(); }, true);
   cv.tabIndex = 0; cv.style.outline = "none";
   renderRecent();
+  ndInit();
   bindTouch();
   applyPhone();
   initCases();
