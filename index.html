@@ -389,6 +389,7 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 #boxDlg > .start-card { width: min(540px, 94vw); text-align: left; max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; }
 #boxDlg .chk { align-items: flex-start; font-size: 13px; margin-top: 9px; } #boxDlg .chk input { margin-top: 2px; } #boxDlg small { display: block; color: #a5a0d6; font-size: 11.5px; font-weight: 400; margin-top: 2px; }
 #boxDlg .box-dir { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #34326a; border-radius: 11px; background: #0f0e2a; } #boxDlg .box-dir > div { flex: 1; min-width: 0; } #boxDlg .box-dir b { word-break: break-word; } #boxDlg .box-dir > span { font-size: 20px; }
+#boxDlg .box-dir.sub { margin-top: 8px; margin-left: 22px; flex-wrap: wrap; } #boxDlg .box-dir.sub.ok { border-color: #10b981; } #boxDlg .box-dir.sub > div { min-width: 150px; }
 .fav-on { color: #fde047 !important; } .box-fav { display: inline-flex; } .box-fav #bBoxFavEd { margin-left: 4px; padding-left: 8px; padding-right: 8px; }
 .box-url { display: flex; } .box-url .btn { margin-left: 8px; white-space: nowrap; } #boxUrl { flex: 1; min-width: 0; box-sizing: border-box; } #boxUrl.bad { border-color: #f87171; }
 .box-say { margin-top: 14px; padding: 10px 13px; border-radius: 10px; background: rgba(99,102,241,.12); color: #cfcaf5; font-size: 12.5px; line-height: 1.5; } .box-say.ok { background: rgba(16,185,129,.14); color: #d1fae5; } .box-say.bad { background: rgba(248,113,113,.14); color: #fecaca; }
@@ -5870,6 +5871,11 @@ function cmpUpdate() {
 }
 // the frozen reference, drawn with the same zoom and position as the editor
 function drawCmpRef() {
+  drawCmpRefPic(); if (!CMP.on || CMP.one || !LINK.on || LINK.src !== "img") return;   // the mouse position, also in the frozen window
+  const pane = $("splitPane"), v = S.view, d = devicePixelRatio || 1, g = $("cmpRefCv").getContext("2d");
+  g.setTransform(d, 0, 0, d, 0, 0); drawLinkCross(g, v.x + (pane.clientWidth - CW) / 2 + LINK.u * IMG_W * v.s, v.y + (pane.clientHeight - (S.splitV ? cmpBarH() : 0) - CH) / 2 + LINK.v * IMG_H * v.s);
+}
+function drawCmpRefPic() {
   if (!CMP.on) return;
   if (CMP.one) { clearTimeout(CMP.ut); CMP.ut = setTimeout(cmpUpdate, 60); return; }   // no second window: only the list of changes
   const rc = $("cmpRefCv"), pane = $("splitPane"), w = pane.clientWidth, h = pane.clientHeight, d = devicePixelRatio || 1;
@@ -6932,10 +6938,39 @@ async function boxPerm(ask) {
   const h = BOX.dir, m = { mode: "readwrite" }; if (!h) return false;
   try { if (await h.queryPermission(m) === "granted") return true; return ask ? (await h.requestPermission(m)) === "granted" : false; } catch (e) { return false; }
 }
+// ---------- the folder of the case, inside the chosen folder ----------
+const boxNorm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "").replace(/([a-z])0+(?=\d)/g, "$1");   // Case02 = case 2 = CASE_02
+const boxMap = () => { try { return JSON.parse(boxLS("map") || "{}") || {}; } catch (e) { return {}; } };
+function boxUse(name) { const m = boxMap(); if (name) m[S.scanId] = name; else delete m[S.scanId]; boxLS("map", JSON.stringify(m)); }
+function boxSubName() {   // "" = straight into the chosen folder
+  if (boxLS("sub") === "0" || !BOX.dir || boxNorm(BOX.dir.name) === boxNorm(S.caseName)) return "";   // the folder of the case itself was chosen
+  return boxMap()[S.scanId] || safeName(S.caseName);
+}
+async function boxLook() {   // {here} the folder exists · {like: […]} folders that look like this case
+  const want = boxSubName(), a = boxNorm(S.caseName), like = [];
+  for await (const h of BOX.dir.values()) { if (h.kind !== "directory") continue; if (h.name.toLowerCase() === want.toLowerCase()) return { here: h.name }; const b = boxNorm(h.name); if (a && b.startsWith(a) && !/^\d/.test(b.slice(a.length))) like.push(h.name); }
+  return { like };
+}
+async function boxCaseRow() {
+  const el = $("boxCaseDir"); if (!el) return; const row = (ic, title, sub, cls) => { el.className = "box-dir sub " + (cls || ""); el.innerHTML = `<span>${ic}</span><div><b></b><small></small></div>`; el.querySelector("b").textContent = title; el.querySelector("small").textContent = sub; };
+  const btn = (t, fn, main) => { const b = document.createElement("button"); b.className = "btn sm" + (main ? " primary" : ""); b.textContent = t; b.onclick = fn; el.appendChild(b); };
+  el.classList.toggle("hidden", !BOX.dir || !boxSubName()); if (!BOX.dir || !boxSubName()) return;
+  const n = boxSubName(), make = async () => {
+    try { if (!(await boxPerm(true))) throw new Error("the browser did not allow it"); boxUse(""); const m = boxSubName(); await BOX.dir.getDirectoryHandle(m, { create: true }); boxSay(`✓ Folder “${esc(m)}” created in ${esc(BOX.dir.name)}`, "ok"); boxCaseRow(); }
+    catch (e) { boxSay("⚠ The folder could not be created: " + esc(e.message), "bad"); }
+  };
+  if (!(await boxPerm(false))) { row("🔒", n, "Allow access to see if this folder is already in Box"); btn("Allow", async () => { if (await boxPerm(true)) boxCaseRow(); }); return; }
+  try {
+    const r = await boxLook(); if (el !== $("boxCaseDir")) return;
+    if (r.here) { row("✅", r.here, "This case already has a folder: the files go there", "ok"); if (boxMap()[S.scanId]) btn("Undo", () => { boxUse(""); boxCaseRow(); }); }
+    else if (r.like.length) { row("📂", r.like[0], "This folder looks like the one of this case"); btn("Use it", () => { boxUse(r.like[0]); boxCaseRow(); }, true); btn(`＋ Create “${safeName(S.caseName)}”`, make); }
+    else { row("📂", n, "No folder for this case yet"); btn("＋ Create folder", make, true); }
+  } catch (e) { row("⚠", n, "The folder could not be read: " + e.message, "bad"); }
+}
 async function boxWrite(files) {   // into the chosen folder, inside a folder with the name of the case
-  let d = BOX.dir; if (boxLS("sub") !== "0") d = await d.getDirectoryHandle(safeName(S.caseName || (STATS_SHOWN && STATS_SHOWN.name)), { create: true });
+  const n = boxSubName(), d = n ? await BOX.dir.getDirectoryHandle(n, { create: true }) : BOX.dir;
   for (const f of files) { const w = await (await d.getFileHandle(f.name, { create: true })).createWritable(); try { await w.write(f.blob); await w.close(); } catch (e) { try { await w.abort(); } catch (x) {} throw e; } }
-  return (boxLS("sub") !== "0" ? BOX.dir.name + " / " + d.name : d.name);
+  return n ? BOX.dir.name + " / " + d.name : d.name;
 }
 async function boxCollect(ids) {   // the normal exports, caught before they become downloads
   const shown = STATS_SHOWN; BOX.cap = [];
@@ -6958,17 +6993,17 @@ function boxSay(html, cls) { const s = $("boxSay"); s.className = "box-say" + (c
 function boxRender() {
   const m = boxMode(), d = BOX.dir, w = $("boxWhere"), go = $("boxGo"); BOX.ready = null;
   if (m === "folder") {
-    w.innerHTML = `<div class="box-dir"><span>📁</span><div><b></b><small></small></div><button class="btn sm" id="boxPick">${d ? "Change…" : "Choose folder…"}</button></div>` +
+    w.innerHTML = `<div class="box-dir"><span>📁</span><div><b></b><small></small></div><button class="btn sm" id="boxPick">${d ? "Change…" : "Choose folder…"}</button></div><div id="boxCaseDir" class="hidden"></div>` +
       `<label class="chk"><input type="checkbox" id="boxSub" ${boxLS("sub") !== "0" ? "checked" : ""}/> <em></em></label>` +
       `<label class="chk"><input type="checkbox" id="boxAuto" ${boxLS("auto") === "1" ? "checked" : ""}/> Also copy every other export there (PDF, video, statistics)</label>`;
-    w.querySelector("b").textContent = d ? d.name : "No folder chosen yet"; w.querySelector("small").textContent = d ? "Box Drive uploads what is saved here" : "Choose a folder inside Box, on this computer"; w.querySelector(".chk em").textContent = `Put the files in a folder named “${safeName(S.caseName)}”`;
-    $("boxPick").onclick = boxPick; $("boxSub").onchange = (e) => boxLS("sub", e.target.checked ? "1" : "0"); $("boxAuto").onchange = (e) => boxLS("auto", e.target.checked ? "1" : "0");
+    w.querySelector("b").textContent = d ? d.name : "No folder chosen yet"; w.querySelector("small").textContent = d ? "Box Drive uploads what is saved here" : "Choose the folder in Box that holds your cases"; w.querySelector(".chk em").textContent = "Use one folder per case";
+    $("boxPick").onclick = boxPick; $("boxSub").onchange = (e) => { boxLS("sub", e.target.checked ? "1" : "0"); boxCaseRow(); }; boxCaseRow(); $("boxAuto").onchange = (e) => boxLS("auto", e.target.checked ? "1" : "0");
     go.textContent = "Save to Box"; boxSay("Box Drive must be installed and signed in on this computer.");
   } else if (m === "share") {
     w.innerHTML = ""; go.textContent = "Send to Box…"; boxSay("Choose <b>Box</b> in the list that opens. The Box app must be installed on this device.");
   } else {
     w.innerHTML = "";
-    go.textContent = "Download and open Box"; boxSay("This browser cannot write into a Box folder. The files are downloaded and your favorite Box folder opens in a new tab: drag them in. With <b>Chrome</b> or <b>Edge</b> they are saved in Box directly.");
+    go.textContent = "Download and open Box"; boxSay("This browser cannot write into a Box folder. The files are downloaded and your favorite Box folder opens in a new tab: drag them in. No folder for this case yet? In Box, press <b>New → Folder</b>. With <b>Chrome</b> or <b>Edge</b> they are saved in Box directly.");
   }
   boxState();
 }
@@ -6994,7 +7029,7 @@ async function boxGo() {
   try {
     const files = BOX.ready || await boxCollect(ids); if (files.length < ids.length) throw new Error("some files could not be made");
     const names = files.map(f => `<li>${esc(f.name)} <small>${fmtBytes(f.blob.size)}</small></li>`).join("");
-    if (m === "folder") { const where = await boxWrite(files); boxSay(`<b>✓ Saved in ${esc(where)}</b><ul>${names}</ul>Box Drive uploads ${files.length > 1 ? "them" : "it"} now, while this computer is online.`, "ok"); }
+    if (m === "folder") { const where = await boxWrite(files); boxSay(`<b>✓ Saved in ${esc(where)}</b><ul>${names}</ul>Box Drive uploads ${files.length > 1 ? "them" : "it"} now, while this computer is online.`, "ok"); boxCaseRow(); }
     else if (m === "share") {
       const L = files.map(f => new File([f.blob], f.name, { type: f.blob.type || "application/octet-stream" }));
       if (!navigator.canShare({ files: L })) throw new Error("this device cannot share these files");
@@ -7609,7 +7644,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.54", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.55", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -9042,7 +9077,10 @@ cv.addEventListener("wheel", (e) => {
   zoomAt(Math.pow(1.0015, -e.deltaY), sx, sy);
 }, { passive: false });
 cv.addEventListener("mouseleave", () => { if (!S.drag) { S.mouse = null; S.hover = null; render(); } });
-cv.addEventListener("mousemove", (e) => { if (!LINK.on) return; const r = cv.getBoundingClientRect(), ip = toImg(e.clientX - r.left, e.clientY - r.top); linkSet("img", ip[0] / IMG_W, ip[1] / IMG_H); });
+const linkFrom = (e) => { if (!LINK.on || !S.started || e.pointerType === "touch") return; const r = cv.getBoundingClientRect(), ip = toImg(e.clientX - r.left, e.clientY - r.top); linkSet("img", ip[0] / IMG_W, ip[1] / IMG_H); };
+cv.addEventListener("mousemove", linkFrom);
+$("ptLayer").addEventListener("pointermove", linkFrom);   // the review drawing tools lie over the image
+$("ptLayer").addEventListener("pointerleave", () => { if (LINK.src === "img") linkSet(null, 0, 0); });
 cv.addEventListener("mouseleave", () => { if (LINK.src === "img") linkSet(null, 0, 0); });
 { const baseRender = render; render = function () { baseRender(); if (LINK.on && LINK.src === "dcm" && S.frames.length) { const d = devicePixelRatio || 1; ctx.setTransform(d, 0, 0, d, 0, 0); const p = toScr([LINK.u * IMG_W, LINK.v * IMG_H]); drawLinkCross(ctx, p[0], p[1]); } }; }
 
@@ -9247,13 +9285,17 @@ function requestDcmFrame(i) {
 // ---------- linked cursor: the mouse position on one image is shown as a cyan crosshair on the other (image ↔ DICOM) ----------
 const LINK = { on: true, src: null, u: 0, v: 0, raf: 0 };
 function drawLinkCross(g, x, y) {
-  g.save(); g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.55)";
+  g.save(); g.lineWidth = 4.5; g.strokeStyle = "rgba(0,0,0,.6)";
   const seg = (a, b, c2, d2) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c2, d2); g.stroke(); };
   for (const pass of [0, 1]) {
-    if (pass) { g.lineWidth = 1.4; g.strokeStyle = "#22d3ee"; }
-    seg(x - 11, y, x - 3, y); seg(x + 3, y, x + 11, y); seg(x, y - 11, x, y - 3); seg(x, y + 3, x, y + 11);
+    if (pass) { g.lineWidth = 2; g.strokeStyle = "#22d3ee"; }
+    seg(x - 16, y, x - 4, y); seg(x + 4, y, x + 16, y); seg(x, y - 16, x, y - 4); seg(x, y + 4, x, y + 16);
   }
-  g.fillStyle = "#22d3ee"; g.beginPath(); g.arc(x, y, 1.3, 0, 7); g.fill(); g.restore();
+  g.fillStyle = "#22d3ee"; g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); g.restore();
+}
+function drawLinkEdge(g, x, y, W, H) {   // the spot is outside the zoomed view: an arrow at the border points to it
+  const px = Math.max(13, Math.min(W - 13, x)), py = Math.max(13, Math.min(H - 13, y));
+  g.save(); g.translate(px, py); g.rotate(Math.atan2(y - py, x - px)); g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, -7); g.lineTo(-6, 7); g.closePath(); g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.stroke(); g.fillStyle = "#22d3ee"; g.fill(); g.restore();
 }
 function linkSet(src, u, v) {
   if (!LINK.on) return;
@@ -9276,7 +9318,7 @@ function drawDicomTo(c, g, dpr) {
     g.imageSmoothingEnabled = s < 2.5;
     const xf = { x0: W / 2 - cx * s, y0: H / 2 - cy * s, w: bmp.width * s, h: bmp.height * s }; c._xf = xf;
     g.drawImage(bmp, xf.x0, xf.y0, xf.w, xf.h);
-    if (LINK.on && LINK.src === "img") drawLinkCross(g, xf.x0 + LINK.u * xf.w, xf.y0 + LINK.v * xf.h);
+    if (LINK.on && LINK.src === "img") { const x = xf.x0 + LINK.u * xf.w, y = xf.y0 + LINK.v * xf.h; if (x < 0 || y < 0 || x > W || y > H) drawLinkEdge(g, x, y, W, H); else drawLinkCross(g, x, y); }
   }
 }
 const splitCv = $("dcmSplitCv"), splitCtx = splitCv.getContext("2d");
@@ -9314,7 +9356,7 @@ function layoutSplit() {
 }
 function setBig(on) { $("app").classList.toggle("dcm-big", on); $("bDcmBig").classList.toggle("on", on); if (on) { $("dicomCard").classList.remove("collapsed"); $("bDcmFold").textContent = "▾"; } setTimeout(() => { if (S.split) layoutSplit(); else resizeStage(); renderDicom(); renderTimeline(); }, 30); }
 function renderDicom() {
-  if (S.split && CMP.on) drawCmpRef();
+  if (S.split && CMP.on) { drawCmpRef(); if (!$("dicomCard").classList.contains("collapsed")) drawDicomTo(dcv, dctx); }   // Compare: the frozen window and the DICOM panel
   else if (S.split) drawDicomTo(splitCv, splitCtx);
   else if (!$("dicomCard").classList.contains("collapsed")) drawDicomTo(dcv, dctx);
   if (dcm.popup && !dcm.popup.closed) { const pc = dcm.popup.document.getElementById("pc"); if (pc) { drawDicomTo(pc, pc.getContext("2d"), dcm.popup.devicePixelRatio); popSync(); } }
