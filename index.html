@@ -1238,7 +1238,9 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
   <div class="vid-side">
     <div id="vid_set">
       <div class="vid-range"><div class="field">From frame F<input type="number" id="vidA" /></div><div class="field">To frame F<input type="number" id="vidB" /></div></div>
-      <div class="row" style="margin-top:8px"><span class="lbl">Current frame</span><button class="btn sm" data-vr="15">±15</button><button class="btn sm" data-vr="30">±30</button><button class="btn sm" data-vr="60">±60</button><button class="btn sm" data-vr="0">Whole DICOM</button></div>
+      <div class="row" style="margin-top:8px"><span class="lbl">Current frame</span><button class="btn sm" data-vr="15">±15</button><button class="btn sm" data-vr="30">±30</button><button class="btn sm" data-vr="60">±60</button><button class="btn sm" data-vr="0" id="vidAll">Whole DICOM</button></div>
+      <div class="field" style="margin-top:8px">Frames to use<select id="vidStep"><option value="1">Every frame</option><option value="2">Every 2nd frame</option><option value="3">Every 3rd frame</option><option value="4">Every 4th frame</option><option value="5">Every 5th frame</option><option value="10">Every 10th frame</option><option value="case">Only the frames of this case</option><option value="traced">Only the frames with tracings</option></select></div>
+      <div class="lbl" id="vidWhich" style="margin-top:6px"></div>
       <div class="pdf-sub">Speed</div>
       <div class="row"><input type="range" id="vidFps" min="1" max="60" step="1" value="30" class="grow" /><span class="lbl" id="vidFpsLbl"></span></div>
       <div class="field" style="margin-top:8px">Direction<select id="vidMode"><option value="fwd">→ Forward</option><option value="rock">⇄ Forward and back</option></select></div>
@@ -6900,16 +6902,30 @@ function vidFrame(g, bmp, i, o) {   // o.both: the plain picture on the left, th
   vidPaint(vidTmp.getContext("2d", { willReadFrequently: true }), bmp, i, { w, h, clean: o.clean, num: o.num, trace: false });   // the number is in both pictures
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(vidTmp, 0, 0); g.drawImage(vidTmp, w, 0); vidTraces(g, i, w, h, w);
 }
+const vidOwn = () => S.frames.length > 0 && ($("vidStep").value === "case" || $("vidStep").value === "traced");
+const vidHasTrace = (f) => DRAW_ORDER_CLASSES.some(c => f.curves[c.id].some(lp => lp.length >= 3));
+function vidOwnNums() { const t = $("vidStep").value === "traced"; return S.frames.filter(f => !t || vidHasTrace(f)).map(f => f.num).filter(n => { const i = n - offAt(n); return i >= 0 && i < dcm.meta.nFrames; }).sort((p, q) => p - q); }
+function vidNums(a, b) {   // the frame numbers of the video: every n-th from the first one, or the frames of the case
+  if (vidOwn()) return vidOwnNums().filter(n => n >= a && n <= b); const L = [], k = parseInt($("vidStep").value, 10) || 1; for (let n = a; n <= b; n += k) L.push(n); return L;
+}
+function vidGap(L) { const g = L.slice(1).map((n, i) => n - L[i]).sort((p, q) => p - q); return g.length ? g[g.length >> 1] : 1; }   // usual distance between two frames
+function vidPace() {   // with skipped frames the pullback keeps its real speed, until the speed is chosen by hand
+  if (VID.paced) return; const k = vidOwn() ? vidGap(vidOwnNums()) : parseInt($("vidStep").value, 10) || 1; $("vidFps").value = Math.max(1, Math.min(60, Math.round((dcm.fps || 30) / k)));
+}
+function vidWhole() { const L = vidOwn() ? vidOwnNums() : []; $("vidA").value = L.length ? L[0] : vidF(0); $("vidB").value = L.length ? L[L.length - 1] : vidF(dcm.meta.nFrames - 1); }
 function vidOpts() {
   const m = dcm.meta, lo = vidF(0), hi = vidF(m.nFrames - 1); let a = parseInt($("vidA").value, 10), b = parseInt($("vidB").value, 10); if (a > b) [a, b] = [b, a];
   const ok = isFinite(a) && isFinite(b) && b >= lo && a <= hi; a = Math.max(lo, a); b = Math.min(hi, b);
-  const list = []; if (ok) { for (let n = a; n <= b; n++) list.push(n - offAt(n)); if ($("vidMode").value === "rock" && list.length > 2) for (let k = list.length - 2; k > 0; k--) list.push(list[k]); }
+  const list = [], nums = ok ? vidNums(a, b) : []; if (ok) { for (const n of nums) list.push(n - offAt(n)); if ($("vidMode").value === "rock" && list.length > 2) for (let k = list.length - 2; k > 0; k--) list.push(list[k]); }
   const tr = S.frames.length ? $("vidTrace").value : "no", both = tr === "both";
-  return { a, b, list, both, w: (m.cols & ~1) * (both ? 2 : 1), h: m.rows & ~1, fps: +$("vidFps").value, clean: $("vidClean").checked && vidRound(), num: $("vidNum").checked, trace: tr === "yes" };
+  return { a, b, nums, list, both, w: (m.cols & ~1) * (both ? 2 : 1), h: m.rows & ~1, fps: +$("vidFps").value, clean: $("vidClean").checked && vidRound(), num: $("vidNum").checked, trace: tr === "yes" };
 }
 function vidInfo() {
   const o = vidOpts(), n = o.list.length; $("vidFpsLbl").textContent = o.fps + " fr/s"; VID.list = o.list; if (VID.pos >= n) VID.pos = 0;
-  $("vidInfo").innerHTML = n ? `F${o.a} – F${o.b} · <b>${n} pictures</b> · ${(n / o.fps).toFixed(1)} s · ${o.w}×${o.h}` : `Type two frame numbers between F${vidF(0)} and F${vidF(dcm.meta.nFrames - 1)}`;
+  $("vidInfo").innerHTML = n ? `F${o.nums[0]} – F${o.nums[o.nums.length - 1]} · <b>${n} pictures</b> · ${(n / o.fps).toFixed(1)} s · ${o.w}×${o.h}` : `Type two frame numbers between F${vidF(0)} and F${vidF(dcm.meta.nFrames - 1)}`;
+  if (!n && isFinite(o.a) && isFinite(o.b) && vidOwn()) $("vidInfo").innerHTML = $("vidStep").value === "traced" ? "No frame with tracings in this range" : "No frame of this case in this range";
+  const q = o.nums; $("vidWhich").textContent = q.length > 3 && $("vidStep").value !== "1" ? `F${q[0]}, F${q[1]}, F${q[2]} … F${q[q.length - 1]}` : "";
+  $("vidAll").textContent = vidOwn() ? "Whole case" : "Whole DICOM";
   $("vidGo").disabled = !n; $("vidWarn").classList.toggle("hidden", o.clean); vidRestart();
 }
 function vidRestart() { clearInterval(VID.timer); VID.timer = 0; if (VID.on && VID.list.length) { vidShow(); VID.timer = setInterval(() => { if (VID.busyShow || VID.run) return; VID.pos = (VID.pos + 1) % VID.list.length; vidShow(); }, 1000 / Math.min(30, +$("vidFps").value)); } }
@@ -6923,9 +6939,10 @@ function openVideoDialog() {
   if (LOOP.on) loopStop(); if (dcm.playing) dcmPlay();
   const cur = dcmIndex(), la = parseInt($("loopA").value, 10), lb = parseInt($("loopB").value, 10), useLoop = $("loopTgt").value === "dicom" && la && lb && la !== lb;
   $("vidA").value = useLoop ? vidF(Math.min(la, lb) - 1) : vidF(Math.max(0, cur - 30)); $("vidB").value = useLoop ? vidF(Math.max(la, lb) - 1) : vidF(Math.min(dcm.meta.nFrames - 1, cur + 30));
-  const fps = Math.max(1, Math.min(60, Math.round(dcm.fps || 30))); $("vidFps").value = fps; $("vidClean").disabled = !vidRound(); if (!vidRound()) $("vidClean").checked = false; else $("vidClean").checked = $("vidNum").checked = true;
+  const fps = Math.max(1, Math.min(60, Math.round(dcm.fps || 30))); $("vidFps").value = fps; VID.paced = false; for (const o of $("vidStep").options) if (o.value === "case" || o.value === "traced") o.hidden = o.disabled = !S.frames.length;
+  $("vidStep").value = S.frames.length > 2 && vidGap(S.frames.map(f => f.num).sort((p, q) => p - q)) > 1 ? "case" : "1"; $("vidClean").disabled = !vidRound(); if (!vidRound()) $("vidClean").checked = false; else $("vidClean").checked = $("vidNum").checked = true;
   $("vidTraceBox").classList.toggle("hidden", !S.frames.length); VID.on = true; VID.pos = 0; vidStage("set"); $("vidDlg").classList.remove("hidden");
-  VID.list = []; $("vidGo").disabled = true; $("vidInfo").textContent = "Preparing the preview…";
+  vidPace(); VID.list = []; $("vidGo").disabled = true; $("vidInfo").textContent = "Preparing the preview…";
   Promise.all([vidFindText().catch(() => {}), bfQ]).then(() => {   // the offset is known before the first picture
     if (VID.on) vidInfo(); });
 }
@@ -6971,7 +6988,7 @@ async function makeVideo() {
       return true;
     });
     if (VID.run !== run || !VID.on) return; VID.run = 0; if (!res) { vidStage("set"); vidInfo(); return; }
-    vidDrop(); VID.blob = res.blob; VID.name = `${safeName(S.caseName)}_DICOM_F${o.a}-F${o.b}_${o.fps}fps${o.both ? "_with-and-without-tracings" : o.trace ? "_tracings" : ""}.${res.ext}`; vidStage("done");
+    vidDrop(); VID.blob = res.blob; VID.name = `${safeName(S.caseName)}_DICOM_F${o.nums[0]}-F${o.nums[o.nums.length - 1]}${vidOwn() ? ($("vidStep").value === "traced" ? "_traced-frames" : "_case-frames") : $("vidStep").value === "1" ? "" : "_every" + $("vidStep").value}_${o.fps}fps${o.both ? "_with-and-without-tracings" : o.trace ? "_tracings" : ""}.${res.ext}`; vidStage("done");
     const mp4 = res.ext === "mp4"; $("vidOut").classList.toggle("hidden", !mp4); $("vidCv").classList.toggle("hidden", mp4);
     if (mp4) { VID.url = URL.createObjectURL(res.blob); $("vidOut").src = VID.url; const p = $("vidOut").play(); if (p && p.catch) p.catch(() => {}); }
     $("vidReady").innerHTML = `<b>✓ Video ready</b> · ${(n / o.fps).toFixed(1)} s · ${fmtBytes(res.blob.size)}<br><span class="lbl">${VID.name}</span>` + (mp4 ? "" : `<br><span class="lbl">This browser cannot write MP4, so the video is an AVI file. For MP4, use Chrome, Edge or a current Safari.</span>`);
@@ -6988,10 +7005,11 @@ async function vidSave() {
 function initDcmVideo() {
   $("bDcmVideo").onclick = openVideoDialog; $("vidCancel").onclick = $("vidClose").onclick = closeVideoDialog; $("vidGo").onclick = makeVideo; $("vidSave").onclick = vidSave;
   $("vidStop").onclick = () => { VID.run = 0; vidStage("set"); vidInfo(); }; $("vidAgain").onclick = () => { vidDrop(); vidStage("set"); vidInfo(); };
-  for (const id of ["vidA", "vidB", "vidFps"]) $(id).oninput = vidInfo; $("vidClean").addEventListener("change", () => { $("vidNum").checked = $("vidClean").checked; });   // the scanner's text already has the frame number: never twice in one picture
+  for (const id of ["vidA", "vidB"]) $(id).oninput = vidInfo; $("vidFps").oninput = () => { VID.paced = true; vidInfo(); };
+  $("vidStep").onchange = () => { VID.pos = 0; if ($("vidStep").value === "traced" && !vidOpts().list.length) vidWhole(); vidPace(); vidInfo(); }; $("vidClean").addEventListener("change", () => { $("vidNum").checked = $("vidClean").checked; });   // the scanner's text already has the frame number: never twice in one picture
   for (const id of ["vidMode", "vidClean", "vidNum", "vidTrace"]) $(id).onchange = vidInfo;
   document.querySelectorAll("#vidDlg [data-vr]").forEach(b => b.onclick = () => {
-    const c = dcmIndex(), k = +b.dataset.vr, n = dcm.meta.nFrames; $("vidA").value = vidF(k ? Math.max(0, c - k) : 0); $("vidB").value = vidF(k ? Math.min(n - 1, c + k) : n - 1); VID.pos = 0; vidInfo();
+    const c = dcmIndex(), k = +b.dataset.vr, n = dcm.meta.nFrames; if (k) { $("vidA").value = vidF(Math.max(0, c - k)); $("vidB").value = vidF(Math.min(n - 1, c + k)); } else vidWhole(); VID.pos = 0; vidInfo();
   });
 }
 
@@ -7899,7 +7917,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.60", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.61", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
