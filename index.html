@@ -386,6 +386,12 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 #ptBar .t.on { background: #6d28d9; border-color: #c4b5fd; }
 #ptBar .t.sz i { display: block; border-radius: 50%; background: #e9e7ff; }
 #ptBar .sw { width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; border: 2px solid #34326a; cursor: pointer; }
+#boxDlg > .start-card { width: min(540px, 94vw); text-align: left; max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; }
+#boxDlg .chk { align-items: flex-start; font-size: 13px; margin-top: 9px; } #boxDlg .chk input { margin-top: 2px; } #boxDlg small { display: block; color: #a5a0d6; font-size: 11.5px; font-weight: 400; margin-top: 2px; }
+#boxDlg .box-dir { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #34326a; border-radius: 11px; background: #0f0e2a; } #boxDlg .box-dir > div { flex: 1; min-width: 0; } #boxDlg .box-dir b { word-break: break-word; } #boxDlg .box-dir > span { font-size: 20px; }
+#boxUrl { width: 100%; box-sizing: border-box; } #boxUrl.bad { border-color: #f87171; }
+.box-say { margin-top: 14px; padding: 10px 13px; border-radius: 10px; background: rgba(99,102,241,.12); color: #cfcaf5; font-size: 12.5px; line-height: 1.5; } .box-say.ok { background: rgba(16,185,129,.14); color: #d1fae5; } .box-say.bad { background: rgba(248,113,113,.14); color: #fecaca; }
+.box-say ul { margin: 6px 0; padding-left: 18px; } .box-say li { word-break: break-all; } #boxDlg .box-say small { display: inline; margin-left: 6px; } #boxDlg em { font-style: normal; }
 #colPop { position: fixed; z-index: 200; width: 226px; padding: 12px; background: #14132f; border: 1px solid #4c3fa0; border-radius: 14px; box-shadow: 0 14px 36px rgba(0,0,0,.55); color: #e9e7ff; font: 500 12.5px Inter, sans-serif; }
 #colPop .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } #colPop .hd b { color: #fff; font-size: 13.5px; }
 #colPop .g { display: grid; grid-template-columns: repeat(6, 26px); grid-gap: 9px; }
@@ -697,6 +703,7 @@ html.nogap .vid-main > *:not(:last-child) { margin-right: 20px; }
 html.nogap .pick > *:not(:last-child) { margin-right: 8px; }
 html.nogap .rb-mode > *:not(:last-child) { margin-right: 0; }
 html.nogap #ptBar > *:not(:last-child) { margin-bottom: 5px; }
+html.nogap #boxDlg .box-dir > *:not(:last-child) { margin-right: 12px; }
 @media (min-width: 769px) and (max-height: 830px) { html.nogap #ptBar > *:not(:last-child) { margin-right: 3px; } }
 html.nogap #ptNotes .acts > *:not(:last-child) { margin-right: 6px; } html.nogap #ptNotes .acts > * { margin-bottom: 5px; }
 html.nogap #ptObs > *:not(:last-child) { margin-right: 10px; } html.nogap #ptObs > * { margin-bottom: 5px; }
@@ -1065,6 +1072,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
         <div class="menu-sep"></div><button data-exp="pdf">📄 Review PDF<small>frames + segmentation, dark pages</small></button>
         <button data-exp="video">🎬 DICOM video<small>a range of DICOM frames as a video (MP4)</small></button>
         <button data-exp="stats">📊 Case statistics<small>frames &amp; % with Calcium, Fibrosis, Fibrolipid, Lipid — view, CSV or PDF</small></button>
+        <div class="menu-sep"></div><button data-exp="box">📥 Save to Box<small>CSV, curves or the whole case, into your Box folder</small></button>
         <button class="menu-cancel" data-exp="cancel">Cancel</button>
       </div>
 <div id="tagBack" class="hidden"></div><div id="tagMenu" class="hidden"></div>
@@ -1108,6 +1116,13 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
   <div id="cloudBody"></div>
   <div class="dlg-btns"><button class="btn" id="cloudClose">Close</button></div>
 </div></div>
+<div id="boxDlg" class="dlg hidden" style="z-index:210"><div class="start-card">
+  <div class="start-head"><img src="" data-logo="1" alt="" /><div><h1>Save to Box</h1><p id="boxCase"></p></div></div>
+  <div class="pdf-sub">Files</div><div id="boxList"></div>
+  <div class="pdf-sub">Where</div><div id="boxWhere"></div>
+  <div id="boxSay" class="box-say"></div>
+  <div class="dlg-btns" style="justify-content:flex-end"><button class="btn ghost" id="boxClose">Close</button><button class="btn primary" id="boxGo">Save to Box</button></div>
+</div></div>
 <div id="closeDlg" class="dlg hidden"><div class="start-card">
   <img src="" data-logo="1" alt="" />
   <h2>Close this case?</h2>
@@ -1115,7 +1130,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
   <div class="lbl" id="closeAuto" style="text-align:center;margin-bottom:8px"></div>
   <div class="dlg-sum" id="closeSum"></div>
   <div class="dlg-sum">Your work stays auto-saved in this browser. A JSON backup is the safe copy for another computer.</div>
-  <div class="dlg-btns"><button class="btn primary" id="bCloseBackup">Download backup &amp; close</button><button class="btn" id="bCloseOnly">Close</button><button class="btn ghost" id="bCloseCancel">Cancel</button></div>
+  <div class="dlg-btns"><button class="btn primary" id="bCloseBackup">Download backup &amp; close</button><button class="btn" id="bCloseOnly">Close</button><button class="btn" id="bCloseBox">📥 Save to Box…</button><button class="btn ghost" id="bCloseCancel">Cancel</button></div>
 </div></div>
 
 <div id="pdfDlg" class="dlg hidden"><div class="start-card" style="width:min(560px,94vw);text-align:left">
@@ -6795,8 +6810,8 @@ let vidTmp = null;
 function vidFrame(g, bmp, i, o) {   // o.both: the plain picture on the left, the same picture with the tracings on the right
   if (!o.both) { vidPaint(g, bmp, i, o); return; }
   const w = o.w / 2, h = o.h; if (!vidTmp) vidTmp = document.createElement("canvas"); if (vidTmp.width !== w || vidTmp.height !== h) { vidTmp.width = w; vidTmp.height = h; }
-  vidPaint(vidTmp.getContext("2d", { willReadFrequently: true }), bmp, i, { w, h, clean: o.clean, num: false, trace: false });
-  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(vidTmp, 0, 0); g.drawImage(vidTmp, w, 0); vidTraces(g, i, w, h, w); if (o.num) vidNumber(g, i, w, h, w);
+  vidPaint(vidTmp.getContext("2d", { willReadFrequently: true }), bmp, i, { w, h, clean: o.clean, num: o.num, trace: false });   // the number is in both pictures
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(vidTmp, 0, 0); g.drawImage(vidTmp, w, 0); vidTraces(g, i, w, h, w);
 }
 function vidOpts() {
   const m = dcm.meta, lo = vidF(0), hi = vidF(m.nFrames - 1); let a = parseInt($("vidA").value, 10), b = parseInt($("vidB").value, 10); if (a > b) [a, b] = [b, a];
@@ -6821,7 +6836,7 @@ function openVideoDialog() {
   if (LOOP.on) loopStop(); if (dcm.playing) dcmPlay();
   const cur = dcmIndex(), la = parseInt($("loopA").value, 10), lb = parseInt($("loopB").value, 10), useLoop = $("loopTgt").value === "dicom" && la && lb && la !== lb;
   $("vidA").value = useLoop ? vidF(Math.min(la, lb) - 1) : vidF(Math.max(0, cur - 30)); $("vidB").value = useLoop ? vidF(Math.max(la, lb) - 1) : vidF(Math.min(dcm.meta.nFrames - 1, cur + 30));
-  const fps = Math.max(1, Math.min(60, Math.round(dcm.fps || 30))); $("vidFps").value = fps; $("vidClean").disabled = !vidRound(); if (!vidRound()) $("vidClean").checked = false; else $("vidClean").checked = true;
+  const fps = Math.max(1, Math.min(60, Math.round(dcm.fps || 30))); $("vidFps").value = fps; $("vidClean").disabled = !vidRound(); if (!vidRound()) $("vidClean").checked = false; else $("vidClean").checked = $("vidNum").checked = true;
   $("vidTraceBox").classList.toggle("hidden", !S.frames.length); VID.on = true; VID.pos = 0; vidStage("set"); $("vidDlg").classList.remove("hidden");
   VID.list = []; $("vidGo").disabled = true; $("vidInfo").textContent = "Preparing the preview…";
   vidFindText().catch(() => {}).then(() => { if (VID.on) vidInfo(); });
@@ -6885,10 +6900,110 @@ async function vidSave() {
 function initDcmVideo() {
   $("bDcmVideo").onclick = openVideoDialog; $("vidCancel").onclick = $("vidClose").onclick = closeVideoDialog; $("vidGo").onclick = makeVideo; $("vidSave").onclick = vidSave;
   $("vidStop").onclick = () => { VID.run = 0; vidStage("set"); vidInfo(); }; $("vidAgain").onclick = () => { vidDrop(); vidStage("set"); vidInfo(); };
-  for (const id of ["vidA", "vidB", "vidFps"]) $(id).oninput = vidInfo; for (const id of ["vidMode", "vidClean", "vidNum", "vidTrace"]) $(id).onchange = vidInfo;
+  for (const id of ["vidA", "vidB", "vidFps"]) $(id).oninput = vidInfo; $("vidClean").addEventListener("change", () => { $("vidNum").checked = $("vidClean").checked; });   // the scanner's text already has the frame number: never twice in one picture
+  for (const id of ["vidMode", "vidClean", "vidNum", "vidTrace"]) $(id).onchange = vidInfo;
   document.querySelectorAll("#vidDlg [data-vr]").forEach(b => b.onclick = () => {
     const c = dcmIndex(), k = +b.dataset.vr, n = dcm.meta.nFrames; $("vidA").value = vidF(k ? Math.max(0, c - k) : 0); $("vidB").value = vidF(k ? Math.min(n - 1, c + k) : n - 1); VID.pos = 0; vidInfo();
   });
+}
+
+// ============================================================================
+// IVUS Platform v1.53 — "Save to Box": puts the files of a case in a Box folder
+// Computer with Chrome or Edge: writes into a folder of Box Drive, and Box Drive uploads it.
+// Safari and Firefox: downloads the files and opens the Box folder in a new tab. iPhone and iPad: the share sheet (Box app).
+// The platform never sees a Box password.
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const BOX = { dir: null, cap: null, busy: false, ready: null };
+const BOX_FILES = [
+  { id: "data", on: true, name: "Frame data (CSV)", sub: "one row per frame: areas, plaque burden, components" },
+  { id: "csv", on: true, name: "Curves (CSV .zip)", sub: "one file per class, Rhino format" },
+  { id: "json", on: false, name: "Curves (JSON)", sub: "to open again in the platform or the Rhino navigator" },
+  { id: "pkg", on: false, name: "Case package (.zip)", sub: "images, DICOM and curves — a large file" },
+];
+const boxLS = (k, v) => { try { if (v === undefined) return localStorage.getItem("ivus_box_" + k); localStorage.setItem("ivus_box_" + k, v); } catch (e) { return null; } };
+const boxMode = () => HAS_FSA && !matchMedia("(pointer: coarse)").matches ? "folder" : matchMedia("(pointer: coarse)").matches && navigator.canShare ? "share" : "web";
+function boxLink(t) { try { const u = new URL(String(t || "").trim()); return u.protocol === "https:" && /(^|\.)box\.com$/.test(u.hostname) ? u.href : ""; } catch (e) { return ""; } }
+async function boxPerm(ask) {
+  const h = BOX.dir, m = { mode: "readwrite" }; if (!h) return false;
+  try { if (await h.queryPermission(m) === "granted") return true; return ask ? (await h.requestPermission(m)) === "granted" : false; } catch (e) { return false; }
+}
+async function boxWrite(files) {   // into the chosen folder, inside a folder with the name of the case
+  let d = BOX.dir; if (boxLS("sub") !== "0") d = await d.getDirectoryHandle(safeName(S.caseName || (STATS_SHOWN && STATS_SHOWN.name)), { create: true });
+  for (const f of files) { const w = await (await d.getFileHandle(f.name, { create: true })).createWritable(); try { await w.write(f.blob); await w.close(); } catch (e) { try { await w.abort(); } catch (x) {} throw e; } }
+  return (boxLS("sub") !== "0" ? BOX.dir.name + " / " + d.name : d.name);
+}
+async function boxCollect(ids) {   // the normal exports, caught before they become downloads
+  const shown = STATS_SHOWN; BOX.cap = [];
+  try {
+    for (const id of ids) {
+      if (id === "data") { STATS_SHOWN = { name: S.caseName, load: async () => S }; await statsCSV(); }
+      else if (id === "csv") exportCSV(); else if (id === "json") exportJSON(); else if (id === "pkg") await exportCasePackage();
+      await new Promise(r => setTimeout(r, 0));
+    }
+    return BOX.cap;
+  } finally { BOX.cap = null; STATS_SHOWN = shown; }
+}
+async function boxCopy(name, blob) {   // "copy every export": called after each normal download
+  if (!BOX.dir || boxLS("auto") !== "1" || boxMode() !== "folder" || !S.started) return;
+  try { if (!(await boxPerm(true))) throw new Error("allow the folder again in Export → Save to Box"); const where = await boxWrite([{ name, blob }]); toast(`✓ Copy saved in the Box folder: ${where}`, 4000); }
+  catch (e) { toast("⚠ No copy in the Box folder: " + e.message, 7000); }
+}
+const boxPicked = () => [...document.querySelectorAll("#boxList input:checked")].map(x => x.value);
+function boxSay(html, cls) { const s = $("boxSay"); s.className = "box-say" + (cls ? " " + cls : ""); s.innerHTML = html; }
+function boxRender() {
+  const m = boxMode(), d = BOX.dir, w = $("boxWhere"), go = $("boxGo"); BOX.ready = null;
+  if (m === "folder") {
+    w.innerHTML = `<div class="box-dir"><span>📁</span><div><b></b><small></small></div><button class="btn sm" id="boxPick">${d ? "Change…" : "Choose folder…"}</button></div>` +
+      `<label class="chk"><input type="checkbox" id="boxSub" ${boxLS("sub") !== "0" ? "checked" : ""}/> <em></em></label>` +
+      `<label class="chk"><input type="checkbox" id="boxAuto" ${boxLS("auto") === "1" ? "checked" : ""}/> Also copy every other export there (PDF, video, statistics)</label>`;
+    w.querySelector("b").textContent = d ? d.name : "No folder chosen yet"; w.querySelector("small").textContent = d ? "Box Drive uploads what is saved here" : "Choose a folder inside Box, on this computer"; w.querySelector(".chk em").textContent = `Put the files in a folder named “${safeName(S.caseName)}”`;
+    $("boxPick").onclick = boxPick; $("boxSub").onchange = (e) => boxLS("sub", e.target.checked ? "1" : "0"); $("boxAuto").onchange = (e) => boxLS("auto", e.target.checked ? "1" : "0");
+    go.textContent = "Save to Box"; boxSay("Box Drive must be installed and signed in on this computer.");
+  } else if (m === "share") {
+    w.innerHTML = ""; go.textContent = "Send to Box…"; boxSay("Choose <b>Box</b> in the list that opens. The Box app must be installed on this device.");
+  } else {
+    w.innerHTML = `<div class="field">Link of your Box folder (optional)<input type="url" id="boxUrl" placeholder="https://….box.com/folder/…" /></div>`;
+    $("boxUrl").value = boxLS("url") || ""; $("boxUrl").oninput = (e) => { const v = e.target.value.trim(), ok = boxLink(v); e.target.classList.toggle("bad", !!v && !ok); if (!v || ok) boxLS("url", ok); };
+    go.textContent = "Download and open Box"; boxSay("This browser cannot write into a Box folder. The files are downloaded and Box opens in a new tab: drag them in. With <b>Chrome</b> or <b>Edge</b> they are saved in Box directly.");
+  }
+  boxState();
+}
+function boxState() { $("boxGo").disabled = BOX.busy || !boxPicked().length || (boxMode() === "folder" && !BOX.dir); }
+async function boxPick() {
+  try { BOX.dir = await window.showDirectoryPicker({ id: "ivus-box", mode: "readwrite" }); await idbSet("box_dir", BOX.dir).catch(() => {}); boxRender(); }
+  catch (e) { if (e.name !== "AbortError") boxSay("⚠ This folder cannot be used: " + esc(e.message), "bad"); }
+}
+async function openBoxDialog() {
+  if (!S.started) return; if (!BOX.dir && HAS_FSA) BOX.dir = await idbGet("box_dir").catch(() => null) || null;
+  const last = (boxLS("files") || "").split(",").filter(Boolean);
+  $("boxCase").textContent = S.caseName;
+  $("boxList").innerHTML = BOX_FILES.map(f => `<label class="chk"><input type="checkbox" value="${f.id}" ${(last.length ? last.includes(f.id) : f.on) ? "checked" : ""}/><span><b>${f.name}</b><small>${f.sub}</small></span></label>`).join("");
+  $("boxList").onchange = () => { BOX.ready = null; boxLS("files", boxPicked().join(",")); boxState(); };
+  boxRender(); $("boxDlg").classList.remove("hidden");
+}
+async function boxGo() {
+  if (BOX.busy) return; const m = boxMode(), ids = boxPicked(), go = $("boxGo"), was = go.textContent; if (!ids.length) return;
+  if (m === "folder" && !(await boxPerm(true))) { boxSay("⚠ The browser did not allow saving in this folder. Press Save to Box again and choose Allow, or choose the folder again.", "bad"); return; }
+  if (m === "web") window.open(boxLink(boxLS("url")) || "https://app.box.com/folder/0", "_blank", "noopener");
+  BOX.busy = true; boxState(); go.textContent = "Preparing…";
+  try {
+    const files = BOX.ready || await boxCollect(ids); if (files.length < ids.length) throw new Error("some files could not be made");
+    const names = files.map(f => `<li>${esc(f.name)} <small>${fmtBytes(f.blob.size)}</small></li>`).join("");
+    if (m === "folder") { const where = await boxWrite(files); boxSay(`<b>✓ Saved in ${esc(where)}</b><ul>${names}</ul>Box Drive uploads ${files.length > 1 ? "them" : "it"} now, while this computer is online.`, "ok"); }
+    else if (m === "share") {
+      const L = files.map(f => new File([f.blob], f.name, { type: f.blob.type || "application/octet-stream" }));
+      if (!navigator.canShare({ files: L })) throw new Error("this device cannot share these files");
+      BOX.ready = files;
+      try { await navigator.share({ files: L }); boxSay("✓ Sent. Check in the Box app that the files arrived.", "ok"); BOX.ready = null; }
+      catch (e) { if (e.name === "AbortError") boxSay("Nothing was sent."); else if (e.name === "NotAllowedError") boxSay("The files are ready: tap <b>Send to Box…</b> once more.", "ok"); else throw e; }
+    } else { for (const f of files) { await download(f.name, f.blob); await new Promise(r => setTimeout(r, 700)); } boxSay(`<b>✓ Downloaded</b><ul>${names}</ul>Drag them from your Downloads folder into the Box tab.`, "ok"); }
+  } catch (e) { boxSay("⚠ Not saved: " + esc(e.message), "bad"); }
+  finally { BOX.busy = false; go.textContent = was; boxState(); }
+}
+function initBox() {
+  $("boxGo").onclick = boxGo; $("boxClose").onclick = () => $("boxDlg").classList.add("hidden"); $("bCloseBox").onclick = openBoxDialog;
+  if (HAS_FSA) idbGet("box_dir").then(h => { BOX.dir = h || null; }).catch(() => {});
 }
 
 // ============================================================================
@@ -7473,7 +7588,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.52", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.53", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -8075,6 +8190,10 @@ async function renameCase(scanId, oldName, cloud) {
 // downloads: a normal file download, or the Claude page's download service when running inside claude.ai
 let dlNs = null;
 async function download(name, blob) {
+  if (BOX.cap) { BOX.cap.push({ name, blob }); return true; }   // collected for Save to Box
+  const ok = await downloadFile(name, blob); if (ok) boxCopy(name, blob); return ok;
+}
+async function downloadFile(name, blob) {
   if (IN_FRAME && window.claude && window.claude.use) {
     try {
       dlNs = dlNs || await window.claude.use("downloads");
@@ -9514,11 +9633,11 @@ function wire() {
   $("btnExport").onclick = (e) => { e.stopPropagation(); $("expMenu").classList.contains("hidden") ? openExportMenu() : closeExportMenu(); };
   document.querySelectorAll("#expMenu [data-exp]").forEach(b => b.onclick = () => {
     closeExportMenu(); const k = b.dataset.exp;
-    if (k === "json") exportJSON(); else if (k === "csv") exportCSV(); else if (k === "both") exportBoth(); else if (k === "pkg") exportCasePackage(); else if (k === "pdf") openPdfDialog(); else if (k === "video") openVideoDialog(); else if (k === "stats") showStats(liveStats(), S.caseName, async () => S);
+    if (k === "json") exportJSON(); else if (k === "csv") exportCSV(); else if (k === "both") exportBoth(); else if (k === "pkg") exportCasePackage(); else if (k === "pdf") openPdfDialog(); else if (k === "video") openVideoDialog(); else if (k === "box") openBoxDialog(); else if (k === "stats") showStats(liveStats(), S.caseName, async () => S);
   });
   $("expBack").onclick = closeExportMenu;
   document.addEventListener("click", (e) => { if (!e.target.closest("#expMenu") && !e.target.closest("#btnExport")) closeExportMenu(); });
-  chatInit(); initStats(); initReview2(); initPaint(); initPolish(); initPdfPreview(); initPdfSet(); initDcmVideo();
+  chatInit(); initStats(); initReview2(); initPaint(); initPolish(); initPdfPreview(); initPdfSet(); initDcmVideo(); initBox();
   $("btnClose").onclick = askCloseCase;
   $("btnMode").onclick = () => setMode(S.mode === "review" ? "edit" : "review");
   $("btnPanel").onclick = () => toggleSheet(); $("bSheetClose").onclick = () => toggleSheet(false);
