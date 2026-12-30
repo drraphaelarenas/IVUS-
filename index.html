@@ -387,6 +387,7 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 #ptBar .t.on { background: #6d28d9; border-color: #c4b5fd; }
 #ptBar .t.sz i { display: block; border-radius: 50%; background: #e9e7ff; }
 #ptBar .sw { width: 26px; height: 26px; margin: 0 auto; border-radius: 50%; border: 2px solid #34326a; cursor: pointer; }
+.off-note { margin-top: 7px; font-size: 11.5px; color: var(--muted); } .off-note.ok { color: #6ee7b7; } .off-note.bad { color: #fbbf24; }
 #boxDlg > .start-card { width: min(540px, 94vw); text-align: left; max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; }
 #boxDlg .chk { align-items: flex-start; font-size: 13px; margin-top: 9px; } #boxDlg .chk input { margin-top: 2px; } #boxDlg small { display: block; color: #a5a0d6; font-size: 11.5px; font-weight: 400; margin-top: 2px; }
 #boxDlg .box-dir { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #34326a; border-radius: 11px; background: #0f0e2a; } #boxDlg .box-dir > div { flex: 1; min-width: 0; } #boxDlg .box-dir b { word-break: break-word; } #boxDlg .box-dir > span { font-size: 20px; }
@@ -861,8 +862,8 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
       <div class="field">Project<input type="text" id="caseProject" list="projList" placeholder="optional" autocomplete="off" /></div>
       <div class="field">Imaging system
         <select id="sysPreset">
-          <option value="0.01749253">NIRS / Makoto (512 px) · 0.01749 mm/px</option>
-          <option value="0.022222">HD IVUS / Boston Sci. (480 px) · 0.02222 mm/px</option>
+          <option value="0.01749253">HD IVUS / Boston Sci. (512 px) · 0.01749 mm/px</option>
+          <option value="0.022222">NIRS / Makoto (480 px) · 0.02222 mm/px</option>
           <option value="dicom">From DICOM pixel spacing</option>
           <option value="custom">Custom…</option>
         </select>
@@ -1039,7 +1040,8 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
         <button id="trackBar" class="track-bar"></button>
         <div class="row"><button class="btn sm on" id="bDcmSync">Synced</button><button class="btn sm" id="bDcmPrev">◀</button><button class="btn sm" id="bDcmPlay">▶</button><button class="btn sm" id="bDcmNext">▶|</button>
           <button class="btn sm" id="bDcmZo">−</button><button class="btn sm" id="bDcmZ">Fit</button><button class="btn sm" id="bDcmZi">+</button>
-          <span class="lbl">Offset</span><input type="number" id="dcmOff" value="1" style="width:48px" /><button class="btn sm" id="bLoopFold" title="Show / hide the loop controls">⇄ Loop…</button><button class="btn sm" id="bDcmVideo" title="Save a range of DICOM frames as a video">🎬 Video…</button></div>
+          <span class="lbl">Offset</span><input type="number" id="dcmOff" value="1" style="width:48px" title="Type a number to set the offset by hand" /><button class="btn sm on" id="bOffAuto" title="The platform finds the matching DICOM frame of each image by itself">Auto</button><button class="btn sm" id="bLoopFold" title="Show / hide the loop controls">⇄ Loop…</button><button class="btn sm" id="bDcmVideo" title="Save a range of DICOM frames as a video">🎬 Video…</button></div>
+        <div id="offNote" class="off-note hidden"></div>
         <div class="loop-box">
           <div class="row" style="margin-top:0"><b class="loop-t">⇄ Loop a range</b>
             <select id="loopTgt" title="What to loop"><option value="dicom">DICOM frames</option><option value="frames">Frames + curves</option></select>
@@ -6831,7 +6833,7 @@ function aviFile(jpgs, w, h, fps) {
 }
 
 // ---------- the pictures ----------
-const vidF = (i) => i + dcmOffset;   // the platform's frame number of a DICOM picture
+const vidF = (i) => offNum(i);   // the platform's frame number of a DICOM picture
 async function vidBitmap(i) {
   if (VID.cache.has(i)) return VID.cache.get(i);
   const b = await decodeDcmFrame(i); VID.cache.set(i, b);
@@ -6878,7 +6880,7 @@ function vidFrame(g, bmp, i, o) {   // o.both: the plain picture on the left, th
 function vidOpts() {
   const m = dcm.meta, lo = vidF(0), hi = vidF(m.nFrames - 1); let a = parseInt($("vidA").value, 10), b = parseInt($("vidB").value, 10); if (a > b) [a, b] = [b, a];
   const ok = isFinite(a) && isFinite(b) && b >= lo && a <= hi; a = Math.max(lo, a); b = Math.min(hi, b);
-  const list = []; if (ok) { for (let n = a; n <= b; n++) list.push(n - dcmOffset); if ($("vidMode").value === "rock" && list.length > 2) for (let k = list.length - 2; k > 0; k--) list.push(list[k]); }
+  const list = []; if (ok) { for (let n = a; n <= b; n++) list.push(n - offAt(n)); if ($("vidMode").value === "rock" && list.length > 2) for (let k = list.length - 2; k > 0; k--) list.push(list[k]); }
   const tr = S.frames.length ? $("vidTrace").value : "no", both = tr === "both";
   return { a, b, list, both, w: (m.cols & ~1) * (both ? 2 : 1), h: m.rows & ~1, fps: +$("vidFps").value, clean: $("vidClean").checked && vidRound(), num: $("vidNum").checked, trace: tr === "yes" };
 }
@@ -6901,7 +6903,8 @@ function openVideoDialog() {
   const fps = Math.max(1, Math.min(60, Math.round(dcm.fps || 30))); $("vidFps").value = fps; $("vidClean").disabled = !vidRound(); if (!vidRound()) $("vidClean").checked = false; else $("vidClean").checked = $("vidNum").checked = true;
   $("vidTraceBox").classList.toggle("hidden", !S.frames.length); VID.on = true; VID.pos = 0; vidStage("set"); $("vidDlg").classList.remove("hidden");
   VID.list = []; $("vidGo").disabled = true; $("vidInfo").textContent = "Preparing the preview…";
-  vidFindText().catch(() => {}).then(() => { if (VID.on) vidInfo(); });
+  Promise.all([vidFindText().catch(() => {}), bfQ]).then(() => {   // the offset is known before the first picture
+    if (VID.on) vidInfo(); });
 }
 function vidStage(s) { for (const k of ["set", "run", "done"]) $("vid_" + k).classList.toggle("hidden", k !== s); $("vidCv").classList.toggle("hidden", s === "done"); $("vidOut").classList.toggle("hidden", s !== "done"); }
 function vidDrop() { if (VID.url) URL.revokeObjectURL(VID.url); VID.url = ""; VID.blob = null; $("vidOut").removeAttribute("src"); $("vidOut").load(); }
@@ -7139,7 +7142,7 @@ function bfRing(im) {
 async function bfMatch(f, im) {   // image number - DICOM frame index of a good image; null when no DICOM frame is that picture
   const key = S.scanId + "|" + dcm.name; if (BF.for !== key) { BF.for = key; BF.at = new Map(); BF.last = null; } if (BF.at.has(f)) return BF.at.get(f);
   const a = bfRing(im), R = []; let res = null;
-  for (const off of new Set([BF.last === null ? dcmOffset : BF.last, dcmOffset, dcmOffset - 1, dcmOffset + 1, dcmOffset - 2, dcmOffset + 2, dcmOffset - 3, dcmOffset + 3])) {
+  for (const off of new Set([BF.last === null ? dcmOffset : BF.last, dcmOffset, dcmOffset - 1, dcmOffset + 1, dcmOffset - 2, dcmOffset + 2, dcmOffset - 3, dcmOffset + 3, 1, 0, 2, -1])) {
     const i = f.num - off; if (i < 0 || i >= dcm.meta.nFrames) continue; const b = await decodeDcmFrame(i), r = bfSame(a, bfRing(b)); if (b.close) b.close(); R.push([r, off]); if (r > 0.997) break;
   }
   R.sort((p, q) => q[0] - p[0]); if (R.length && R[0][0] > 0.985 && (R[0][0] > 0.997 || !R[1] || R[0][0] - R[1][0] > 0.004)) { res = R[0][1]; BF.last = res; }
@@ -7179,6 +7182,58 @@ function bfHud() {
 }
 function bfDicomLoaded() {   // the DICOM came after the images
   BF.for = ""; TXT.patch.clear(); let any = false; for (const f of S.frames) if (f.black && !f.fromDcm) { if (f.img) URL.revokeObjectURL(f.img.src); f.img = null; f._p = null; any = true; } if (any && S.started) { ensureImage(curFrame()); }
+}
+
+// ============================================================================
+// IVUS Platform v1.59 — automatic offset: the DICOM window finds by itself the picture of each image
+// Some good images are compared with the DICOM. Where an export skipped a DICOM frame, the place is found and followed.
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const OFF = { key: "", segs: null, state: "", manual: false, run: 0 };   // segs: [{ n: first image number, off }]; DICOM index = image number - off
+const offKey = () => dcm.meta && S.frames.length ? S.scanId + "|" + dcm.name + "|" + dcm.meta.nFrames : "";
+const offOn = () => !OFF.manual && !!OFF.segs && OFF.key === offKey();
+function offAt(num) { if (!offOn()) return dcmOffset; let o = OFF.segs[0].off; for (const s of OFF.segs) if (num >= s.n) o = s.off; return o; }
+function offNum(i) {   // the image number of a DICOM picture (for a skipped picture, the image just before it)
+  if (!offOn()) return i + dcmOffset; const G = OFF.segs;
+  for (let k = G.length - 1; k > 0; k--) if (i + G[k].off >= G[k].n) return i + G[k].off;
+  return G.length > 1 ? Math.min(i + G[0].off, G[1].n - 1) : i + G[0].off;
+}
+async function offMeasure(k) {   // offset of one image; null: no DICOM picture is the same; undefined: the image itself holds no picture
+  const f = S.frames[k]; if (!f || !f.file || f.black) return undefined; const own = f.img && !f.fromDcm, im = own ? f.img : await loadImageFile(f.file).catch(() => null); if (!im) return undefined;
+  const r = bfBlack(im) ? undefined : await bfMatch(f, im); if (!own) URL.revokeObjectURL(im.src); return r;
+}
+async function offFind(alive) {
+  const n = S.frames.length, P = [], pick = [...new Set([0, 1, ...Array.from({ length: 9 }, (_, i) => Math.round((i + 1) * (n - 1) / 9))])].filter(k => k < n); let bad = 0;
+  for (const k of pick) { const o = await offMeasure(k); if (!alive()) return null; if (o === null) bad++; else if (o !== undefined) P.push([k, o]); await tick(); }
+  if (!P.length || bad > P.length / 2) return [];
+  const G = [{ n: S.frames[P[0][0]].num, off: P[0][1] }];
+  for (let j = 1; j < P.length; j++) {
+    let [a, oa] = P[j - 1], [b, ob] = P[j], guard = 0;
+    while (oa !== ob && guard++ < 8) {   // the place where the offset changes, by halving
+      let lo = a, hi = b; while (hi - lo > 1) { let m = (lo + hi) >> 1, o = await offMeasure(m); if (!alive()) return null; if (o === oa) lo = m; else hi = m; }
+      let o = hi === b ? ob : await offMeasure(hi); if (o == null || o === oa) o = ob; G.push({ n: S.frames[hi].num, off: o }); a = hi; oa = o;
+    }
+  }
+  return G;
+}
+function offAuto(again) {   // started when a case and its DICOM are both open
+  const key = offKey(); if (!key || !S.started) { offNote(); return; }
+  if (OFF.key === key && OFF.state && !again) { offNote(); return; }
+  OFF.key = key; OFF.segs = null; OFF.manual = LS.get("ivusstudio_offman_" + S.scanId, "") === "1"; OFF.state = ""; const id = ++OFF.run;
+  if (OFF.manual) { offNote(); return; }
+  if (!again) try { const c = JSON.parse(LS.get("ivusstudio_offseg_" + S.scanId, "null")); if (c && c.key === key && c.segs.length) { offSet(c.segs); return; } } catch (e) { }
+  OFF.state = "wait"; offNote(); const alive = () => id === OFF.run && key === offKey();
+  bfQ = bfQ.then(() => new Promise(r => setTimeout(r, 300))).then(() => alive() ? offFind(alive) : null).then(G => {
+    if (!G || !alive()) return; if (!G.length) { OFF.state = "none"; offNote(); return; }
+    LS.set("ivusstudio_offseg_" + S.scanId, JSON.stringify({ key, segs: G })); offSet(G);
+  }).catch(() => { if (alive()) { OFF.state = "none"; offNote(); } });
+}
+function offSet(G) { OFF.segs = G; OFF.state = "ok"; dcmOffset = G[G.length - 1].off; LS.set("ivusstudio_dcm_offset", dcmOffset); renderDicom(); offNote(); if (VID.on) vidInfo(); }
+function offManual(v) { OFF.manual = true; OFF.run++; OFF.key = offKey(); OFF.state = "man"; dcmOffset = v; LS.set("ivusstudio_dcm_offset", v); LS.set("ivusstudio_offman_" + S.scanId, "1"); offNote(); renderDicom(); }
+function offNote() {
+  const h = $("offNote"), on = offOn(); if (!h) return; $("bOffAuto").classList.toggle("on", !OFF.manual); if (S.frames.length && document.activeElement !== $("dcmOff")) $("dcmOff").value = dcm.sync ? offAt(curFrame().num) : dcmOffset;
+  const t = !dcm.meta || !S.started ? "" : OFF.manual ? "Offset set by hand" : OFF.state === "wait" ? "Matching the DICOM with the images…" : OFF.state === "none" ? "⚠ No match found. Check the offset by eye" : on ? (dcm.sync ? `✓ Matched · F${curFrame().num} is DICOM frame ${dcmIndex() + 1}` : "✓ Matched") : "";
+  if (h.textContent !== t) h.textContent = t; h.className = "off-note" + (OFF.state === "none" && !OFF.manual ? " bad" : on ? " ok" : ""); h.classList.toggle("hidden", !t);
 }
 
 // ============================================================================
@@ -7763,7 +7818,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.58", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.59", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -8202,7 +8257,7 @@ function startApp() {
   S.project = S.newCase ? $("caseProject").value.trim().slice(0, 60) : S.nextProject || ""; S.newCase = false; S.nextProject = "";
   if (S.restored && !S.imported) applySaved(S.restored);
   if (S.imported) applyImport(S.imported);
-  S.started = true;
+  S.started = true; setTimeout(offAuto, 50);
   $("start").classList.add("hidden");
   $("app").classList.remove("hidden");
   $("caseLbl").textContent = S.caseName + " · " + S.frames.length + " frames";
@@ -8896,7 +8951,7 @@ function syncSideUI() {
   $("imfPreset").value = imf.preset; $("imfLo").value = imf.lo; $("imfHi").value = imf.hi;
   $("imfTex").value = imf.tex == null ? "" : imf.tex; $("imfSmooth").value = imf.smooth; $("imfArea").value = imf.minArea;
   $("tHide").classList.toggle("on", S.hide); $("tPts").classList.toggle("on", !S.showPts);
-  $("dcmOff").value = dcmOffset;
+  offNote();
 }
 function togglePoints() {
   S.showPts = !S.showPts; LS.set("ivusstudio_show_points", S.showPts ? "1" : "0"); syncSideUI(); render();
@@ -9388,7 +9443,7 @@ function pickAt(sx, sy) {   // a click on the image chooses the nearest curve
 // ============================================================================
 let dcmOffset = parseInt(LS.get("ivusstudio_dcm_offset", "1"), 10); if (!isFinite(dcmOffset)) dcmOffset = 1;
 const dcv = $("dcmCv"), dctx = dcv.getContext("2d");
-function dcmIndex() { if (!dcm.meta) return -1; const i = dcm.sync && S.frames.length ? curFrame().num - dcmOffset : dcm.free; return Math.max(0, Math.min(dcm.meta.nFrames - 1, i)); }
+function dcmIndex() { if (!dcm.meta) return -1; const i = dcm.sync && S.frames.length ? curFrame().num - offAt(curFrame().num) : dcm.free; return Math.max(0, Math.min(dcm.meta.nFrames - 1, i)); }
 function requestDcmFrame(i) {
   if (!dcm.meta || i < 0 || i >= dcm.meta.nFrames) return null;
   if (dcm.cache.has(i)) { const b = dcm.cache.get(i); dcm.cache.delete(i); dcm.cache.set(i, b); return b; }
@@ -9434,7 +9489,7 @@ function drawDicomTo(c, g, dpr) {
   g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = "#000"; g.fillRect(0, 0, r.width, r.height);
   g.font = "12px Inter, sans-serif"; g.fillStyle = "#8b8fb8";
   if (!dcm.meta) { g.fillText(dcm.err ? "⚠ " + dcm.err.slice(0, 60) : "Load the case DICOM to see it here", 12, 22); return; }
-  const i = dcmIndex(), bmp = requestDcmFrame(i) || (dcm.lastBitmap && dcm.lastBitmap.width ? dcm.lastBitmap : null);
+  offNote(); const i = dcmIndex(), bmp = requestDcmFrame(i) || (dcm.lastBitmap && dcm.lastBitmap.width ? dcm.lastBitmap : null);
   if (bmp) {
     if (dcm.cache.get(i) === bmp) dcm.lastBitmap = bmp;
     const W = r.width, H = r.height, fit = Math.min(W / bmp.width, H / bmp.height), s = fit * dcm.zoom;
@@ -9502,7 +9557,7 @@ async function openDicom(file) {
     if (S.frames.length) { const mx = Math.max(...S.frames.map(f => f.num)); if (mx - dcmOffset >= m.nFrames) $("st2res").innerHTML += ` <span style="color:#fbbf24">· image numbers go up to ${mx} — check the offset</span>`; }
     if (S.started || !isPhone()) { $("dicomCard").classList.remove("collapsed"); $("bDcmFold").textContent = "▾"; }
     renderDicom();
-    if (S.started) { toast(`DICOM loaded: ${m.nFrames} frames`); setTimeout(saveCaseToLibrary, 200); setTimeout(cloudUploadDicom, 1200); }
+    if (S.started) { offAuto(); toast(`DICOM loaded: ${m.nFrames} frames`); setTimeout(saveCaseToLibrary, 200); setTimeout(cloudUploadDicom, 1200); }
   } catch (err) {
     dcm.meta = null; dcm.err = err.message;
     $("dcmInfo").textContent = "⚠ error"; $("st2res").textContent = "⚠ " + err.message; renderDicom();
@@ -9982,7 +10037,8 @@ function wire() {
   $("bSplitClose").onclick = () => setSplit(false);
   $("bDcmBig").onclick = () => setBig(!$("app").classList.contains("dcm-big"));
   $("bDcmFold").onclick = () => { $("dicomCard").classList.toggle("collapsed"); $("bDcmFold").textContent = $("dicomCard").classList.contains("collapsed") ? "▸" : "▾"; renderDicom(); };
-  $("dcmOff").onchange = (e) => { const v = parseInt(e.target.value, 10); dcmOffset = isFinite(v) ? v : 1; LS.set("ivusstudio_dcm_offset", dcmOffset); renderDicom(); };
+  $("dcmOff").onchange = (e) => { const v = parseInt(e.target.value, 10); offManual(isFinite(v) ? v : 1); };
+  $("bOffAuto").onclick = () => { if (OFF.manual) { LS.set("ivusstudio_offman_" + S.scanId, ""); OFF.manual = false; } else if (OFF.state === "wait") return; offAuto(true); };
   // window
   addEventListener("orientationchange", () => setTimeout(() => { if (S.started) { resizeStage(); fitView(); } }, 600));   // tablet or phone turned: the whole image again
   new ResizeObserver(() => { if (S.started) { applyPhone(); const old = { w: CW, h: CH }; if (S.split) layoutSplit(); else resizeStage(); if (Math.abs(old.w - CW) > 1 || Math.abs(old.h - CH) > 1) { S.view.x += (CW - old.w) / 2; S.view.y += (CH - old.h) / 2; render(); } renderTimeline(); renderDicom(); } }).observe(document.body);
