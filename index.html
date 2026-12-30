@@ -1059,7 +1059,6 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
         <button class="btn sm" id="bDcmLoad">Load…</button><button class="btn sm" id="bDcmBig" title="Larger DICOM window (wider side panel)">⤢</button><button class="btn sm" id="bDcmSplit" title="Split view: DICOM next to the image you segment">◫</button><button class="btn sm" id="bDcmLink" title="Linked cursor: the mouse position on the image is shown as a cyan crosshair on the DICOM, and the other way round">⌖</button><button class="btn sm" id="bDcmPop" title="Open in its own window (second monitor)">⧉</button><button class="btn sm" id="bDcmFold" title="Collapse / expand">▾</button></div>
       <div id="dcmBody">
         <div id="dcmBox"><canvas id="dcmCv"></canvas></div>
-        <button id="trackBar" class="track-bar"></button>
         <div class="row"><button class="btn sm on" id="bDcmSync">Synced</button><button class="btn sm" id="bDcmPrev">◀</button><button class="btn sm" id="bDcmPlay">▶</button><button class="btn sm" id="bDcmNext">▶|</button>
           <button class="btn sm" id="bDcmZo">−</button><button class="btn sm" id="bDcmZ">Fit</button><button class="btn sm" id="bDcmZi">+</button>
           <span class="lbl">Offset</span><input type="number" id="dcmOff" value="1" style="width:48px" title="Type a number to set the offset by hand" /><button class="btn sm on" id="bOffAuto" title="The platform finds the matching DICOM frame of each image by itself">Auto</button><button class="btn sm" id="bLoopFold" title="Show / hide the loop controls">⇄ Loop…</button><button class="btn sm" id="bDcmVideo" title="Save a range of DICOM frames as a video">🎬 Video…</button></div>
@@ -6689,12 +6688,15 @@ async function _findBurnedText() {
   if (TXT.busy || TXT.scan === id || fr.length < 8) return;
   TXT.busy = true;
   try {
-    const N = Math.min(24, fr.length), stack = []; let w = 0, h = 0;
+    // only the images as they were exported: a picture that came from the DICOM has no text, and would hide the text of the others
+    const big = Math.max.apply(null, fr.map(f => f.file ? f.file.size : 0)) * 0.4, own = fr.filter(f => !f.fromDcm), full = own.filter(f => !f.file || f.file.size >= big), L = full.length >= 8 ? full : own;
+    if (L.length < 8) { TXT.scan = id; TXT.idx = null; TXT.patch.clear(); return; }
+    const N = Math.min(24, L.length), stack = []; let w = 0, h = 0;
     for (let i = 0; i < N; i++) {
-      const f = fr[Math.round(i * (fr.length - 1) / (N - 1))];
+      const f = L[Math.round(i * (L.length - 1) / (N - 1))];
       await ensureImage(f).catch(() => null);
       if (!S.started || S.scanId !== id) return;
-      if (!f.img) continue;
+      if (!f.img || f.fromDcm) continue;
       const iw = f.img.naturalWidth, ih = f.img.naturalHeight; if (!w) { w = iw; h = ih; } if (iw !== w || ih !== h) continue;
       const c = document.createElement("canvas"); c.width = w; c.height = h;
       const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(f.img, 0, 0);
@@ -6714,7 +6716,7 @@ async function _findBurnedText() {
 function textPatch(f, src) {   // src: the picture to clean when it is not the one on screen (PDF, camera) — original brightness
   if (src && !src.naturalWidth) src = null;   // sharpened / brightened picture (a canvas): cleaned from the original, with the same brightness
   const im0 = src || (f && f.img);
-  if (!TXT.idx || TXT.scan !== S.scanId || !f || !im0 || im0.naturalWidth !== TXT.w || im0.naturalHeight !== TXT.h) return null;
+  if (!TXT.idx || TXT.scan !== S.scanId || !f || f.fromDcm || !im0 || im0.naturalWidth !== TXT.w || im0.naturalHeight !== TXT.h) return null;
   const plain = !!src, key = f.num + "|" + (plain ? "1|1" : S.disp.b + "|" + S.disp.c); let c = TXT.patch.get(key); if (c) return c;
   const w = TXT.w, h = TXT.h; c = document.createElement("canvas"); c.width = w; c.height = h;
   const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im0, 0, 0);
@@ -7917,7 +7919,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.61", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.62", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -9559,17 +9561,17 @@ function requestDcmFrame(i) {
 // ---------- linked cursor: the mouse position on one image is shown as a cyan crosshair on the other (image ↔ DICOM) ----------
 const LINK = { on: true, src: null, u: 0, v: 0, raf: 0 };
 function trackShow() {
-  $("bDcmLink").classList.toggle("on", LINK.on); const b = $("trackBar"); b.classList.toggle("on", LINK.on);
-  b.innerHTML = `<i></i> Mouse tracking <b>${LINK.on ? "on" : "off"}</b>`; b.title = LINK.on ? "Your mouse position on the frame is shown here. Click to switch it off" : "Click to show your mouse position here";
+  const b = $("bDcmLink"); b.classList.toggle("on", LINK.on); b.title = LINK.on ? "Mouse tracking is on: your position on the image is shown on the DICOM, and the other way round. Click to switch it off" : "Mouse tracking is off. Click to switch it on";
 }
 function drawLinkCross(g, x, y) {
-  g.save(); g.lineWidth = 4.5; g.strokeStyle = "rgba(0,0,0,.6)";
+  x = Math.floor(x) + 0.5; y = Math.floor(y) + 0.5;   // sharp thin lines on every screen
+  g.save(); g.lineWidth = 2.4; g.strokeStyle = "rgba(0,0,0,.55)";
   const seg = (a, b, c2, d2) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c2, d2); g.stroke(); };
   for (const pass of [0, 1]) {
-    if (pass) { g.lineWidth = 2; g.strokeStyle = "#22d3ee"; }
-    seg(x - 16, y, x - 4, y); seg(x + 4, y, x + 16, y); seg(x, y - 16, x, y - 4); seg(x, y + 4, x, y + 16);
+    if (pass) { g.lineWidth = 1; g.strokeStyle = "#22d3ee"; }
+    seg(x - 4.5, y, x + 4.5, y); seg(x, y - 4.5, x, y + 4.5);
   }
-  g.fillStyle = "#22d3ee"; g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); g.restore();
+  g.restore();
 }
 function drawLinkEdge(g, x, y, W, H) {   // the spot is outside the zoomed view: an arrow at the border points to it
   const px = Math.max(13, Math.min(W - 13, x)), py = Math.max(13, Math.min(H - 13, y));
@@ -10129,7 +10131,7 @@ function wire() {
   $("bDcmZ").onclick = () => { dcm.zoom = 1; dcm.fit = true; renderDicom(); };
   $("bDcmPop").onclick = dcmPopOut;
   if (LS.get("ivusstudio_link_seen", "") !== "2") { LS.set("ivusstudio_link_cursor", "1"); LS.set("ivusstudio_link_seen", "2"); }   // v1.56: on again once for everybody (it was easy to switch off by accident)
-  LINK.on = LS.get("ivusstudio_link_cursor", "1") !== "0"; trackShow(); $("trackBar").onclick = () => $("bDcmLink").click();
+  LINK.on = LS.get("ivusstudio_link_cursor", "1") !== "0"; trackShow();
   $("bDcmLink").onclick = () => { LINK.on = !LINK.on; LS.set("ivusstudio_link_cursor", LINK.on ? "1" : "0"); trackShow(); LINK.src = null; render(); renderDicom(); toast(LINK.on ? "⌖ Linked cursor ON — your mouse position is shown on the other image" : "Linked cursor off"); };
   $("bDcmSplit").onclick = () => setSplit(!S.split);
   $("bSplitSide").onclick = () => setSplitSide(S.splitSide === "left" ? "right" : "left"); setSplitSide(S.splitSide);
