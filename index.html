@@ -389,7 +389,8 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 #boxDlg > .start-card { width: min(540px, 94vw); text-align: left; max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; }
 #boxDlg .chk { align-items: flex-start; font-size: 13px; margin-top: 9px; } #boxDlg .chk input { margin-top: 2px; } #boxDlg small { display: block; color: #a5a0d6; font-size: 11.5px; font-weight: 400; margin-top: 2px; }
 #boxDlg .box-dir { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #34326a; border-radius: 11px; background: #0f0e2a; } #boxDlg .box-dir > div { flex: 1; min-width: 0; } #boxDlg .box-dir b { word-break: break-word; } #boxDlg .box-dir > span { font-size: 20px; }
-#boxUrl { width: 100%; box-sizing: border-box; } #boxUrl.bad { border-color: #f87171; }
+.fav-on { color: #fde047 !important; } .box-fav { display: inline-flex; } .box-fav #bBoxFavEd { margin-left: 4px; padding-left: 8px; padding-right: 8px; }
+.box-url { display: flex; } .box-url .btn { margin-left: 8px; white-space: nowrap; } #boxUrl { flex: 1; min-width: 0; box-sizing: border-box; } #boxUrl.bad { border-color: #f87171; }
 .box-say { margin-top: 14px; padding: 10px 13px; border-radius: 10px; background: rgba(99,102,241,.12); color: #cfcaf5; font-size: 12.5px; line-height: 1.5; } .box-say.ok { background: rgba(16,185,129,.14); color: #d1fae5; } .box-say.bad { background: rgba(248,113,113,.14); color: #fecaca; }
 .box-say ul { margin: 6px 0; padding-left: 18px; } .box-say li { word-break: break-all; } #boxDlg .box-say small { display: inline; margin-left: 6px; } #boxDlg em { font-style: normal; }
 #colPop { position: fixed; z-index: 200; width: 226px; padding: 12px; background: #14132f; border: 1px solid #4c3fa0; border-radius: 14px; box-shadow: 0 14px 36px rgba(0,0,0,.55); color: #e9e7ff; font: 500 12.5px Inter, sans-serif; }
@@ -781,6 +782,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
       <div class="k-role" title="How you are working today — remembered on this device"><button data-role="segment">✎ Segment</button><button data-role="reviewer">👁 Review</button></div>
       <input type="search" id="caseSearch" class="k-search" placeholder="🔍 Search cases…" />
       <button class="btn sm" id="bWho" title="Your name, shown on reviews, flags and exports">👤 Add your name</button>
+      <span class="box-fav"><button class="btn sm" id="bBoxFav"></button><button class="btn sm" id="bBoxFavEd" title="Change the link of the favorite Box folder">✎</button></span>
       <button class="btn sm hidden" id="bLabChat" title="Lab chat">💬<span id="labChatBadge" class="badge hidden"></span></button>
       <button class="btn sm hidden" id="bCloud" title="Lab cloud: cases shared with your team (images, DICOM and tracings)">☁ Lab cloud</button>
     </div>
@@ -886,6 +888,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
     <button class="btn sm" id="btnImport">Import</button>
     <div class="menu-wrap"><button class="btn sm" id="btnExport" title="Export: JSON, CSV, case package, Review PDF or case statistics">⤓ Export ▾</button>
       </div>
+    <button class="btn sm" id="btnBoxFav"></button>
     <button class="btn sm" id="btnShot" title="📷 Screenshot of this frame with its tracings — save, copy or send to the case chat">📷</button>
     <button class="btn sm" id="btnChat" title="Case chat: notes per frame, 🚩 flags for review, screenshots and files">💬 Chat<span id="chatBadge" class="badge hidden"></span></button>
     <button class="btn sm" id="btnClose" title="Save and close this case — back to the start screen to open another one">✕ Close case</button>
@@ -1120,6 +1123,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
   <div class="start-head"><img src="" data-logo="1" alt="" /><div><h1>Save to Box</h1><p id="boxCase"></p></div></div>
   <div class="pdf-sub">Files</div><div id="boxList"></div>
   <div class="pdf-sub">Where</div><div id="boxWhere"></div>
+  <div class="field" style="margin-top:12px">⭐ Favorite Box folder (link)<div class="box-url"><input type="url" id="boxUrl" placeholder="https://….box.com/folder/…" /><button class="btn sm" id="boxOpen">Open ↗</button></div></div>
   <div id="boxSay" class="box-say"></div>
   <div class="dlg-btns" style="justify-content:flex-end"><button class="btn ghost" id="boxClose">Close</button><button class="btn primary" id="boxGo">Save to Box</button></div>
 </div></div>
@@ -6963,9 +6967,8 @@ function boxRender() {
   } else if (m === "share") {
     w.innerHTML = ""; go.textContent = "Send to Box…"; boxSay("Choose <b>Box</b> in the list that opens. The Box app must be installed on this device.");
   } else {
-    w.innerHTML = `<div class="field">Link of your Box folder (optional)<input type="url" id="boxUrl" placeholder="https://….box.com/folder/…" /></div>`;
-    $("boxUrl").value = boxLS("url") || ""; $("boxUrl").oninput = (e) => { const v = e.target.value.trim(), ok = boxLink(v); e.target.classList.toggle("bad", !!v && !ok); if (!v || ok) boxLS("url", ok); };
-    go.textContent = "Download and open Box"; boxSay("This browser cannot write into a Box folder. The files are downloaded and Box opens in a new tab: drag them in. With <b>Chrome</b> or <b>Edge</b> they are saved in Box directly.");
+    w.innerHTML = "";
+    go.textContent = "Download and open Box"; boxSay("This browser cannot write into a Box folder. The files are downloaded and your favorite Box folder opens in a new tab: drag them in. With <b>Chrome</b> or <b>Edge</b> they are saved in Box directly.");
   }
   boxState();
 }
@@ -6980,6 +6983,7 @@ async function openBoxDialog() {
   $("boxCase").textContent = S.caseName;
   $("boxList").innerHTML = BOX_FILES.map(f => `<label class="chk"><input type="checkbox" value="${f.id}" ${(last.length ? last.includes(f.id) : f.on) ? "checked" : ""}/><span><b>${f.name}</b><small>${f.sub}</small></span></label>`).join("");
   $("boxList").onchange = () => { BOX.ready = null; boxLS("files", boxPicked().join(",")); boxState(); };
+  $("boxUrl").value = boxLS("url") || ""; $("boxUrl").classList.remove("bad"); boxFavShow();
   boxRender(); $("boxDlg").classList.remove("hidden");
 }
 async function boxGo() {
@@ -7001,7 +7005,24 @@ async function boxGo() {
   } catch (e) { boxSay("⚠ Not saved: " + esc(e.message), "bad"); }
   finally { BOX.busy = false; go.textContent = was; boxState(); }
 }
+// ---------- the favorite: one click opens the Box folder ----------
+function boxFavShow() {
+  const on = !!boxLink(boxLS("url"));
+  for (const id of ["bBoxFav", "btnBoxFav"]) { const b = $(id); b.textContent = (on ? "★" : "☆") + " Box"; b.classList.toggle("fav-on", on); b.title = on ? "Open your favorite Box folder · right-click to change the link" : "Add a shortcut to your Box folder"; }
+  $("bBoxFavEd").classList.toggle("hidden", !on); $("boxOpen").disabled = !on;
+}
+async function boxFavEdit() {
+  const had = boxLS("url") || "", t = await askText(had ? "Link of your favorite Box folder (leave it empty to remove the shortcut):" : "Paste the link of your Box folder. Open the folder on the Box website and copy the address from the top of the browser:", had, "Save"); if (t === null || t === undefined) return;
+  const v = t.trim(), ok = boxLink(v);
+  if (v && !ok) { toast("⚠ This is not a Box link. It starts with https:// and has box.com in it", 6000); return; }
+  boxLS("url", ok); boxFavShow(); toast(ok ? "★ Shortcut saved: one click opens this Box folder" : "Shortcut removed", 4000);
+}
+function boxFavOpen() { const u = boxLink(boxLS("url")); if (u) window.open(u, "_blank", "noopener"); else boxFavEdit(); }
 function initBox() {
+  for (const id of ["bBoxFav", "btnBoxFav"]) { $(id).onclick = boxFavOpen; $(id).oncontextmenu = (e) => { e.preventDefault(); boxFavEdit(); }; }
+  $("bBoxFavEd").onclick = boxFavEdit; $("boxOpen").onclick = boxFavOpen;
+  $("boxUrl").oninput = (e) => { const v = e.target.value.trim(), ok = boxLink(v); e.target.classList.toggle("bad", !!v && !ok); if (!v || ok) { boxLS("url", ok); boxFavShow(); } };
+  boxFavShow();
   $("boxGo").onclick = boxGo; $("boxClose").onclick = () => $("boxDlg").classList.add("hidden"); $("bCloseBox").onclick = openBoxDialog;
   if (HAS_FSA) idbGet("box_dir").then(h => { BOX.dir = h || null; }).catch(() => {});
 }
@@ -7588,7 +7609,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.53", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.54", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
