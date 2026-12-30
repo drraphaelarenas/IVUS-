@@ -390,6 +390,8 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 #boxDlg .chk { align-items: flex-start; font-size: 13px; margin-top: 9px; } #boxDlg .chk input { margin-top: 2px; } #boxDlg small { display: block; color: #a5a0d6; font-size: 11.5px; font-weight: 400; margin-top: 2px; }
 #boxDlg .box-dir { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #34326a; border-radius: 11px; background: #0f0e2a; } #boxDlg .box-dir > div { flex: 1; min-width: 0; } #boxDlg .box-dir b { word-break: break-word; } #boxDlg .box-dir > span { font-size: 20px; }
 #boxDlg .box-dir.sub { margin-top: 8px; margin-left: 22px; flex-wrap: wrap; } #boxDlg .box-dir.sub.ok { border-color: #10b981; } #boxDlg .box-dir.sub > div { min-width: 150px; }
+.track-bar { display: flex; align-items: center; width: 100%; box-sizing: border-box; margin: 6px 0 0; padding: 6px 10px; border-radius: 9px; border: 1px solid #34326a; background: #14132f; color: #a5a0d6; font: 500 12px Inter, sans-serif; cursor: pointer; }
+.track-bar i { width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #64607f; } .track-bar b { margin-left: 5px; } .track-bar.on { border-color: #22d3ee; color: #cffafe; } .track-bar.on i { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
 .fav-on { color: #fde047 !important; } .box-fav { display: inline-flex; } .box-fav #bBoxFavEd { margin-left: 4px; padding-left: 8px; padding-right: 8px; }
 .box-url { display: flex; } .box-url .btn { margin-left: 8px; white-space: nowrap; } #boxUrl { flex: 1; min-width: 0; box-sizing: border-box; } #boxUrl.bad { border-color: #f87171; }
 .box-say { margin-top: 14px; padding: 10px 13px; border-radius: 10px; background: rgba(99,102,241,.12); color: #cfcaf5; font-size: 12.5px; line-height: 1.5; } .box-say.ok { background: rgba(16,185,129,.14); color: #d1fae5; } .box-say.bad { background: rgba(248,113,113,.14); color: #fecaca; }
@@ -970,7 +972,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
           <div class="row"><span class="lbl">Arc radius</span><input type="number" id="arcR" step="0.05" min="0" placeholder="3-pt" /><span class="lbl">mm</span></div>
           <div class="mini">Click a line or arc to select it, then press Delete or the ✕ beside it. Right-click deletes it at once.</div>
           <div class="row"><button class="btn sm" id="bClearGuides" title="Removes every line and arc guide on this frame (curves are not touched)">Clear guides · this frame</button><button class="btn sm" id="bClearGuidesAll" title="Removes every line and arc guide on ALL frames of the case (curves are not touched)">Clear guides · all frames</button></div>
-          <div class="row"><label class="chk"><input type="checkbox" id="chkDelInput" /> Delete guides when Curve Boolean is finished</label></div>
+          <div class="row"><label class="chk"><input type="checkbox" id="chkDelInput" checked /> Delete guides when Curve Boolean is finished</label></div>
         </div>
         <div data-fold="build" class="fold-box"><div class="pane-head fold-hd">BUILD<span class="lbl">copy · fill · intima · precision</span><i class="chev"></i></div>
         <div class="card"><h4>Copy curves</h4>
@@ -1033,6 +1035,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
         <button class="btn sm" id="bDcmLoad">Load…</button><button class="btn sm" id="bDcmBig" title="Larger DICOM window (wider side panel)">⤢</button><button class="btn sm" id="bDcmSplit" title="Split view: DICOM next to the image you segment">◫</button><button class="btn sm" id="bDcmLink" title="Linked cursor: the mouse position on the image is shown as a cyan crosshair on the DICOM, and the other way round">⌖</button><button class="btn sm" id="bDcmPop" title="Open in its own window (second monitor)">⧉</button><button class="btn sm" id="bDcmFold" title="Collapse / expand">▾</button></div>
       <div id="dcmBody">
         <div id="dcmBox"><canvas id="dcmCv"></canvas></div>
+        <button id="trackBar" class="track-bar"></button>
         <div class="row"><button class="btn sm on" id="bDcmSync">Synced</button><button class="btn sm" id="bDcmPrev">◀</button><button class="btn sm" id="bDcmPlay">▶</button><button class="btn sm" id="bDcmNext">▶|</button>
           <button class="btn sm" id="bDcmZo">−</button><button class="btn sm" id="bDcmZ">Fit</button><button class="btn sm" id="bDcmZi">+</button>
           <span class="lbl">Offset</span><input type="number" id="dcmOff" value="1" style="width:48px" /><button class="btn sm" id="bLoopFold" title="Show / hide the loop controls">⇄ Loop…</button><button class="btn sm" id="bDcmVideo" title="Save a range of DICOM frames as a video">🎬 Video…</button></div>
@@ -2603,15 +2606,63 @@ function _prcVertex(A, B, p, R) {
   }
   return best;
 }
+// a narrow tip: two neighbours that close in on each other at a small angle. The pixel grid loses the tip long before they
+// meet, so both are followed further, up to the place where they really meet (or come closest).
+function _prcWalk(src, u, dir, dist) {
+  let acc = 0, x = u, pr = _prcDensePt(src, u);
+  for (let it = 0; it < 300; it++) {
+    const nx = dir > 0 ? Math.floor(x + 1e-6) + 1 : Math.ceil(x - 1e-6) - 1; if (!src.closed && (nx < 0 || nx > src.M - 1)) return null;
+    const np = src.closed ? _prcDensePt(src, nx) : src.dense[nx], d = Math.hypot(np[0] - pr[0], np[1] - pr[1]);
+    if (acc + d >= dist) { const t = (dist - acc) / (d || 1), v = x + (nx - x) * t; return { u: src.closed ? ((v % src.M) + src.M) % src.M : v, p: [pr[0] + (np[0] - pr[0]) * t, pr[1] + (np[1] - pr[1]) * t] }; }
+    acc += d; x = nx; pr = np;
+  }
+  return null;
+}
+const _prcDir = (src, a, b) => { let d = b - a; if (src.closed) { if (d > src.M / 2) d -= src.M; if (d < -src.M / 2) d += src.M; } return d > 1e-6 ? 1 : d < -1e-6 ? -1 : 0; };
+function _prcTip(A, B, sources) {   // A ends here, B starts here. Returns the two end points (the same one where they meet), or null
+  const a = A[A.length - 1], b = B[0], sa = a.s2 !== undefined ? a.s2 : a.s, sb = b.s; if (sa < 0 || sb < 0 || sa === sb || A.length < 2 || B.length < 2) return null;
+  const X = sources[sa], Y = sources[sb], atSeam = (q) => sources.some(k => k.seam && nearestPointOnPoly(q, k.dense, false).dist < 1.5); if (X.seam || Y.seam || atSeam(a.p)) return null;   // a seam closes this spot already
+  const q = A[A.length - 2], r = B[1], sr = r.s, dA = _prcDir(X, q.s2 !== undefined ? q.u2 : q.u, a.s2 !== undefined ? a.u2 : a.u), dB = sr === sb ? _prcDir(Y, r.u, b.u) : 0; if (!dA || !dB) return null;
+  let ua = a.s2 !== undefined ? a.u2 : a.u, pa = _prcDensePt(X, ua), n = prcNearestRange(Y, pa, b.u, dB * PRC_K / 2), g0 = n.dist, best = { d: g0, ua, ub: n.u, pa, pb: n.pt }, mid = [(pa[0] + n.pt[0]) / 2, (pa[1] + n.pt[1]) / 2], side = 0, up = 0, pin = null; const pins = [], hist = [{ ua, ub: n.u, pa, pb: n.pt }], back = (k) => hist[Math.max(0, hist.length - 1 - k)];   // pins: the last 5 px
+  if (g0 > 3) return null;
+  const THIN = 0.4, mark = () => { if (n.dist < THIN) { pins.push({ ua, ub: n.u, pa, pb: n.pt }); if (pins.length > 26) pins.shift(); pin = pins[0]; } }; mark();   // from here on both sides are straight: they cannot cross each other
+  const fa = _prcWalk(X, ua, dA, 1.2), fb = _prcWalk(Y, b.u, dB, 1.2), pb0 = _prcDensePt(Y, b.u); if (!fa || !fb) return null;   // a tip only when the outline turns back there (not where a region passes through a neck)
+  if ((fa.p[0] - pa[0]) * (fb.p[0] - pb0[0]) + (fa.p[1] - pa[1]) * (fb.p[1] - pb0[1]) < 0.6 * Math.hypot(fa.p[0] - pa[0], fa.p[1] - pa[1]) * Math.hypot(fb.p[0] - pb0[0], fb.p[1] - pb0[1])) return null;
+  const STEP = 0.2, hit = (p1, p2) => sources.some((src, k) => { if (k === sa || k === sb) return false; const bb = src.bb; if (p2[0] < bb[0] - 1 || p2[0] > bb[2] + 1 || p2[1] < bb[1] - 1 || p2[1] > bb[3] + 1) return false; const P = src.dense, m = src.closed ? src.M : src.M - 1; for (let i = 0; i < m; i++) { const c = P[i], e = P[(i + 1) % src.M]; if (Math.min(c[0], e[0]) > Math.max(p1[0], p2[0]) || Math.max(c[0], e[0]) < Math.min(p1[0], p2[0]) || Math.min(c[1], e[1]) > Math.max(p1[1], p2[1]) || Math.max(c[1], e[1]) < Math.min(p1[1], p2[1])) continue; const o = (u, v, w) => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]); if (o(p1, p2, c) * o(p1, p2, e) <= 0 && o(c, e, p1) * o(c, e, p2) <= 0) return true; } return false; });
+  for (let k = 0; k < 400; k++) {   // at most 80 px
+    const w = _prcWalk(X, ua, dA, STEP); if (!w) break;
+    n = prcNearestRange(Y, w.p, best.ub === undefined ? b.u : n.u, dB * PRC_K / 2);
+    const t = _prcWalk(X, w.u, dA, 0.05) || w, dir = [t.p[0] - w.p[0], t.p[1] - w.p[1]], cr = dir[0] * (n.pt[1] - w.p[1]) - dir[1] * (n.pt[0] - w.p[0]), sg = Math.abs(cr) < 1e-9 ? 0 : Math.sign(cr);
+    if (n.dist < 0.03 || (side && sg && sg !== side)) return atSeam(n.pt) ? null : { pa: n.pt, pb: n.pt, ua: w.u, ub: n.u, d: 0, pin, back: back(1) };   // they meet
+    if (sg) side = sg;
+    const m2 = [(w.p[0] + n.pt[0]) / 2, (w.p[1] + n.pt[1]) / 2]; if (n.dist > 0.1 && hit(mid, m2)) break;   // another curve closes the tip here
+    if (n.dist < best.d - 1e-4) { best = { d: n.dist, ua: w.u, ub: n.u, pa: w.p, pb: n.pt, back: back(0) }; up = 0; } else if (n.dist > best.d + 0.15 || ++up > 60) break;
+    ua = w.u; pa = w.p; mid = m2; mark(); hist.push({ ua, ub: n.u, pa, pb: n.pt });
+  }
+  return best.d < 0.6 * g0 && best.d < 0.6 && !atSeam(best.pa) ? Object.assign(best, { pin }) : null;
+}
 // consecutive stretches meet in ONE exact corner, the same for every layer that touches there
 function _prcJoinParts(parts, sources) {
-  const n = parts.length; if (n < 2) return;
   const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  for (let k = 0; k < parts.length && parts.length > 2; k++) {   // the blunt end of a narrow tip is not a side of its own
+    const X = parts[k], A = parts[(k - 1 + parts.length) % parts.length], B = parts[(k + 1) % parts.length]; if (!X.length || !A.length || !B.length || A === B) continue;
+    const len = X.reduce((t, o, i) => t + (i ? D(o.p, X[i - 1].p) : 0), 0); if (len > 2 || (X[0].s >= 0 && sources[X[0].s].seam)) continue;
+    if (X[0].s >= 0 && (!sources[X[0].s].closed || _prcCross(sources[X[0].s], sources[A[A.length - 1].s < 0 ? X[0].s : A[A.length - 1].s], X[0].p, 1.5))) continue;
+    if (_prcTip(A, B, sources)) { parts.splice(k, 1); k--; }
+  }
+  const n = parts.length; if (n < 2) return; const tips = [];
+  const off = (o) => { const t = o.t.back; if (!t) return; o.a.p = t.pa.slice(); o.b.p = t.pb.slice(); if (o.a.s2 !== undefined) o.a.u2 = t.ua; else o.a.u = t.ua; o.b.u = t.ub; o.a.fl = 1; };   // two tips at the same spot (an island that touches its neighbour): a hair apart, so that the outline does not cross itself
   for (let k = 0; k < n; k++) {
     const A = parts[k], B = parts[(k + 1) % n]; if (!A.length || !B.length) continue;
     const a = A[A.length - 1], b = B[0], sa = a.s2 !== undefined ? a.s2 : a.s, ua = a.s2 !== undefined ? a.u2 : a.u, d0 = D(a.p, b.p), mid = [(a.p[0] + b.p[0]) / 2, (a.p[1] + b.p[1]) / 2];
     a.cor = b.cor = 1;
     if (sa < 0 || b.s < 0) { if (d0 < 1.5) { const keep = b.s >= 0 ? b : a; a.p = keep.p.slice(); b.p = keep.p.slice(); } else a.fl = 1; continue; }
+    if (d0 < 4 && !_prcVertex(sources[sa], sources[b.s], mid, Math.max(2.5, d0 + 1)) && !_prcCross(sources[sa], sources[b.s], mid, Math.max(3, d0 + 1.5))) {
+      const t = _prcTip(A, B, sources); if (t) { a.p = t.pa.slice(); b.p = t.pb.slice(); if (a.s2 !== undefined) a.u2 = t.ua; else a.u = t.ua; b.u = t.ub; if (t.d > 0.1) a.fl = 1; else { const m = [(t.pa[0] + t.pb[0]) / 2, (t.pa[1] + t.pb[1]) / 2]; a.p = m; b.p = m.slice(); }
+        if (t.pin && t.d <= 0.1 && D(t.pin.pa, a.p) > 0.5 && D(t.pin.pb, b.p) > 0.5) { A.splice(A.length - 1, 0, { p: t.pin.pa.slice(), s: sa, u: t.pin.ua, fl: 1, pin: 1 }); B.splice(1, 0, { p: t.pin.pb.slice(), s: b.s, u: t.pin.ub, fl: b.fl, pin: 1 }); b.fl = 1; }
+        const me = { a, b, t }; for (const o of tips) if (D(o.t.pa, t.pa) < 0.4) { off(o); off(me); } tips.push(me);
+        continue; }
+    }
     let c = _prcVertex(sources[sa], sources[b.s], mid, Math.max(2.5, d0 + 1)) || _prcCross(sources[sa], sources[b.s], mid, Math.max(3, d0 + 1.5));
     if (!c) { const r = _prcCorner(sources[sa], ua, sources[b.s], b.u, mid); c = r.uA !== null && D(r.p, mid) < 2 ? { p: r.p, uA: r.uA, uB: r.uB } : null; }
     if (!c) { if (d0 < 1) { a.p = mid.slice(); b.p = mid.slice(); } else a.fl = 1; continue; }
@@ -7644,7 +7695,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.55", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.56", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -9284,6 +9335,10 @@ function requestDcmFrame(i) {
 }
 // ---------- linked cursor: the mouse position on one image is shown as a cyan crosshair on the other (image ↔ DICOM) ----------
 const LINK = { on: true, src: null, u: 0, v: 0, raf: 0 };
+function trackShow() {
+  $("bDcmLink").classList.toggle("on", LINK.on); const b = $("trackBar"); b.classList.toggle("on", LINK.on);
+  b.innerHTML = `<i></i> Mouse tracking <b>${LINK.on ? "on" : "off"}</b>`; b.title = LINK.on ? "Your mouse position on the frame is shown here. Click to switch it off" : "Click to show your mouse position here";
+}
 function drawLinkCross(g, x, y) {
   g.save(); g.lineWidth = 4.5; g.strokeStyle = "rgba(0,0,0,.6)";
   const seg = (a, b, c2, d2) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c2, d2); g.stroke(); };
@@ -9755,7 +9810,8 @@ function wire() {
     pushUndo(true); S.guides = {}; boolState.key = null; scheduleSave(); render();
     toast(`${n} guide(s) removed from ${withG.length} frame(s)`);
   };
-  $("chkDelInput").onchange = (e) => { S.delGuides = e.target.checked; };
+  S.delGuides = $("chkDelInput").checked = LS.get("ivusstudio_del_guides", "1") !== "0";   // on unless the user switches it off
+  $("chkDelInput").onchange = (e) => { S.delGuides = e.target.checked; LS.set("ivusstudio_del_guides", S.delGuides ? "1" : "0"); };
   // build card
   $("pvRest").onchange = (e) => { S.pv.rest = e.target.checked; render(); };
   $("pvThin").onchange = (e) => { S.pv.thin = e.target.checked; render(); };
@@ -9849,8 +9905,9 @@ function wire() {
   $("bDcmZi").onclick = () => dcmZoomBy(1.4); $("bDcmZo").onclick = () => dcmZoomBy(1 / 1.4);
   $("bDcmZ").onclick = () => { dcm.zoom = 1; dcm.fit = true; renderDicom(); };
   $("bDcmPop").onclick = dcmPopOut;
-  LINK.on = LS.get("ivusstudio_link_cursor", "1") !== "0"; $("bDcmLink").classList.toggle("on", LINK.on);
-  $("bDcmLink").onclick = () => { LINK.on = !LINK.on; LS.set("ivusstudio_link_cursor", LINK.on ? "1" : "0"); $("bDcmLink").classList.toggle("on", LINK.on); LINK.src = null; render(); renderDicom(); toast(LINK.on ? "⌖ Linked cursor ON — your mouse position is shown on the other image" : "Linked cursor off"); };
+  if (LS.get("ivusstudio_link_seen", "") !== "2") { LS.set("ivusstudio_link_cursor", "1"); LS.set("ivusstudio_link_seen", "2"); }   // v1.56: on again once for everybody (it was easy to switch off by accident)
+  LINK.on = LS.get("ivusstudio_link_cursor", "1") !== "0"; trackShow(); $("trackBar").onclick = () => $("bDcmLink").click();
+  $("bDcmLink").onclick = () => { LINK.on = !LINK.on; LS.set("ivusstudio_link_cursor", LINK.on ? "1" : "0"); trackShow(); LINK.src = null; render(); renderDicom(); toast(LINK.on ? "⌖ Linked cursor ON — your mouse position is shown on the other image" : "Linked cursor off"); };
   $("bDcmSplit").onclick = () => setSplit(!S.split);
   $("bSplitSide").onclick = () => setSplitSide(S.splitSide === "left" ? "right" : "left"); setSplitSide(S.splitSide);
   $("bSplitClose").onclick = () => setSplit(false);
