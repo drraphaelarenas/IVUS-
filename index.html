@@ -424,7 +424,8 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 }
 body.paint #stage .hud { display: none; }
 #ptNotes { position: absolute; right: 12px; top: 12px; z-index: 8; width: 270px; max-height: 60%; overflow: auto; padding: 12px; background: #14132f; border: 1px solid #4c3fa0; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
-#ptNotes h4 { margin: 0 0 2px; color: #fff; font: 700 13px Inter, sans-serif; }
+#ptNotes h4 i { float: right; font-style: normal; color: #8f8cc0; } #ptNotes.drag { opacity: .88; } #ptNotes.drag h4 { cursor: grabbing; }
+#ptNotes h4 { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; margin: -12px -12px 0; padding: 11px 12px 6px; color: #fff; font: 700 13px Inter, sans-serif; }
 #ptNotes textarea { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 10px; resize: vertical; background: #0b0a1f; color: #f5f3ff; border: 1px solid #4c3fa0; border-radius: 9px; font: 500 13px/1.4 Inter, sans-serif; }
 #ptNotes .acts { margin-top: 10px; gap: 6px; flex-wrap: wrap; }
 #ptObs { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
@@ -602,9 +603,17 @@ body.phone #chatText { font-size: 16px; }
 #chatStatus { padding: 0 12px 6px; font-size: 12px; color: #fbbf24; }
 .viewer-card { background: #11102a; border: 1px solid #34326a; border-radius: 16px; padding: 12px; max-width: min(92vw, 1000px); max-height: 92vh; display: flex; flex-direction: column; gap: 10px; }
 .viewer-card img { max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 8px; background: #000; }
+.recdot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #ef4444; vertical-align: -1px; } #btnRec.on { border-color: #ef4444; background: rgba(239,68,68,.25); }
+#recBar { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 120; display: flex; align-items: center; gap: 9px; padding: 6px 8px 6px 14px; border-radius: 999px; background: #1a0f1f; border: 1px solid #ef4444; color: #fff; font-size: 13px; } #recBar.hidden { display: none; } #recBar i { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; animation: recb 1.2s infinite; } #recBar.paused i { animation: none; opacity: .35; } #recBar b { min-width: 34px; font-variant-numeric: tabular-nums; } @keyframes recb { 50% { opacity: .25; } }
+.shot-card > video { flex: 1 1 0; min-width: 0; align-self: flex-start; max-height: 74vh; background: #000; border-radius: 8px; } .shot-card > video.off { opacity: .25; } .shot-card > .hidden, .viewer-card > .hidden { display: none; } #chatViewer { z-index: 95; } #chatViewer video { max-width: 100%; max-height: 74vh; border-radius: 8px; background: #000; }
+@media (max-width: 760px) { .shot-card > video { flex: none; width: 100%; max-height: 30vh; } }
+.shot-card { flex-direction: row; gap: 18px; max-width: min(94vw, 980px); overflow: auto; } .shot-card > img { flex: 1 1 0; min-width: 0; align-self: flex-start; max-height: 74vh; } .shot-card > img.off { opacity: .25; }
+.shot-side { flex: 0 0 340px; display: flex; flex-direction: column; gap: 8px; text-align: left; min-width: 0; } .shot-name { overflow-wrap: anywhere; font-size: 11px; } .shot-side textarea { background: #0f0e2a; color: #e9e7ff; border: 1px solid #34326a; border-radius: 9px; padding: 9px 10px; font: inherit; font-size: 13px; resize: vertical; }
+.shot-to { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow-y: auto; } .shot-to .pp { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 74px; padding: 7px 2px; border: 1px solid transparent; border-radius: 11px; background: rgba(255,255,255,.04); color: #c9c7ef; font: 600 11px Inter, sans-serif; cursor: pointer; } .shot-to .pp.on { border-color: #22d3ee; background: rgba(34,211,238,.16); color: #fff; }
+.shot-to .nm { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .shot-to .mav.ic { width: 38px; height: 38px; font-size: 17px; background: #26245a; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+@media (max-width: 760px) { .shot-card { flex-direction: column; } .shot-card > img { flex: none; width: 100%; max-height: 30vh; } .shot-side { flex: none; } .shot-side .dlg-btns { position: sticky; bottom: -12px; background: #11102a; padding: 8px 0; } }
 .viewer-card .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 body.phone #chatDrawer { top: 0; right: 0; bottom: 0; left: 0; width: auto; border-radius: 0; z-index: 70; }
-body.phone #btnShot { display: none; }
 .cloudtag { font-size: 12px; color: #67e8f9; margin-top: 6px; }
 .cloudtag.local { color: var(--muted, #9a98c8); }
 .warnTxt { color: #fbbf24; }
@@ -756,6 +765,10 @@ html.nogap .chat-compose > *:not(:last-child) { margin-bottom: 6px; }
 html.nogap .chat-compose .row > *:not(:last-child) { margin-right: 6px; }
 html.nogap #chatAttach > *:not(:last-child) { margin-right: 6px; } html.nogap #chatAttach > * { margin-bottom: 5px; }
 html.nogap .viewer-card > *:not(:last-child) { margin-bottom: 10px; }
+html.nogap #recBar > *:not(:last-child) { margin-right: 9px; }
+html.nogap .shot-side > *:not(:last-child) { margin-bottom: 8px; }
+html.nogap .shot-to > *:not(:last-child) { margin-right: 6px; } html.nogap .shot-to > * { margin-bottom: 5px; }
+html.nogap .shot-to .pp > *:not(:last-child) { margin-bottom: 4px; }
 html.nogap .viewer-card .row > *:not(:last-child) { margin-right: 8px; } html.nogap .viewer-card .row > * { margin-bottom: 5px; }
 html.nogap .share-cloud > *:not(:last-child) { margin-right: 8px; }
 html.nogap #cloudOthers > *:not(:last-child) { margin-right: 4px; }
@@ -916,7 +929,8 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
     <div class="menu-wrap"><button class="btn sm" id="btnExport" title="Export: JSON, CSV, case package, Review PDF or case statistics">⤓ Export ▾</button>
       </div>
     <button class="btn sm" id="btnBoxFav"></button>
-    <button class="btn sm" id="btnShot" title="📷 Screenshot of this frame with its tracings — save, copy or send to the case chat">📷</button>
+    <button class="btn sm" id="btnShot" title="📷 Screenshot of this frame with its tracings and drawings — save, copy or send it to anyone in the lab">📷</button>
+    <button class="btn sm" id="btnRec" title="Record a video of the image while you correct a frame">⏺</button>
     <button class="btn sm" id="btnChat" title="Case chat: notes per frame, 🚩 flags for review, screenshots and files">💬 Chat<span id="chatBadge" class="badge hidden"></span></button>
     <button class="btn sm" id="btnClose" title="Save and close this case — back to the start screen to open another one">✕ Close case</button>
     <button class="btn sm ghost" id="btnHelp">?</button>
@@ -1137,9 +1151,27 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
   <div class="lbl" style="margin-top:10px">Group name</div><input type="text" id="grpName" placeholder="e.g. RCA segmentation team" />
   <div class="lbl">Members (you are always in it)</div><div id="grpMembers"></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn sm ghost" id="grpCancel">Cancel</button><button class="btn sm primary" id="grpCreate">Create group</button></div></div></div>
-<div id="chatViewer" class="dlg hidden"><div class="viewer-card"><img id="chatViewImg" alt="" /><div class="row"><span class="lbl" id="chatViewName"></span><span class="grow"></span><button class="btn sm" id="chatViewSave">⤓ Save</button><button class="btn sm" id="chatViewClose">Close</button></div></div></div>
-<div id="shotDlg" class="dlg hidden"><div class="viewer-card"><img id="shotImg" alt="" /><div class="row"><span class="lbl" id="shotName"></span><span class="grow"></span>
-  <button class="btn sm primary" id="shotSave">⤓ Save PNG</button><button class="btn sm" id="shotCopy">⧉ Copy</button><button class="btn sm" id="shotChat">💬 Send to chat</button><button class="btn sm ghost" id="shotClose">Close</button></div></div></div>
+<div id="chatViewer" class="dlg hidden"><div class="viewer-card"><img id="chatViewImg" alt="" /><video id="chatViewVid" class="hidden" controls playsinline></video><div class="row"><span class="lbl" id="chatViewName"></span><span class="grow"></span><button class="btn sm" id="chatViewSave">⤓ Save</button><button class="btn sm" id="chatViewClose">Close</button></div></div></div>
+<div id="recBar" class="hidden"><i></i><b id="recTime">0:00</b><button class="btn sm" id="recPause">❚❚ Pause</button><button class="btn sm primary" id="recStop">■ Stop</button></div>
+<div id="recDlg" class="dlg hidden"><div class="start-card" style="width:min(440px,92vw);text-align:left">
+  <h2 style="margin:0">Record a video</h2>
+  <p class="lbl" style="margin:10px 0">The image is recorded while you work: your tracings, drawings, mouse and frame number. The side panel and the chat are not recorded.</p>
+  <label class="chk"><input type="checkbox" id="recMic" /> Record my voice too</label>
+  <div class="lbl" id="recSay" style="color:#fbbf24;margin-top:8px"></div>
+  <div class="dlg-btns" style="justify-content:flex-end"><button class="btn ghost" id="recNo">Cancel</button><button class="btn primary" id="recGo">Start recording</button></div>
+</div></div>
+<div id="shotDlg" class="dlg hidden"><div class="viewer-card shot-card"><img id="shotImg" alt="" /><video id="shotVid" class="hidden" controls playsinline></video>
+  <div class="shot-side">
+    <div class="pdf-sub" style="margin-top:0" id="shotKind">Picture</div>
+    <label class="chk" id="shotDrawBox"><input type="checkbox" id="shotDraw" checked /> Include the drawings</label>
+    <div class="row"><button class="btn sm" id="shotSave">⤓ Save</button><button class="btn sm" id="shotCopy">⧉ Copy</button></div>
+    <div class="lbl shot-name" id="shotName"></div>
+    <div class="pdf-sub">Send to</div><div id="shotTo" class="shot-to"></div>
+    <textarea id="shotTxt" rows="3" maxlength="2000" placeholder="Write a comment (optional)"></textarea>
+    <label class="chk"><input type="checkbox" id="shotPic" checked /> <span id="shotPicLbl">Send the screenshot too</span></label>
+    <div class="lbl" id="shotSay" style="min-height:16px"></div>
+    <div class="dlg-btns" style="justify-content:flex-end;margin-top:4px"><button class="btn ghost" id="shotClose">Close</button><button class="btn primary" id="shotSend">Send</button></div>
+  </div></div></div>
 <div id="cloudDlg" class="dlg hidden"><div class="start-card cloud-card">
   <img src="" data-logo="1" alt="" />
   <h2>☁ Lab cloud</h2>
@@ -4620,7 +4652,7 @@ async function cJSON(p) { return JSON.parse(new TextDecoder().decode(await FB.ge
 function cPutJSON(p, obj) { return FB.uploadBytes(cref(p), new Blob([JSON.stringify(obj)], { type: "application/json" }), { cacheControl: "no-store" }); }
 function cErr(e) {
   const c = (e && e.code) || "";
-  if (c === "storage/unauthorized") return `your account (${CLOUD.user ? CLOUD.user.email : "?"}) is not on the lab list yet — ask the lab admin to add it`;
+  if (c === "storage/unauthorized") return `the lab cloud refused the request: your account (${CLOUD.user ? CLOUD.user.email : "?"}) has no access to this right now. If this message stays, reload the page; a new account must first be added to the lab list`;
   if (c === "storage/retry-limit-exceeded" || c === "storage/canceled") return "the connection dropped — try again";
   if (c === "storage/quota-exceeded") return "the lab storage is full (check the Firebase plan)";
   if (/auth\/(wrong-password|invalid-credential|invalid-login-credentials)/.test(c)) return "wrong email or password";
@@ -5414,7 +5446,14 @@ async function chatLoad(ctx = chatCtx()) {
       const list = (await idbGet("chat_" + S.scanId).catch(() => null)) || [];
       for (const m of list) if (!sto.ids.has(m.key)) { sto.ids.add(m.key); sto.msgs.push(m); }
     }
-  } catch (e) { if (CHAT.open) chatStatus("☁ " + cErr(e)); return; }
+  } catch (e) {   // one refused or lost check is normal (after sleep, for example): the sign-in is renewed and it tries again. A message only after three in a row
+    sto.fails = (sto.fails || 0) + 1;
+    if (e && e.code === "storage/unauthorized" && CLOUD.user && CLOUD.user.getIdToken) await CLOUD.user.getIdToken(true).catch(() => {});
+    if (sto.fails < 3) { setTimeout(() => { const c = chatCtx(); if (CHAT.open && c && c.key === ctx.key) chatLoad(); }, 2500); return; }
+    const c = chatCtx(); if (CHAT.open && c && c.key === ctx.key) { chatStatus("☁ " + cErr(e)); CHAT.loadErr = true; }
+    return;
+  }
+  sto.fails = 0; if (CHAT.loadErr) { CHAT.loadErr = false; chatStatus(""); }   // it works again: the old message goes away
   sto.msgs.sort((a, b) => a.at - b.at);
   chatBadge();
   const cur = chatCtx();
@@ -5502,7 +5541,7 @@ function chatSetFrameChip() {
   $("chatText").placeholder = CHAT.flag && S.started ? `What needs review on F${curFrame().num}?` : CHAT.tab === "case" ? `Message about ${S.caseName}…` : t ? (CHAT.tab === "all" ? "Message everyone in the lab…" : `Message ${String(t.name).split(/[\s@]/)[0]}…`) : "Write a message…";
   void showC;
 }
-function chatStatus(t) { const s = $("chatStatus"); s.textContent = t || ""; s.classList.toggle("hidden", !t); }
+function chatStatus(t) { CHAT.loadErr = false; const s = $("chatStatus"); s.textContent = t || ""; s.classList.toggle("hidden", !t); }
 function chatSignInPrompt() {
   return `<div class="chat-empty">Sign in to the ☁ Lab cloud to chat with your team — Everyone, direct messages and groups need it.<br><br><button class="btn sm primary" onclick="openCloudDlg && openCloudDlg()">☁ Sign in</button></div>`;
 }
@@ -5615,6 +5654,10 @@ function chatRenderMsgs(box, msgs, readKey, atBottom, empty, thread) {
     };
     const att = d.querySelector(".att");
     for (const a of m.files || []) {
+      if (/^video\//.test(a.type)) {   // a recorded correction: a click plays it
+        const b = document.createElement("button"); b.className = "btn sm vplay"; b.textContent = `▶ Play video · ${fmtBytes(a.size || 0)}`; b.title = a.name;
+        b.onclick = async () => { b.disabled = true; const t = b.textContent; b.textContent = "Loading…"; await chatViewImage(m, a); b.textContent = t; b.disabled = false; }; att.appendChild(b); continue;
+      }
       if (/^image\//.test(a.type)) {
         const im = document.createElement("img"); im.className = "chat-img"; im.alt = a.name; im.title = a.name + " — click to enlarge";
         chatFileURL(a).then(u => { if (u) im.src = u; }); im.onclick = () => chatViewImage(m, a);
@@ -5672,7 +5715,8 @@ async function chatFileURL(a) {
 }
 async function chatViewImage(m, a) {
   const u = await chatFileURL(a); if (!u) return;
-  $("chatViewImg").src = u; $("chatViewName").textContent = a.name + (m.frame != null ? " · F" + m.frame : "");
+  const vid = /^video\//.test(a.type), V = $("chatViewVid"); $("chatViewImg").classList.toggle("hidden", vid); V.classList.toggle("hidden", !vid); if (vid) { V.src = u; const q = V.play(); if (q && q.catch) q.catch(() => {}); } else $("chatViewImg").src = u;
+  $("chatViewName").textContent = a.name + (m.frame != null ? " · F" + m.frame : "");
   $("chatViewSave").onclick = async () => { const b = await chatFileBlob(a); if (b) download(a.name, b); };
   $("chatViewer").classList.remove("hidden");
 }
@@ -5818,7 +5862,7 @@ async function screenshotBlob(withOverlay = true) {   // the whole frame at full
   if (two) {   // Compare with two windows: the frozen reference on the left, the edit on the right
     const kind = !withOverlay ? "raw" : S.fill ? "fill" : "lines", num = `Frame ${f.num}/${S.frames[S.frames.length - 1].num}`, was = CMP.snap.get(S.idx) || cmpSnapOf(f);
     g.fillStyle = "#14132f"; g.fillRect(0, 0, c.width, c.height);
-    for (const [i, fr, label, col] of [[0, Object.assign({}, f, { curves: was.curves }), "Current segmentation (reference)", "#c4b5fd"], [1, f, "Edit", "#67e8f9"]]) {
+    for (const [i, fr, label, col] of [[0, Object.assign({}, f, { curves: was.curves, notes: [] }), "Current segmentation (reference)", "#c4b5fd"], [1, f, "Edit", "#67e8f9"]]) {
       const one = document.createElement("canvas"); one.width = W; one.height = H; const q = one.getContext("2d"); q.imageSmoothingQuality = "high";
       drawFrameTo(q, fr, displayImage(f), IMG, kind, 0.25, num);
       g.drawImage(one, i * (W + gap), top); g.fillStyle = col; g.font = "700 15px Inter, Helvetica, sans-serif"; g.textBaseline = "middle"; g.fillText(label, i * (W + gap) + 12, top / 2 + 1);
@@ -5829,24 +5873,90 @@ async function screenshotBlob(withOverlay = true) {   // the whole frame at full
   drawFrameTo(g, f, displayImage(f), IMG, !withOverlay ? "raw" : S.fill ? "fill" : "lines", 0.25, `Frame ${f.num}/${S.frames[S.frames.length - 1].num}`);
   return await new Promise(r => c.toBlob(r, "image/png"));
 }
-async function takeScreenshot() {
-  if (!S.started) return;
-  const f = curFrame(), blob = await screenshotBlob(!S.hide);
-  const name = `${safeName(S.caseName)}_F${f.num}_${stamp()}.png`;
-  const u = URL.createObjectURL(blob);
-  $("shotImg").src = u; $("shotName").textContent = name;
-  $("shotDlg").classList.remove("hidden");
-  $("shotSave").onclick = () => { download(name, blob); $("shotDlg").classList.add("hidden"); };
+async function shotBlob(draw) {   // the picture with or without the drawings of the review
+  const keep = PDF_NOTES; PDF_NOTES = !!draw;
+  try { return await screenshotBlob(!S.hide); } finally { PDF_NOTES = keep; }
+}
+const SHOT = { video: false, type: "image/png", f: null, blob: null, name: "", url: "", to: new Set(), busy: false };
+async function takeScreenshot(textOnly) {   // the camera, and "Send to…" next to the comment of the drawing mode
+  if (!S.started || SHOT.busy) return;
+  const f = curFrame(), n = notesOf(f).length; SHOT.f = f; SHOT.to.clear(); shotLook(false);
+  $("shotDrawBox").classList.toggle("hidden", !n); $("shotDraw").checked = n > 0;
+  $("shotTxt").value = noteComment(f); $("shotPic").checked = textOnly !== true; $("shotSay").textContent = "";
+  await shotMake(); shotPeople(); shotState(); $("shotDlg").classList.remove("hidden");
+}
+function shotLook(video) {
+  SHOT.video = video; $("shotImg").classList.toggle("hidden", video); $("shotVid").classList.toggle("hidden", !video); $("shotKind").textContent = video ? "Video" : "Picture"; $("shotPicLbl").textContent = video ? "Send the video too" : "Send the screenshot too"; $("shotCopy").classList.toggle("hidden", video);
+}
+function shotVideo(blob, f, secs, ext) {   // a finished recording: watch, save or send
+  SHOT.f = f; SHOT.to.clear(); SHOT.blob = blob; SHOT.type = "video/" + ext; SHOT.kept = false; shotLook(true); $("shotDrawBox").classList.add("hidden");
+  SHOT.name = `${safeName(S.caseName)}_F${f.num}_${stamp()}.${ext}`; if (SHOT.url) URL.revokeObjectURL(SHOT.url); SHOT.url = URL.createObjectURL(blob); $("shotVid").src = SHOT.url;
+  $("shotName").textContent = `${SHOT.name} · ${Math.floor(secs / 60)}:${String(Math.round(secs % 60)).padStart(2, "0")} · ${fmtBytes(blob.size)}`; $("shotTxt").value = noteComment(f); $("shotPic").checked = true; $("shotSay").textContent = "";
+  shotPeople(); shotState(); $("shotDlg").classList.remove("hidden");
+}
+async function shotMake() {
+  SHOT.type = "image/png";
+  SHOT.blob = await shotBlob($("shotDraw").checked && notesOf(SHOT.f).length); SHOT.name = `${safeName(S.caseName)}_F${SHOT.f.num}_${stamp()}.png`;
+  if (SHOT.url) URL.revokeObjectURL(SHOT.url); SHOT.url = URL.createObjectURL(SHOT.blob); $("shotImg").src = SHOT.url; $("shotName").textContent = SHOT.name;
+}
+function shotTargets() {   // everybody the picture or the comment can go to
+  const L = [{ id: "case", name: "This case", ic: "📁", tip: "The chat of " + S.caseName }]; if (!cloudOn()) return L;
+  const rank = { on: 0, away: 1, off: 2 }, me = chatMyId();
+  const P = [...LAB.people.values()].filter(p => p.uid !== me).sort((a, b) => rank[personStatus(a)] - rank[personStatus(b)] || (b.seen || 0) - (a.seen || 0));
+  return P.map(p => ({ id: "p:" + p.uid, name: String(p.name || "?").split(/[\s@]/)[0], full: p.name, p })).concat([{ id: "all", name: "Everyone", ic: "👥", tip: "The whole lab" }], [...LAB.threads.values()].filter(t => t.type === "group").map(t => ({ id: "g:" + t.id, name: t.name || "Group", ic: "👪", tip: "Group", t })), L);
+}
+function shotPeople() {
+  const box = $("shotTo"); box.innerHTML = "";
+  for (const t of shotTargets()) {
+    const b = document.createElement("button"); b.className = "pp" + (SHOT.to.has(t.id) ? " on" : ""); b.title = t.p ? `${t.full} — ${statusText(t.p)}` : t.tip;
+    b.innerHTML = (t.p ? labAvatar(t.p, 38) : `<span class="mav ic">${t.ic}</span>`) + `<span class="nm"></span>`; b.querySelector(".nm").textContent = t.name;
+    b.onclick = () => { if (SHOT.busy) return; if (SHOT.to.has(t.id)) SHOT.to.delete(t.id); else SHOT.to.add(t.id); b.classList.toggle("on", SHOT.to.has(t.id)); shotState(); };
+    box.appendChild(b);
+  }
+  if (!cloudOn()) box.insertAdjacentHTML("beforeend", `<span class="lbl">Sign in to the ☁ Lab cloud to send to a person.</span>`);
+}
+function shotState() {
+  const T = shotTargets().filter(t => SHOT.to.has(t.id)), pic = $("shotPic").checked, txt = $("shotTxt").value.trim(), b = $("shotSend");
+  b.disabled = SHOT.busy || !T.length || (!pic && !txt); $("shotImg").classList.toggle("off", !pic); $("shotVid").classList.toggle("off", !pic);
+  b.textContent = !T.length ? "Send" : T.length === 1 ? "Send to " + T[0].name : `Send to ${T.length} chats`;
+}
+async function shotSend() {
+  const T = shotTargets().filter(t => SHOT.to.has(t.id)), pic = $("shotPic").checked, text = $("shotTxt").value.trim(), f = SHOT.f, blob = SHOT.blob, nm = SHOT.name;
+  if (SHOT.busy || !T.length || (!pic && !text)) return;
+  SHOT.busy = true; shotState(); const sent = [], uid = chatMyId();
+  try {
+    for (const t of T) {
+      $("shotSay").textContent = `Sending to ${t.name}…`; const at = Date.now(); let base, ctx;
+      if (t.id === "case") { base = `cases/${S.scanId}`; ctx = { key: "case:" + S.scanId, cloud: chatCloud(), msgs: base + "/chat", files: base + "/chatfiles" }; }
+      else {
+        const mem = t.p ? [uid, t.p.uid].sort() : null, id = t.p ? "dm_" + mem.join("_") : t.t ? t.t.id : "all"; base = `cases/_lab/threads/${id}`;
+        if (t.p) { if (!LAB.threads.has(id)) LAB.threads.set(id, { id, type: "dm", members: mem }); const th = LAB.threads.get(id); if (!th.metaSaved) { await cPutJSON(base + "/meta.json", { id, type: "dm", members: mem }).catch(() => {}); th.metaSaved = true; } }
+        ctx = { key: "t:" + id, cloud: true, msgs: base + "/msgs", files: base + "/files", id };
+      }
+      const msg = { key: `${at}_${uid}.json`, at, uid, by: chatWho(), email: (CLOUD.user && CLOUD.user.email) || "", text, kind: "msg", frame: f.num, files: [] };
+      if (ctx.id) Object.assign(msg, { caseId: S.scanId, caseName: S.caseName });
+      if (pic) {
+        const n = `${at}_0_${chatSafe(nm)}`, file = new File([blob], nm, { type: SHOT.type }), it = { name: nm, type: SHOT.type, size: blob.size };
+        if (ctx.cloud) { it.path = `${ctx.files}/${n}`; await FB.uploadBytes(cref(it.path), file, { contentType: SHOT.type }); }
+        else { it.local = `${S.scanId}/chat/${n}`; await filesStore("readwrite", (st) => { st.put(file, it.local); }); }
+        msg.files.push(it);
+      }
+      await chatStore(msg, ctx); if (ctx.id && LAB.threads.get(ctx.id)) LAB.threads.get(ctx.id).last = at;
+      sent.push(t.name); SHOT.to.delete(t.id);
+    }
+    shotHide(); toast("✓ Sent to " + sent.join(", ")); chatBadge(); if (CHAT.open) chatRender();
+  } catch (e) { $("shotSay").textContent = (sent.length ? `Sent to ${sent.join(", ")}. ` : "") + "Not sent to the others: " + cErr(e); shotPeople(); }
+  finally { SHOT.busy = false; shotState(); }
+}
+function shotHide() { $("shotVid").pause(); $("shotDlg").classList.add("hidden"); if (SHOT.video) { $("shotVid").removeAttribute("src"); $("shotVid").load(); } }
+function shotInit() {
+  const hide = async () => { if (SHOT.busy) return; if (SHOT.video && !SHOT.kept && !(await ask("This video was not saved or sent. Close it anyway?", "Close"))) return; shotHide(); };
+  $("shotDraw").onchange = shotMake; $("shotPic").onchange = shotState; $("shotTxt").oninput = shotState; $("shotTxt").onkeydown = (e) => e.stopPropagation();
+  $("shotSend").onclick = shotSend; $("shotClose").onclick = hide;
+  $("shotSave").onclick = () => { download(SHOT.name, SHOT.blob); SHOT.kept = true; if (!SHOT.video) shotHide(); };
   $("shotCopy").onclick = async () => {
-    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); toast("📷 Copied — paste it anywhere"); }
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": SHOT.blob })]); toast("📷 Copied — paste it anywhere"); }
     catch (e) { toast("This browser does not allow copying images — use Save instead", 5000); }
-    $("shotDlg").classList.add("hidden");
-  };
-  $("shotChat").onclick = () => {
-    $("shotDlg").classList.add("hidden");
-    CHAT.linkFrame = true; chatToggle(true);
-    chatAddFiles([new File([blob], name, { type: "image/png" })]);
-    $("chatText").focus();
   };
 }
 
@@ -5863,9 +5973,9 @@ function chatInit() {
   $("chatFlagBtn").onclick = () => { CHAT.flag = !CHAT.flag; if (CHAT.flag) CHAT.linkFrame = true; chatSetFrameChip(); };
   $("chatFile").onclick = () => $("chatFileIn").click();
   $("chatFileIn").onchange = (e) => { chatAddFiles([...e.target.files]); e.target.value = ""; };
-  $("chatShot").onclick = async () => { const f = curFrame(), b = await screenshotBlob(!S.hide); chatAddFiles([new File([b], `${safeName(S.caseName)}_F${f.num}.png`, { type: "image/png" })]); };
-  $("chatViewClose").onclick = () => $("chatViewer").classList.add("hidden");
-  $("btnShot").onclick = takeScreenshot; $("shotClose").onclick = () => $("shotDlg").classList.add("hidden");
+  $("chatShot").onclick = async () => { const f = curFrame(), b = await shotBlob(true); chatAddFiles([new File([b], `${safeName(S.caseName)}_F${f.num}.png`, { type: "image/png" })]); };
+  $("chatViewClose").onclick = () => { $("chatViewVid").pause(); $("chatViewer").classList.add("hidden"); };
+  $("btnShot").onclick = () => takeScreenshot(); shotInit(); recInit();
   $("rbFlag").onclick = chatQuickFlag; $("bFlagFrame").onclick = chatQuickFlag;
   $("grpCancel").onclick = () => $("grpDlg").classList.add("hidden"); $("grpCreate").onclick = chatCreateGroup;
   const drop = $("chatDrawer");
@@ -5879,8 +5989,71 @@ function chatInit() {
 }
 // called when a case opens / closes / the frame changes
 function chatOnCaseStart() { setTimeout(returnBtn, 0); CHAT.caseId = S.scanId; CHAT.attach = []; CHAT.flag = false; CHAT.filter = "all"; CHAT.tab = "case"; chatRenderAttach(); chatToggle(false); setTimeout(() => chatLoad({ key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat`, local: !chatCloud() }), 1500); clearInterval(CHAT.bg); CHAT.bg = setInterval(() => { if (!CHAT.open && S.started) chatLoad({ key: "case:" + S.scanId, cloud: chatCloud(), msgs: `cases/${S.scanId}/chat`, local: !chatCloud() }); }, 45000); if (cloudOn()) setTimeout(labBeat, 2000); setTimeout(() => { if (S.started) libTouch().catch(() => {}); }, 4000); }
-function chatOnCaseClose() { chatToggle(false); clearInterval(CHAT.bg); for (const u of CHAT.urls.values()) URL.revokeObjectURL(u); CHAT.urls.clear(); CHAT.tab = "all"; if (cloudOn()) setTimeout(labBeat, 500); }
+function chatOnCaseClose() { if (REC.on) recStop(); chatToggle(false); clearInterval(CHAT.bg); for (const u of CHAT.urls.values()) URL.revokeObjectURL(u); CHAT.urls.clear(); CHAT.tab = "all"; if (cloudOn()) setTimeout(labBeat, 500); }
 function chatOnFrame() { if (CHAT.open) chatSetFrameChip(); }
+
+// ============================================================================
+// IVUS Platform v1.63 — records the image while a frame is being corrected, with the mouse and, if wanted, the voice
+// Only the image is recorded (tracings, drawings, frame number); never the side panel, the chat or other windows.
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const REC = { on: false, r: null, parts: [], t0: 0, used: 0, paused: false, raf: 0, cv: null, x: -1, y: -1, down: false, timer: 0, mic: null, ext: "mp4", max: 600 };
+const recType = () => ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4;codecs=avc1.42E01F,opus", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(t => MediaRecorder.isTypeSupported(t));
+const recCan = () => typeof MediaRecorder !== "undefined" && !!HTMLCanvasElement.prototype.captureStream && !!recType();
+const recSecs = () => (REC.used + (REC.on && !REC.paused ? Date.now() - REC.t0 : 0)) / 1000;
+function recPaint() {
+  if (!REC.on) return; REC.raf = requestAnimationFrame(recPaint); if (REC.paused) return;
+  const c = REC.cv, g = c.getContext("2d"), two = CMP.on && !CMP.one && $("cmpRefCv").width > 0, src = two ? [$("cmpRefCv"), cv] : [cv];
+  g.fillStyle = "#05050f"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high";
+  const R = src.map(s => s.getBoundingClientRect()), l = Math.min(...R.map(r => r.left)), t = Math.min(...R.map(r => r.top)), w = Math.max(...R.map(r => r.right)) - l, h = Math.max(...R.map(r => r.bottom)) - t;
+  const k = Math.min(c.width / w, c.height / h), ox = (c.width - w * k) / 2, oy = (c.height - h * k) / 2, X = (x) => ox + (x - l) * k, Y = (y) => oy + (y - t) * k;
+  src.forEach((s, i) => g.drawImage(s, X(R[i].left), Y(R[i].top), R[i].width * k, R[i].height * k));
+  if (REC.x >= l && REC.x <= l + w && REC.y >= t && REC.y <= t + h) {   // the mouse; a ring while it is pressed
+    const x = X(REC.x), y = Y(REC.y), u = Math.max(1, c.height / 720);
+    if (REC.down) { g.beginPath(); g.arc(x, y, 15 * u, 0, 7); g.fillStyle = "rgba(250,204,21,.3)"; g.fill(); g.lineWidth = 2 * u; g.strokeStyle = "#facc15"; g.stroke(); }
+    g.save(); g.translate(x, y); g.scale(u, u); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 17); g.lineTo(4, 13.2); g.lineTo(6.8, 19.4); g.lineTo(9.4, 18.2); g.lineTo(6.7, 12.2); g.lineTo(12, 11.8); g.closePath(); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 1.3; g.strokeStyle = "#000"; g.stroke(); g.restore();
+  }
+}
+function recAsk() { if (!S.started) return; if (REC.on) { recStop(); return; } $("recSay").textContent = ""; $("recDlg").classList.remove("hidden"); }
+async function recStart() {
+  if (REC.on || !S.started) return; let mic = null;
+  if ($("recMic").checked) {
+    try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { $("recSay").textContent = "⚠ The microphone is not available. Allow it in the browser, or untick it to record without your voice."; return; }
+  }
+  $("recDlg").classList.add("hidden"); if (!S.started) { if (mic) mic.getTracks().forEach(t => t.stop()); return; }
+  const r = $("stage").getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1, 1600 / Math.max(r.width, r.height)), c = REC.cv = document.createElement("canvas"); c.width = Math.round(r.width * k / 2) * 2; c.height = Math.round(r.height * k / 2) * 2; c.getContext("2d");
+  const st = c.captureStream(30); if (mic) mic.getAudioTracks().forEach(t => st.addTrack(t));
+  const type = recType(); REC.ext = /mp4/.test(type) ? "mp4" : "webm"; REC.mic = mic; REC.parts = []; REC.used = 0; REC.t0 = Date.now(); REC.paused = false; REC.on = true; REC.f = curFrame();
+  try {
+    REC.r = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 3500000, audioBitsPerSecond: 96000 });
+    REC.r.ondataavailable = (e) => { if (e.data && e.data.size) REC.parts.push(e.data); };
+    REC.r.onstop = recDone; REC.r.onerror = () => recStop(); recPaint(); REC.r.start(1000);
+  } catch (e) { REC.on = false; cancelAnimationFrame(REC.raf); recMicOff(); recBar(); toast("⚠ The recording could not start: " + e.message, 6000); return; }
+  REC.timer = setInterval(() => { recBar(); if (recSecs() >= REC.max) { recStop(); toast("The recording stopped at 10 minutes"); } }, 500); recBar();
+}
+function recMicOff() { if (REC.mic) REC.mic.getTracks().forEach(t => t.stop()); REC.mic = null; }
+function recPause() {
+  if (!REC.on || !REC.r) return;
+  if (REC.paused) { REC.t0 = Date.now(); REC.paused = false; REC.r.resume(); } else { REC.used += Date.now() - REC.t0; REC.paused = true; REC.r.pause(); }
+  recBar();
+}
+function recStop() { if (!REC.on) return; if (!REC.paused) REC.used += Date.now() - REC.t0; REC.on = false; REC.paused = false; cancelAnimationFrame(REC.raf); clearInterval(REC.timer); recBar(); try { REC.r.stop(); } catch (e) { recDone(); } }
+function recDone() {
+  if (REC.on) { REC.used += Date.now() - REC.t0; REC.on = false; cancelAnimationFrame(REC.raf); clearInterval(REC.timer); recBar(); }
+  recMicOff(); const b = new Blob(REC.parts, { type: "video/" + REC.ext }); REC.parts = []; if (!b.size) { toast("⚠ Nothing was recorded", 5000); return; }
+  shotVideo(b, REC.f, REC.used / 1000, REC.ext);
+}
+function recBar() {
+  const s = Math.floor(recSecs()); $("recBar").classList.toggle("hidden", !REC.on); $("btnRec").classList.toggle("on", REC.on); $("recTime").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  $("recPause").textContent = REC.paused ? "▶ Continue" : "❚❚ Pause"; $("recBar").classList.toggle("paused", REC.paused);
+}
+function recInit() {
+  $("btnRec").classList.toggle("hidden", !recCan()); $("btnRec").onclick = recAsk; $("recGo").onclick = recStart; $("recNo").onclick = () => $("recDlg").classList.add("hidden"); $("recStop").onclick = recStop; $("recPause").onclick = recPause;
+  const at = (e) => { if (!REC.on) return; REC.x = e.clientX; REC.y = e.clientY; };
+  addEventListener("pointermove", at, { capture: true, passive: true }); addEventListener("pointerdown", (e) => { at(e); REC.down = true; }, { capture: true, passive: true });
+  for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, (e) => { REC.down = false; if (e.pointerType === "touch") REC.x = -1; }, { capture: true, passive: true });
+  addEventListener("beforeunload", (e) => { if (REC.on) { e.preventDefault(); e.returnValue = ""; } });
+}
 
 // ============================================================================
 // IVUS Platform v1.30 —
@@ -6292,7 +6465,7 @@ function startPaint() {
   PT.on = true; PT.hide = false; PT.size = PT.mySize = 0;   // always starts with the smallest size
   document.body.classList.add("paint");
   $("ptBar").classList.remove("hidden"); $("ptNotes").classList.remove("hidden"); $("ptLayer").classList.remove("hidden");
-  ptPlaceLayer(); ptRenderBar(); ptRenderNotes(); ptModeButtons(); render(); ptBanner();
+  ptPlaceLayer(); ptRenderBar(); ptRenderNotes(); ptNotesPlace(); ptModeButtons(); render(); ptBanner();
   toast("🖌 Drawing mode — your drawings are saved with this frame; the tracings are not changed", 4000);
 }
 function stopPaint() {
@@ -6322,12 +6495,30 @@ function ptRenderBar() {
   b.querySelectorAll("[data-s]").forEach(x => x.onclick = () => { PT.size = +x.dataset.s; if (!PT.sel) PT.mySize = PT.size; ptRenderBar(); ptStyle(); });
   b.querySelector('[data-a="undo"]').onclick = ptUndo; b.querySelector('[data-a="close"]').onclick = stopPaint;
 }
+// the comment box can be dragged by its title; it stays there (also next time) until its title is double-clicked
+function ptNotesPlace(pos) {   // pos = [left, top] in px; without it: the saved place, or the top right corner
+  const b = $("ptNotes"), P = b.offsetParent; if (!P) return; const key = "ivusplatform_ptnotes" + (isPhone() ? "_phone" : "");
+  if (pos === null) { LS.set(key, ""); }
+  const c = P.getBoundingClientRect(), W = c.width, H = c.height; let q = pos;
+  if (!q) { const v = LS.get(key, "").split(",").map(Number); if (v.length === 2 && v.every(isFinite) && LS.get(key, "")) q = [v[0] * W, v[1] * H]; }
+  if (!q) { b.style.left = b.style.top = b.style.right = b.style.width = ""; return; }
+  const w = b.offsetWidth, x = Math.max(4, Math.min(W - w - 4, q[0])), y = Math.max(4, Math.min(H - Math.min(b.offsetHeight, H - 8) - 4, q[1]));
+  b.style.width = w + "px"; b.style.right = "auto"; b.style.left = x + "px"; b.style.top = y + "px"; if (pos) LS.set(key, (q[0] = x) / W + "," + y / H);
+}
+function ptNotesDrag() {
+  const b = $("ptNotes"); let d = null, tap = 0, moved = false;
+  b.addEventListener("pointerdown", (e) => { if (!e.target.closest("h4") || e.button) return; const r = b.getBoundingClientRect(); d = [e.clientX - r.left, e.clientY - r.top, e.pointerId]; try { b.setPointerCapture(e.pointerId); } catch (x) { } b.classList.add("drag"); moved = false; e.preventDefault(); e.stopPropagation(); });
+  b.addEventListener("pointermove", (e) => { if (!d || e.pointerId !== d[2]) return; const c = b.offsetParent.getBoundingClientRect(), r = b.getBoundingClientRect(); if (!moved && Math.hypot(e.clientX - d[0] - r.left, e.clientY - d[1] - r.top) < 4) return; moved = true; ptNotesPlace([e.clientX - d[0] - c.left, e.clientY - d[1] - c.top]); });
+  for (const ev of ["pointerup", "pointercancel"]) b.addEventListener(ev, () => { if (!d) return; d = null; b.classList.remove("drag"); if (moved) { tap = 0; return; } const t = Date.now(); if (t - tap < 450) { tap = 0; ptNotesPlace(null); } else tap = t; });
+  addEventListener("resize", () => { if (PT.on) { b.style.width = ""; ptNotesPlace(); } });
+}
 function ptRenderNotes() {   // one comment for the whole frame, whatever is drawn on it
   const f = curFrame(), box = $("ptNotes"), st = f.noteState || {};
   const n = notesOf(f).length, any = () => notesOf(f).length || noteComment(f);
-  box.innerHTML = `<h4>💬 Comment · F${f.num}</h4>` +
+  box.innerHTML = `<h4 title="Drag to move this box. Double-click to put it back in the corner">💬 Comment · F${f.num}<i>⠿</i></h4>` +
     `<textarea id="ptComment" rows="3" maxlength="300" placeholder="Optional: one comment for this frame"></textarea>` +
-    `<div class="row acts">${st.open ? `<span class="lbl">🚩 flagged for correction${st.by ? " by " + esc(st.by) : ""}</span>` : `<button class="btn sm primary" id="ptFlag">✓ Save &amp; flag for correction</button>`}${n ? `<button class="btn sm" id="ptClear">Clear drawings</button>` : ""}</div>`;
+    `<div class="row acts">${st.open ? `<span class="lbl">🚩 flagged for correction${st.by ? " by " + esc(st.by) : ""}</span>` : `<button class="btn sm primary" id="ptFlag">✓ Save &amp; flag for correction</button>`}${n ? `<button class="btn sm" id="ptClear">Clear drawings</button>` : ""}<button class="btn sm" id="ptSend" title="Send the comment and the screenshot to anyone in the lab">💬 Send to…</button></div>`;
+  $("ptSend").onclick = () => takeScreenshot();
   const t = $("ptComment"), fl = $("ptFlag"), cl = $("ptClear");
   t.value = st.text || ""; if (fl) { fl.disabled = !any(); fl.onclick = ptFlagForCorrection; }
   t.oninput = () => {
@@ -6499,6 +6690,7 @@ function ptUp(e) {
   ptChanged(f);
 }
 function initPaint() {
+  ptNotesDrag();
   const L = $("ptLayer");
   L.addEventListener("pointerdown", ptDown); L.addEventListener("pointermove", ptMove);
   L.addEventListener("pointerup", ptUp); L.addEventListener("pointercancel", ptUp);
@@ -6557,7 +6749,7 @@ function applyIcons() {
   const put = (el, k) => { const kb = el.querySelector(".k"); el.innerHTML = icon(k) + (kb ? kb.outerHTML : ""); };
   document.querySelectorAll("#tools [data-tool]").forEach(b => { if (ICO[b.dataset.tool]) put(b, b.dataset.tool); });
   put($("tHide"), "eye"); put($("tUndo"), "undo"); put($("tRedo"), "redo"); put($("tFit"), "fit");
-  $("btnShot").innerHTML = icon("camera", 16);
+  $("btnShot").innerHTML = icon("camera", 16); $("btnRec").innerHTML = "<i class=\"recdot\"></i>";
   const badge = $("chatBadge"); $("btnChat").innerHTML = icon("chat", 15) + " Chat"; $("btnChat").appendChild(badge);
 }
 function modeButton(review) { $("btnMode").innerHTML = review ? icon("draw", 15) + " Edit" : icon("eye", 15) + " Review"; }
@@ -7919,7 +8111,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.62", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.63", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
