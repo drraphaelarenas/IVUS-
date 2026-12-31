@@ -396,6 +396,9 @@ body.phone #updBar { left: 50%; transform: translateX(-50%); bottom: auto; top: 
 #ndInfo, .nd-warn { color: #fbbf24; font-size: 12px; } .nd-warn { margin-top: 8px; }
 .nd-box figure { margin: 0; flex: none; } .nd-box canvas { width: 132px; height: 132px; display: block; border-radius: 10px; background: #000; } .nd-box figcaption { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 @media (max-width: 760px) { .nd-box { flex-wrap: wrap; justify-content: center; } .nd-set { flex: 1 1 100%; } }
+#bdrDlg > .bdr-card { width: min(560px, 94vw); text-align: left; } #bdrBody, #bdrBody p, #bdrBody li { text-align: left; } .bdr-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; } .bdr-bar button { background: none; border: 0; color: #a5f3fc; font: 600 12.5px Inter, sans-serif; cursor: pointer; padding: 2px 4px; } .bdr-bar button:disabled { color: #fff; cursor: default; } .bdr-bar button:not(:first-child)::before { content: "›"; color: #8f8cc0; margin-right: 7px; }
+.bdr-list { max-height: 46vh; overflow-y: auto; margin-top: 8px; border: 1px solid #2c2a5c; border-radius: 11px; } .bdr-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; background: none; border: 0; border-bottom: 1px solid #201f45; color: #e9e7ff; font: 500 13px Inter, sans-serif; text-align: left; cursor: pointer; } .bdr-list button:hover { background: rgba(124,58,237,.25); } .bdr-list button.mine { background: rgba(34,211,238,.13); } .bdr-list i { font-style: normal; } .bdr-list span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .bdr-list small { color: #8f8cc0; } .bdr-list p { padding: 10px 12px; margin: 0; }
+.bdr-steps { margin: 10px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: #dcdaf7; } #bdrBody > .btn { margin-top: 10px; }
 #boxDlg > .start-card { width: min(540px, 94vw); text-align: left; max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; }
 #boxDlg .chk { align-items: flex-start; font-size: 13px; margin-top: 9px; } #boxDlg .chk input { margin-top: 2px; } #boxDlg small { display: block; color: #a5a0d6; font-size: 11.5px; font-weight: 400; margin-top: 2px; }
 #boxDlg .box-dir { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #34326a; border-radius: 11px; background: #0f0e2a; } #boxDlg .box-dir > div { flex: 1; min-width: 0; } #boxDlg .box-dir b { word-break: break-word; } #boxDlg .box-dir > span { font-size: 20px; }
@@ -728,6 +731,8 @@ html.nogap .rb-mode > *:not(:last-child) { margin-right: 0; }
 html.nogap #ptBar > *:not(:last-child) { margin-bottom: 5px; }
 html.nogap .nd-box > *:not(:last-child) { margin-right: 14px; }
 html.nogap .nd-row > *:not(:last-child) { margin-right: 8px; } html.nogap .nd-row > * { margin-bottom: 5px; }
+html.nogap .bdr-bar > *:not(:last-child) { margin-right: 4px; } html.nogap .bdr-bar > * { margin-bottom: 5px; }
+html.nogap .bdr-list button > *:not(:last-child) { margin-right: 10px; }
 html.nogap #boxDlg .box-dir > *:not(:last-child) { margin-right: 12px; }
 @media (min-width: 769px) and (max-height: 830px) { html.nogap #ptBar > *:not(:last-child) { margin-right: 3px; } }
 html.nogap #ptNotes .acts > *:not(:last-child) { margin-right: 6px; } html.nogap #ptNotes .acts > * { margin-bottom: 5px; }
@@ -810,7 +815,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
       <div class="k-role" title="How you are working today — remembered on this device"><button data-role="segment">✎ Segment</button><button data-role="reviewer">👁 Review</button></div>
       <input type="search" id="caseSearch" class="k-search" placeholder="🔍 Search cases…" />
       <button class="btn sm" id="bWho" title="Your name, shown on reviews, flags and exports">👤 Add your name</button>
-      <span class="box-fav"><button class="btn sm" id="bBoxFav"></button><button class="btn sm" id="bBoxFavEd" title="Change the link of the favorite Box folder">✎</button></span>
+      <span class="box-fav"><button class="btn sm" id="bBoxFav"></button><button class="btn sm" id="bBoxMore" title="Box website or open a file from Box">▾</button><button class="btn sm hidden" id="bBoxFavEd" title="Change the link of the favorite Box folder">✎</button></span>
       <button class="btn sm hidden" id="bLabChat" title="Lab chat">💬<span id="labChatBadge" class="badge hidden"></span></button>
       <button class="btn sm hidden" id="bCloud" title="Lab cloud: cases shared with your team (images, DICOM and tracings)">☁ Lab cloud</button>
     </div>
@@ -928,7 +933,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
     <button class="btn sm" id="btnImport">Import</button>
     <div class="menu-wrap"><button class="btn sm" id="btnExport" title="Export: JSON, CSV, case package, Review PDF or case statistics">⤓ Export ▾</button>
       </div>
-    <button class="btn sm" id="btnBoxFav"></button>
+    <span class="box-fav"><button class="btn sm" id="btnBoxFav"></button><button class="btn sm" id="btnBoxMore" title="Box website, open a file from Box, save this case">▾</button></span>
     <button class="btn sm" id="btnShot" title="📷 Screenshot of this frame with its tracings and drawings — save, copy or send it to anyone in the lab">📷</button>
     <button class="btn sm" id="btnRec" title="Record a video of the image while you correct a frame">⏺</button>
     <button class="btn sm" id="btnChat" title="Case chat: notes per frame, 🚩 flags for review, screenshots and files">💬 Chat<span id="chatBadge" class="badge hidden"></span></button>
@@ -1178,6 +1183,11 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
   <div id="cloudAutoNote" class="cloud-auto hidden">☁ The IVUS Platform works with the lab cloud — sign in once on this device and it stays signed in. New cases are shared with the lab automatically.</div>
   <div id="cloudBody"></div>
   <div class="dlg-btns"><button class="btn" id="cloudClose">Close</button></div>
+</div></div>
+<div id="boxMenu" class="menu hidden" style="position:fixed;z-index:96"></div>
+<div id="bdrDlg" class="dlg hidden" style="z-index:205"><div class="start-card bdr-card">
+  <div class="start-head"><img src="" data-logo="1" alt="" /><div><h1 id="bdrTitle"></h1><p id="bdrSub"></p></div></div>
+  <div id="bdrBar" class="bdr-bar"></div><div id="bdrBody"></div><div class="dlg-btns" id="bdrFoot" style="justify-content:flex-end"></div>
 </div></div>
 <div id="boxDlg" class="dlg hidden" style="z-index:210"><div class="start-card">
   <div class="start-head"><img src="" data-logo="1" alt="" /><div><h1>Save to Box</h1><p id="boxCase"></p></div></div>
@@ -7334,7 +7344,7 @@ async function boxGo() {
 function boxFavShow() {
   const on = !!boxLink(boxLS("url"));
   for (const id of ["bBoxFav", "btnBoxFav"]) { const b = $(id); b.textContent = (on ? "★" : "☆") + " Box"; b.classList.toggle("fav-on", on); b.title = on ? "Open your favorite Box folder · right-click to change the link" : "Add a shortcut to your Box folder"; }
-  $("bBoxFavEd").classList.toggle("hidden", !on); $("boxOpen").disabled = !on;
+  $("boxOpen").disabled = !on;
 }
 async function boxFavEdit() {
   const had = boxLS("url") || "", t = await askText(had ? "Link of your favorite Box folder (leave it empty to remove the shortcut):" : "Paste the link of your Box folder. Open the folder on the Box website and copy the address from the top of the browser:", had, "Save"); if (t === null || t === undefined) return;
@@ -7347,9 +7357,89 @@ function initBox() {
   for (const id of ["bBoxFav", "btnBoxFav"]) { $(id).onclick = boxFavOpen; $(id).oncontextmenu = (e) => { e.preventDefault(); boxFavEdit(); }; }
   $("bBoxFavEd").onclick = boxFavEdit; $("boxOpen").onclick = boxFavOpen;
   $("boxUrl").oninput = (e) => { const v = e.target.value.trim(), ok = boxLink(v); e.target.classList.toggle("bad", !!v && !ok); if (!v || ok) { boxLS("url", ok); boxFavShow(); } };
-  boxFavShow();
+  boxFavShow(); initBoxDrive();
   $("boxGo").onclick = boxGo; $("boxClose").onclick = () => $("boxDlg").classList.add("hidden"); $("bCloseBox").onclick = openBoxDialog;
   if (HAS_FSA) idbGet("box_dir").then(h => { BOX.dir = h || null; }).catch(() => {});
+}
+
+// ============================================================================
+// IVUS Platform v1.64 — Box on this computer (Box Drive), next to the Box website
+// Chrome and Edge: the files of the chosen Box Drive folder are shown here. Mac, also in Safari: a small Shortcut opens the folder in Finder.
+// Created by Raphael Arenas Pecora, MD
+// ============================================================================
+const BDR = { path: [], seq: 0 }, BDR_NAME = "Open Box";
+const isMacDesk = () => /Mac/.test(navigator.platform || "") && !(navigator.maxTouchPoints > 1);
+const bdrFinder = () => { location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent(BDR_NAME); };
+function boxMenu(btn) {
+  const m = $("boxMenu"); if (!m.classList.contains("hidden")) { m.classList.add("hidden"); return; }
+  const fav = !!boxLink(boxLS("url")), desk = !matchMedia("(pointer: coarse)").matches; m.innerHTML = "";
+  const add = (t, sub, fn) => { const b = document.createElement("button"); b.innerHTML = "<span></span><small></small>"; b.firstChild.textContent = t; b.lastChild.textContent = sub; b.onclick = () => { m.classList.add("hidden"); fn(); }; m.appendChild(b); };
+  add("🌐 Box website", fav ? "Opens your favorite folder" : "Add the link of your favorite folder", boxFavOpen);
+  if (desk) add("📂 Open a file from Box", HAS_FSA ? "Browse your Box folder on this computer" : isMacDesk() ? "Opens your Box folder in Finder" : "From Box Drive, the desktop app", bdrOpen);
+  if (S.started) add("⤓ Save this case to Box…", "Exports your tracings and puts them in Box", openBoxDialog);
+  if (fav) add("✎ Change the website link", "", boxFavEdit);
+  const r = btn.getBoundingClientRect(); m.classList.remove("hidden"); m.style.top = r.bottom + 6 + "px"; m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 10)) + "px";
+}
+function bdrOpen() { if (HAS_FSA) return bdrFiles(); if (isMacDesk() && boxLS("mac") === "1") { bdrFinder(); toast("📂 Opening Box in Finder…", 3000); return; } bdrSetup(); }
+// ---------- Mac: the folder in Finder ----------
+function bdrSetup() {
+  const mac = isMacDesk(); $("bdrTitle").textContent = "Open a file from Box"; $("bdrSub").textContent = mac ? "Opens your Box Drive folder in Finder" : "Box Drive"; $("bdrBar").innerHTML = "";
+  $("bdrBody").innerHTML = mac ? `<p class="lbl">Do this once on this Mac. It takes about a minute, and afterwards one click opens the folder.</p><ol class="bdr-steps">
+    <li>Click <b>1. Open Shortcuts</b>. A new, empty shortcut appears.</li>
+    <li>Name it exactly <b>${BDR_NAME}</b>.</li>
+    <li>Search for the action <b>File</b> and add it. Click the word <b>File</b> in it and choose your folder: in Finder's sidebar under <b>Locations → Box</b>.</li>
+    <li>Search for the action <b>Open File</b> and add it below.</li>
+    <li>Come back here and click <b>2. Test it</b>. Your Mac asks for permission the first time.</li></ol>`
+    : `<p class="lbl">This browser can't reach the folders of your computer. Open the platform in <b>Chrome</b> or <b>Edge</b> to see your Box Drive files here.</p>`;
+  const f = $("bdrFoot"); f.innerHTML = ""; const b = (t, fn, main) => { const x = document.createElement("button"); x.className = "btn" + (main ? " primary" : " ghost"); x.textContent = t; x.onclick = fn; f.appendChild(x); };
+  b("Close", bdrClose);
+  if (mac) { b("1. Open Shortcuts", () => { location.href = "shortcuts://create-shortcut"; }); b("2. Test it", () => { bdrFinder(); setTimeout(bdrAsk, 1200); }, true); }
+  $("bdrDlg").classList.remove("hidden");
+}
+async function bdrAsk() { if (await ask("Did your Box folder open in Finder?", "Yes, it opened")) { boxLS("mac", "1"); bdrClose(); toast("✓ Ready: ▾ next to Box → Open a file from Box", 5000); } }
+function bdrClose() { $("bdrDlg").classList.add("hidden"); }
+// ---------- Chrome and Edge: the files of the folder, here ----------
+const BDR_VIEW = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", mp4: "video/mp4", webm: "video/webm", csv: "text/plain", txt: "text/plain" };
+async function bdrPick() {
+  try { BOX.dir = await window.showDirectoryPicker({ id: "ivus-box", mode: "readwrite" }); await idbSet("box_dir", BOX.dir).catch(() => {}); bdrFiles(); }
+  catch (e) { if (e.name !== "AbortError") $("bdrBody").innerHTML = `<p class="lbl">⚠ This folder cannot be used: ${esc(e.message)}</p>`; }
+}
+async function bdrFiles() {
+  if (!BOX.dir) BOX.dir = await idbGet("box_dir").catch(() => null) || null;
+  $("bdrTitle").textContent = "Open a file from Box"; $("bdrSub").textContent = "Your Box Drive folder";
+  const f = $("bdrFoot"); f.innerHTML = ""; const b = (t, fn, main) => { const x = document.createElement("button"); x.className = "btn" + (main ? " primary" : " ghost"); x.textContent = t; x.onclick = fn; f.appendChild(x); };
+  if (BOX.dir) b("Choose another folder…", bdrPick); if (isMacDesk()) b("Open in Finder", () => { if (boxLS("mac") === "1") bdrFinder(); else bdrSetup(); }); b("Close", bdrClose); if (S.started) b("Save this case to Box…", () => { bdrClose(); openBoxDialog(); }, true);
+  $("bdrDlg").classList.remove("hidden"); BDR.path = BOX.dir ? [BOX.dir] : [];
+  if (!BOX.dir) { $("bdrBar").innerHTML = ""; $("bdrBody").innerHTML = `<p class="lbl">Choose the folder of Box Drive that holds your cases. You do this once: the platform remembers it on this computer.</p><button class="btn primary" id="bdrPickB">Choose folder…</button>`; $("bdrPickB").onclick = bdrPick; return; }
+  bdrList();
+}
+async function bdrList() {
+  const q = ++BDR.seq, body = $("bdrBody"), bar = $("bdrBar"), d = BDR.path[BDR.path.length - 1]; bar.innerHTML = "";
+  BDR.path.forEach((h, i) => { const x = document.createElement("button"); x.textContent = h.name; x.disabled = i === BDR.path.length - 1; x.onclick = () => { BDR.path = BDR.path.slice(0, i + 1); bdrList(); }; bar.appendChild(x); });
+  if (!(await boxPerm(false))) { body.innerHTML = `<p class="lbl">The browser asks again after a restart.</p><button class="btn primary" id="bdrAllow">Allow access to “${esc(BOX.dir.name)}”</button>`; $("bdrAllow").onclick = async () => { if (await boxPerm(true)) bdrList(); }; return; }
+  body.innerHTML = `<p class="lbl">Reading…</p>`; const L = [];
+  try { for await (const h of d.values()) if (!/^(\.|~\$|desktop\.ini$|Icon\r?$)/i.test(h.name)) L.push(h); } catch (e) { if (q === BDR.seq) body.innerHTML = `<p class="lbl">⚠ The folder could not be read. Is Box Drive open and signed in?</p>`; return; }
+  if (q !== BDR.seq) return; L.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "directory" ? -1 : 1) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const box = document.createElement("div"); box.className = "bdr-list"; const max = 400, me = S.started ? boxNorm(S.caseName) : "";
+  for (const h of L.slice(0, max)) {
+    const r = document.createElement("button"), dir = h.kind === "directory", x = (h.name.split(".").pop() || "").toLowerCase(), v = boxNorm(h.name), mine = dir && me && v.startsWith(me) && !/^\d/.test(v.slice(me.length));
+    r.className = mine ? "mine" : ""; r.innerHTML = `<i>${dir ? "📁" : x === "pdf" ? "📕" : /^(png|jpe?g|webp|gif)$/.test(x) ? "🖼" : /^(mp4|webm|mov)$/.test(x) ? "🎬" : "📄"}</i><span></span><small>${mine ? "this case" : dir ? "" : BDR_VIEW[x] ? "open" : "download"}</small>`; r.querySelector("span").textContent = h.name;
+    r.onclick = () => dir ? (BDR.path.push(h), bdrList()) : bdrFile(h, x, r); box.appendChild(r);
+  }
+  if (!L.length) box.innerHTML = `<p class="lbl">This folder is empty.</p>`; else if (L.length > max) box.insertAdjacentHTML("beforeend", `<p class="lbl">Showing the first ${max} of ${L.length}.</p>`);
+  body.innerHTML = ""; body.appendChild(box);
+}
+async function bdrFile(h, x, row) {   // pictures, PDFs and videos open in a new tab; the rest is downloaded
+  const s = row.querySelector("small"), was = s.textContent; s.textContent = "opening…"; const w = BDR_VIEW[x] ? window.open("", "_blank") : null;
+  try {
+    const f = await h.getFile(); if (!w) { await download(f.name, f); return; }
+    const u = URL.createObjectURL(new Blob([await f.arrayBuffer()], { type: BDR_VIEW[x] })); w.location.href = u; setTimeout(() => URL.revokeObjectURL(u), 120000);
+  } catch (e) { if (w) w.close(); toast("⚠ The file could not be opened. Box Drive may still be downloading it", 6000); }
+  finally { s.textContent = was; }
+}
+function initBoxDrive() {
+  for (const id of ["btnBoxMore", "bBoxMore"]) $(id).onclick = (e) => { e.stopPropagation(); boxMenu($(id)); };
+  document.addEventListener("click", (e) => { if (!e.target.closest("#boxMenu")) $("boxMenu").classList.add("hidden"); });
 }
 
 // ============================================================================
@@ -8111,7 +8201,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.63", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.64", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
