@@ -330,6 +330,9 @@ body.cmp #splitPane { border-right: 2px solid #2f2d66; }
 body.phone #saveState.warn { display: inline-flex; }
 #updBar { position: fixed; left: 72px; bottom: 84px; z-index: 90; display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 16px; background: #1a1940; border: 1px solid #a78bfa; border-radius: 14px; box-shadow: 0 12px 34px rgba(0,0,0,.5); color: #fff; font-size: 13.5px; white-space: nowrap; }
 #saveState.warn, #cloudState.warn { color: #fca5a5 !important; }
+.msg-q { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; width: 100%; box-sizing: border-box; margin: 5px 0 3px; padding: 6px 9px; background: rgba(0,0,0,.28); border: 0; border-left: 3px solid #22d3ee; border-radius: 7px; color: #c9c7ef; font: 12px/1.35 Inter, sans-serif; text-align: left; cursor: pointer; } .msg-q:hover { background: rgba(0,0,0,.45); } .msg-q b { color: #67e8f9; flex: none; } .msg-q span { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; } .msg-q img { width: 34px; height: 34px; object-fit: cover; border-radius: 5px; flex: none; } .msg-q.gone { border-color: #6b69a0; cursor: default; font-style: italic; }
+#chatReply { display: flex; align-items: center; gap: 9px; padding: 7px 9px; background: rgba(34,211,238,.1); border-left: 3px solid #22d3ee; border-radius: 8px; color: #67e8f9; font-size: 12px; } #chatReply.hidden { display: none; } #chatReply > div { flex: 1; min-width: 0; } #chatReply b { display: block; } #chatReply span { display: block; color: #c9c7ef; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #chatReply button { background: none; border: 0; color: #c9c7ef; font-size: 14px; padding: 6px 8px; cursor: pointer; }
+.chat-msg.flash { animation: msgfl 1.7s; } @keyframes msgfl { 0%, 60% { box-shadow: 0 0 0 2px #22d3ee; } 100% { box-shadow: 0 0 0 2px transparent; } }
 .msg-act { margin-left: auto; display: inline-flex; gap: 2px; opacity: 0; transition: opacity .12s; } .chat-msg:hover .msg-act, .chat-msg:focus-within .msg-act { opacity: 1; } .chat-msg.editing .msg-act { display: none; }
 .msg-act button { background: none; border: 0; color: #b9b7e0; padding: 3px 5px; border-radius: 6px; cursor: pointer; } .msg-act button:hover { background: rgba(255,255,255,.12); color: #fff; }
 @media (hover: none) { .msg-act { opacity: .75; } .msg-act button { padding: 7px 9px; } }
@@ -710,6 +713,8 @@ html.nogap .case-item h4 > *:not(:last-child) { margin-right: 8px; }
 html.nogap .case-item .acts > *:not(:last-child) { margin-right: 6px; } html.nogap .case-item .acts > * { margin-bottom: 5px; }
 html.nogap .pane-head.fold-hd > *:not(:last-child) { margin-right: 8px; }
 html.nogap #updBar > *:not(:last-child) { margin-right: 10px; }
+html.nogap .msg-q > *:not(:last-child) { margin-right: 7px; } html.nogap .msg-q > * { margin-bottom: 5px; }
+html.nogap #chatReply > *:not(:last-child) { margin-right: 9px; }
 html.nogap .msg-act > *:not(:last-child) { margin-right: 2px; }
 html.nogap #side .copy-row > span > *:not(:last-child) { margin-right: 6px; }
 html.nogap #projBar > *:not(:last-child) { margin-right: 7px; } html.nogap #projBar > * { margin-bottom: 5px; }
@@ -1147,6 +1152,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
   <div class="chat-compose" id="chatCompose">
     <div class="row"><button class="chip on" id="chatFrameChip" title="Link this message to the current frame (click to unlink)">📌 F1</button><button class="chip" id="chatFlagBtn" title="Flag the current frame as needing review">🚩 Flag</button><span class="grow"></span>
       <button class="btn sm ghost" id="chatShot" title="Attach a screenshot of this frame">📷</button><button class="btn sm ghost" id="chatFile" title="Attach a file or image (or drag &amp; drop / paste)">📎</button></div>
+    <div id="chatReply" class="hidden"></div>
     <div id="chatAttach" class="hidden"></div>
     <div class="row"><textarea id="chatText" rows="2" placeholder="Write a message…"></textarea><button class="btn primary" id="chatSend">Send</button></div>
     <input type="file" id="chatFileIn" multiple class="hidden" />
@@ -5467,7 +5473,7 @@ async function chatLoad(ctx = chatCtx()) {
   sto.msgs.sort((a, b) => a.at - b.at);
   chatBadge();
   const cur = chatCtx();
-  if (CHAT.open && cur && cur.key === ctx.key && !CHAT.editing) chatRender();   // not while a message is being edited
+  if (CHAT.open && cur && cur.key === ctx.key && !CHAT.editing && CHAT.sig !== chatSig(ctx.key, sto.msgs)) chatRender();   // only when something changed, so the list does not jump while reading; not while a message is being edited
 }
 function caseUnread() {
   if (!S.started) return 0;
@@ -5556,6 +5562,7 @@ function chatSignInPrompt() {
   return `<div class="chat-empty">Sign in to the ☁ Lab cloud to chat with your team — Everyone, direct messages and groups need it.<br><br><button class="btn sm primary" onclick="openCloudDlg && openCloudDlg()">☁ Sign in</button></div>`;
 }
 function chatRender() {
+  CHAT.sig = "";
   const box = $("chatList"), sub = $("chatSub"), comp = $("chatCompose");
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
   sub.innerHTML = ""; box.innerHTML = ""; comp.classList.remove("hidden");
@@ -5637,7 +5644,33 @@ function chatRenderGroupList(box) {
   }
   if (!gs.length) box.insertAdjacentHTML("beforeend", `<div class="chat-empty">No groups yet. Create one to chat with several teammates at once.</div>`);
 }
+// ---------- reply to a message ----------
+// a reply keeps only which message it answers: the quote is read from that message, so an edit or a deletion shows there too
+function chatQuoteText(m) {
+  const t = String(m.text || "").replace(/\s+/g, " ").trim(), a = (m.files || [])[0]; if (t) return t.length > 160 ? t.slice(0, 160) + "…" : t;
+  return !a ? "Message" : /^image\//.test(a.type) ? "🖼 Picture" : /^video\//.test(a.type) ? "🎬 Video" : "📎 " + a.name;
+}
+const chatFirst = (m) => m.uid === chatMyId() ? "You" : String(m.by || "?").split(/[\s@]/)[0] || m.by;
+function chatQuote(r, msgs) {   // r: { key, by, uid } → the quoted message, as a button that goes to it
+  const o = msgs.find(x => x.key === r.key), b = document.createElement("button"); b.type = "button"; b.className = "msg-q" + (o ? "" : " gone"); b.innerHTML = "<b></b><span></span>";
+  b.querySelector("b").textContent = chatFirst(o || r); b.querySelector("span").textContent = o ? chatQuoteText(o) : "This message was deleted"; if (!o) { b.disabled = true; return b; }
+  const a = (o.files || []).find(x => /^image\//.test(x.type)); if (a) { const im = document.createElement("img"); im.alt = ""; chatFileURL(a).then(u => { if (u) im.src = u; }).catch(() => {}); b.appendChild(im); }
+  b.title = "Go to this message"; b.onclick = () => chatGoTo(r.key); return b;
+}
+function chatGoTo(key) {
+  const d = [...$("chatList").querySelectorAll(".chat-msg")].find(x => x.dataset.key === key); if (!d) return;
+  d.scrollIntoView({ block: "center", behavior: "smooth" }); d.classList.remove("flash"); void d.offsetWidth; d.classList.add("flash"); setTimeout(() => d.classList.remove("flash"), 1800);
+}
+function chatReplyTo(m) { const c = chatCtx(); if (!c) return; CHAT.reply = { ctx: c.key, key: m.key, by: m.by, uid: m.uid }; chatReplyBar(); $("chatText").focus(); }
+function chatReplyBar() {   // above the text box, only in the chat where "Reply" was pressed
+  const box = $("chatReply"), c = chatCtx(), r = CHAT.reply, sto = c && chatStoreOf(c.key), o = r && c && r.ctx === c.key ? sto.msgs.find(x => x.key === r.key) : null;
+  if (r && !o) CHAT.reply = null; box.classList.toggle("hidden", !o); box.innerHTML = ""; if (!o) return;
+  box.innerHTML = `${icon("reply", 15)}<div><b></b><span></span></div><button title="Cancel the reply" aria-label="Cancel the reply">✕</button>`;
+  box.querySelector("b").textContent = "Reply to " + (o.uid === chatMyId() ? "yourself" : chatFirst(o)); box.querySelector("span").textContent = chatQuoteText(o); box.querySelector("button").onclick = () => { CHAT.reply = null; chatReplyBar(); };
+}
+const chatSig = (key, msgs) => key + "|" + msgs.map(m => m.key + (m.editedAt || "")).join();
 function chatRenderMsgs(box, msgs, readKey, atBottom, empty, thread) {
+  CHAT.sig = chatSig((chatCtx() || {}).key, msgs); chatReplyBar();
   if (!msgs.length) box.innerHTML = `<div class="chat-empty">${empty}</div>`;
   let lastDay = "";
   for (const m of msgs) {
@@ -5645,11 +5678,12 @@ function chatRenderMsgs(box, msgs, readKey, atBottom, empty, thread) {
     if (day !== lastDay) { const s = document.createElement("div"); s.className = "chat-day"; s.textContent = new Date(m.at).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }); box.appendChild(s); lastDay = day; }
     const mine = m.uid === chatMyId(), d = document.createElement("div");
     d.className = "chat-msg" + (mine ? " mine" : "") + (m.kind === "flag" ? " flag" : m.kind === "resolve" ? " resolve" : "");
-    const p = LAB.people.get(m.uid) || { uid: m.uid, name: m.by };
+    d.dataset.key = m.key; const p = LAB.people.get(m.uid) || { uid: m.uid, name: m.by };
     const sameCase = !m.caseId || m.caseId === S.scanId;
-    d.innerHTML = `<div class="hd">${thread ? labAvatar(p, 20) : ""}<b>${esc(String(m.by).split(/[\s@]/)[0] || m.by)}</b><span class="lbl">${fmtWhen(m.at)}${m.editedAt ? " · edited" : ""}</span>${m.frame != null ? `<button class="chip fchip">${m.kind === "flag" ? "🚩" : m.kind === "resolve" ? "✓" : "📌"} ${!sameCase && m.caseName ? esc(m.caseName) + " · " : ""}F${m.frame}</button>` : ""}${mine ? `<span class="msg-act"><button data-m="edit" title="Edit this message" aria-label="Edit this message">${icon("draw", 14)}</button><button data-m="del" title="Delete this message for everyone" aria-label="Delete this message">${icon("trash", 14)}</button></span>` : ""}</div>` +
+    d.innerHTML = `<div class="hd">${thread ? labAvatar(p, 20) : ""}<b>${esc(String(m.by).split(/[\s@]/)[0] || m.by)}</b><span class="lbl">${fmtWhen(m.at)}${m.editedAt ? " · edited" : ""}</span>${m.frame != null ? `<button class="chip fchip">${m.kind === "flag" ? "🚩" : m.kind === "resolve" ? "✓" : "📌"} ${!sameCase && m.caseName ? esc(m.caseName) + " · " : ""}F${m.frame}</button>` : ""}<span class="msg-act"><button data-m="reply" title="Reply to this message" aria-label="Reply to this message">${icon("reply", 14)}</button>${mine ? `<button data-m="edit" title="Edit this message" aria-label="Edit this message">${icon("draw", 14)}</button><button data-m="del" title="Delete this message for everyone" aria-label="Delete this message">${icon("trash", 14)}</button>` : ""}</span></div>` +
       (m.text ? `<div class="tx"></div>` : "") + `<div class="att"></div>`;
     if (m.text) d.querySelector(".tx").textContent = m.text;
+    d.querySelector('[data-m="reply"]').onclick = () => chatReplyTo(m); if (m.reply && m.reply.key) d.querySelector(".hd").after(chatQuote(m.reply, msgs));
     if (mine) {
       d.querySelector('[data-m="edit"]').onclick = () => { CHAT.editing = { key: m.key, text: m.text || "" }; chatRender(); };
       d.querySelector('[data-m="del"]').onclick = () => chatDelete(m);
@@ -5758,6 +5792,7 @@ async function chatSend() {
   const at = Date.now(), uid = chatMyId(), key = `${at}_${uid}.json`;
   const msg = { key, at, uid, by: chatWho(), email: (CLOUD.user && CLOUD.user.email) || "", text, kind: flag ? "flag" : "msg", frame: f && (CHAT.linkFrame || flag) ? f.num : null, files: [] };
   if (msg.frame != null && ctx.thread) Object.assign(msg, { caseId: S.scanId, caseName: S.caseName });
+  if (CHAT.reply && CHAT.reply.ctx === ctx.key) msg.reply = { key: CHAT.reply.key, by: CHAT.reply.by, uid: CHAT.reply.uid };
   try {
     for (const [i, a] of CHAT.attach.entries()) {
       const nm = `${at}_${i}_${chatSafe(a.name)}`;
@@ -5782,7 +5817,7 @@ async function chatSend() {
     }
     await chatStore(msg, ctx);
     if (ctx.thread) { const t = LAB.threads.get(ctx.thread.id) || ctx.thread; t.last = at; LAB.threads.set(t.id, t); }
-    $("chatText").value = ""; CHAT.attach = []; CHAT.flag = false; chatRenderAttach(); chatSetFrameChip(); chatStatus("");
+    $("chatText").value = ""; CHAT.attach = []; CHAT.flag = false; CHAT.reply = null; chatRenderAttach(); chatSetFrameChip(); chatStatus("");
     chatRender(); $("chatList").scrollTop = $("chatList").scrollHeight; chatBadge();
   } catch (e) { chatStatus("Not sent: " + cErr(e)); }
   finally { CHAT.busy = false; $("chatSend").disabled = false; }
@@ -5978,7 +6013,7 @@ function chatInit() {
   $("chatBack").onclick = () => chatToggle(false);
   document.querySelectorAll("#chatTabs button").forEach(b => b.onclick = () => chatShowTab(b.dataset.tab));
   $("chatSend").onclick = chatSend;
-  $("chatText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !isPhone()) { e.preventDefault(); chatSend(); } e.stopPropagation(); });
+  $("chatText").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !isPhone()) { e.preventDefault(); chatSend(); } if (e.key === "Escape" && CHAT.reply) { CHAT.reply = null; chatReplyBar(); } e.stopPropagation(); });
   $("chatFrameChip").onclick = () => { CHAT.linkFrame = !CHAT.linkFrame; chatSetFrameChip(); };
   $("chatFlagBtn").onclick = () => { CHAT.flag = !CHAT.flag; if (CHAT.flag) CHAT.linkFrame = true; chatSetFrameChip(); };
   $("chatFile").onclick = () => $("chatFileIn").click();
@@ -6750,6 +6785,7 @@ const ICO = {
   fit: '<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>',
   camera: '<path d="M2.500 6.500h3l1.300-2h6.400l1.300 2h3v9.500h-15z"/><circle cx="10" cy="11" r="2.800"/>',
   chat: '<path d="M3 4h14v9.500H9L5.500 16.500v-3H3z"/>',
+  reply: '<path d="M8 5L3.500 9.500L8 14M3.500 9.500H12a4.500 4.500 0 0 1 4.500 4.500v1.500"/>',
   trash: '<path d="M3.500 5.500h13M8 5.500V3.500h4v2M5.500 5.500l.8 11h7.400l.8-11M8.500 8.500v5M11.500 8.500v5"/>',
   marker: '<path d="M4 16h5"/><path d="M6.500 11.500l6.500-8 3.500 2.800-6.500 8-3.200.4z"/>',
   eraser: '<path d="M7.500 16.500L3 12l8-8.500 5.500 5-8 8z"/><path d="M7 7.800l5.500 5M7.500 16.500H17"/>',
@@ -8201,7 +8237,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.64", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.65", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
