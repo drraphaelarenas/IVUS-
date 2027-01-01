@@ -1092,7 +1092,7 @@ html.nogap .pvw-page { width: 96vw; height: 74.2vw; } html.nogap .pvw-th canvas 
             <input type="hidden" id="loopTgt" value="dicom" />
             <input type="number" id="loopA" placeholder="from" title="First frame of the loop" /><span class="lbl">–</span><input type="number" id="loopB" placeholder="to" title="Last frame of the loop" /></div>
           <div class="row">
-            <button class="btn sm" data-around="1" title="The current frame ±1">±1</button><button class="btn sm" data-around="2" title="The current frame ±2">±2</button><button class="btn sm" data-around="5" title="The current frame ±5">±5</button>
+            <button class="btn sm" data-around="0,1" title="The current frame and the next one">+1</button><button class="btn sm" data-around="1,1" title="The previous frame, the current one and the next one">±1</button><button class="btn sm" data-around="0,2" title="The current frame and the next two">+2</button>
             <select id="loopMode" title="How to run the range"><option value="rock">⇄ Back &amp; forth</option><option value="fwd">→ Forward, repeat</option></select>
           </div>
           <div class="row">
@@ -8262,7 +8262,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.66", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.67", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
@@ -10022,15 +10022,15 @@ function loopCurrent(tgt) {   // the current frame in the target's own numbering
   if (tgt === "dicom") return dcm.meta ? dcmIndex() + 1 : 1;
   return curFrame().num;
 }
-function loopAround(k) {
+function loopAround(back, next = back) {   // from the current frame: how many frames before and after it
   const tgt = $("loopTgt").value;
   if (tgt === "dicom") {
     if (!dcm.meta) { toast("Load the DICOM first"); return; }
     const c = loopCurrent("dicom");
-    $("loopA").value = Math.max(1, c - k); $("loopB").value = Math.min(dcm.meta.nFrames, c + k);
+    $("loopA").value = Math.max(1, c - back); $("loopB").value = Math.min(dcm.meta.nFrames, c + next); if ($("loopA").value === $("loopB").value) $("loopA").value = Math.max(1, c - 1);   // on the last frame: with the one before
   } else {
     const i = S.idx;
-    $("loopA").value = S.frames[Math.max(0, i - k)].num; $("loopB").value = S.frames[Math.min(S.frames.length - 1, i + k)].num;
+    $("loopA").value = S.frames[Math.max(0, i - back)].num; $("loopB").value = S.frames[Math.min(S.frames.length - 1, i + next)].num;
   }
   if (LOOP.on) { loopStop(); loopStart(); }
 }
@@ -10043,7 +10043,7 @@ function loopSetFps(f) {
 function loopStart() {
   const tgt = $("loopTgt").value;
   if (tgt === "dicom" && !dcm.meta) { toast("Load the DICOM first (Load… in the DICOM panel)"); return; }
-  if (!$("loopA").value || !$("loopB").value) loopAround(2);
+  if (!$("loopA").value || !$("loopB").value) loopAround(1);
   let a = parseInt($("loopA").value, 10), b = parseInt($("loopB").value, 10);
   if (!isFinite(a) || !isFinite(b)) return;
   if (a > b) [a, b] = [b, a];
@@ -10051,6 +10051,7 @@ function loopStart() {
     a = Math.max(1, a); b = Math.min(dcm.meta.nFrames, b);
     LOOP.list = []; for (let n = a; n <= b; n++) LOOP.list.push(n - 1);   // 0-based DICOM indexes
     if (dcm.playing) dcmPlay();
+    if (LOOP.list.length < 2) { toast("Pick at least 2 frames to loop"); return; }
     LOOP.wasSync = dcm.sync; dcm.sync = false; $("bDcmSync").classList.remove("on"); $("bDcmSync").textContent = "Loop";
     const cur = dcmIndex(); LOOP.pos = Math.max(0, LOOP.list.indexOf(cur));
   } else {
@@ -10108,7 +10109,7 @@ function dcmPopOut() {
     <input type="range" id="seek" min="1" max="1" value="1"><input type="number" id="pNum" min="1" title="Go to frame"><span class="lbl" id="pOf"></span>
     <button id="pZo">−</button><button id="pZ">Fit</button><button id="pZi">+</button></div>
   <div class="bar"><b class="t">⇄ LOOP</b><input type="number" id="pA" placeholder="from"><span class="lbl">–</span><input type="number" id="pB" placeholder="to">
-    <button data-a="1">±1</button><button data-a="2">±2</button><button data-a="5">±5</button>
+    <button data-a="0,1" title="The current frame and the next one">+1</button><button data-a="1,1" title="The previous frame, the current one and the next one">±1</button><button data-a="0,2" title="The current frame and the next two">+2</button>
     <select id="pMode"><option value="rock">⇄ Back &amp; forth</option><option value="fwd">→ Forward, repeat</option></select>
     <span class="lbl">Speed</span><input type="range" id="pFps" min="1" max="60" step="1" style="width:140px"><span class="lbl" id="pFpsL"></span>
     <button id="pLoop" class="primary" title="Start / stop the loop (O)">▶ Loop</button></div></div></body></html>`);
@@ -10124,7 +10125,7 @@ function dcmPopOut() {
   P("pNum").onchange = () => { const v = parseInt(P("pNum").value, 10); if (isFinite(v)) dcmSeek(v - 1); };
   P("pA").onchange = () => { main("loopA").value = P("pA").value; };
   P("pB").onchange = () => { main("loopB").value = P("pB").value; };
-  w.document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { setMainLoopTgt(); loopAround(+b.dataset.a); popSync(); });
+  w.document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { setMainLoopTgt(); loopAround(...b.dataset.a.split(",").map(Number)); popSync(); });
   P("pMode").onchange = () => { main("loopMode").value = P("pMode").value; main("loopMode").onchange(); };
   P("pFps").oninput = () => loopSetFps(+P("pFps").value);
   P("pLoop").onclick = () => { if (LOOP.on) loopStop(); else { setMainLoopTgt(); main("loopA").value = P("pA").value; main("loopB").value = P("pB").value; if (dcm.playing) dcmPlay(); loopStart(); } popSync(); };
@@ -10460,7 +10461,7 @@ function wire() {
   $("pdfAddCur").onclick = () => { const v = $("pdfList").value.trim(); $("pdfList").value = (v ? v + ", " : "") + curFrame().num; pdfInfo(); };
   $("pdfClearList").onclick = () => { $("pdfList").value = ""; pdfInfo(); };
   // loop a range (DICOM or frames + curves)
-  document.querySelectorAll("[data-around]").forEach(b => b.onclick = () => loopAround(+b.dataset.around));
+  document.querySelectorAll("[data-around]").forEach(b => b.onclick = () => loopAround(...b.dataset.around.split(",").map(Number)));
   $("bLoop").onclick = () => LOOP.on ? loopStop() : loopStart();
   $("loopFps").oninput = () => loopSetFps(+$("loopFps").value);
   $("loopTgt").onchange = () => { const on = LOOP.on; if (on) loopStop(); $("loopA").value = $("loopB").value = ""; LS.set("ivusstudio_loop_tgt", $("loopTgt").value); if (on) loopStart(); };
