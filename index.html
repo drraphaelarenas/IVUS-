@@ -2729,7 +2729,7 @@ function _prcJoinParts(parts, sources) {
   for (let k = 0; k < n; k++) {
     const A = parts[k], B = parts[(k + 1) % n]; if (!A.length || !B.length) continue;
     const a = A[A.length - 1], b = B[0], sa = a.s2 !== undefined ? a.s2 : a.s, ua = a.s2 !== undefined ? a.u2 : a.u, d0 = D(a.p, b.p), mid = [(a.p[0] + b.p[0]) / 2, (a.p[1] + b.p[1]) / 2];
-    a.cor = b.cor = 1;
+    a.cor = b.cor = 1; if (A.cut) { a.fl = 1; continue; }   // a cut across the wall: one straight line
     if (sa < 0 || b.s < 0) { if (d0 < 1.5) { const keep = b.s >= 0 ? b : a; a.p = keep.p.slice(); b.p = keep.p.slice(); } else a.fl = 1; continue; }
     if (d0 < 4 && !_prcVertex(sources[sa], sources[b.s], mid, Math.max(2.5, d0 + 1)) && !_prcCross(sources[sa], sources[b.s], mid, Math.max(3, d0 + 1.5))) {
       const t = _prcTip(A, B, sources); if (t) { a.p = t.pa.slice(); b.p = t.pb.slice(); if (a.s2 !== undefined) a.u2 = t.ua; else a.u = t.ua; b.u = t.ub; if (t.d > 0.1) a.fl = 1; else { const m = [(t.pa[0] + t.pb[0]) / 2, (t.pa[1] + t.pb[1]) / 2]; a.p = m; b.p = m.slice(); }
@@ -2767,6 +2767,40 @@ function _prcSharpen(m, sources) {
 }
 
 // traced outline (image coords, closed) -> editable loop with shared edges
+// where a region ends in the middle of the wall, its outline follows the pixels. That end becomes ONE straight line, from curve to curve, across the wall
+// an edge that follows the image (not a neighbour): the pixel steps are averaged out along the edge; its two ends stay where they are
+function _prcSmoothFree(seg, closed, sig) {
+  const n = seg.length, w = Math.round(sig * 2.5); if (n < 5) return seg;
+  return seg.map((p, i) => {
+    if (!closed && (i === 0 || i === n - 1)) return p;
+    const r = closed ? Math.min(w, (n - 1) >> 1) : Math.min(w, i, n - 1 - i), sg = Math.max(0.6, sig * r / w); let x = 0, y = 0, t = 0;
+    for (let k = -r; k <= r; k++) { const q = seg[(i + k + n) % n], g = Math.exp(-k * k / (2 * sg * sg)); x += q[0] * g; y += q[1] * g; t += g; }
+    return [x / t, y / t];
+  });
+}
+function _prcCuts(runs, P, L, sources, inside, maxDev) {
+  const n = runs.length, D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); if (n < 3) return;
+  const len = (r) => { let s = 0; for (let k = r.a; k < r.b; k++) s += D(P[k], P[k + 1]); return s; };
+  for (let k = 0; k < n; k++) {
+    const r = runs[k], A = runs[(k - 1 + n) % n], B = runs[(k + 1) % n]; if (r.s >= 0 || A.s < 0 || B.s < 0 || A.s === B.s || A === B || !sources[A.s].closed || !sources[B.s].closed) continue;
+    const la = L[A.b], lb = L[B.a], lA = len(A), lB = len(B), ln = len(r); if (lA < 4 || lB < 4) continue;
+    if (maxDev) { const a = la.pt, b = lb.pt, d = D(a, b) || 1; let far = 0; for (let i = r.a; i <= r.b; i++) far = Math.max(far, Math.abs((b[0] - a[0]) * (P[i][1] - a[1]) - (b[1] - a[1]) * (P[i][0] - a[0])) / d); if (far > maxDev || ln > 2 * d + 4) continue; }
+    let mx = 0, my = 0; for (let i = r.a; i <= r.b; i++) { mx += P[i][0]; my += P[i][1]; } const m = [mx / (r.b - r.a + 1), my / (r.b - r.a + 1)];
+    const at = (q, run) => { const c = prcNearest(sources[run.s], q); return { s: run.s, dist: c.dist, u: c.u, pt: c.pt }; };
+    // the line is moved along the wall until it takes away as much area as it adds: the size of the region does not change
+    const lost = (x, y) => { const Q = [la.pt, ...P.slice(r.a, r.b + 1), lb.pt, y.pt, x.pt]; let t = 0; for (let i = 0; i < Q.length; i++) { const c = Q[i], e = Q[(i + 1) % Q.length]; t += c[0] * e[1] - e[0] * c[1]; } return t / 2; };
+    for (let it = 0; it < 4; it++) {
+      const x = at(m, A), y = at(m, B), d = D(x.pt, y.pt); if (d < 1.5) break; const t = [-(y.pt[1] - x.pt[1]) / d, (y.pt[0] - x.pt[0]) / d], s0 = lost(x, y); if (Math.abs(s0) < 0.3) break;
+      const m1 = [m[0] + t[0], m[1] + t[1]], k1 = lost(at(m1, A), at(m1, B)) - s0; if (Math.abs(k1) < 0.5) break; const go = Math.max(-5, Math.min(5, -s0 / k1)); m[0] += t[0] * go; m[1] += t[1] * go;
+    }
+    const end = (l, run, room) => { const q = at(m, run); return D(q.pt, l.pt) < Math.min(Math.max(6, ln), room * 0.45) ? q : l; };   // the point of the curve right across from the line; the old end when that is too far away
+    const fits = (x, y) => { const d = D(x.pt, y.pt), st = Math.max(4, Math.ceil(d)); if (d < 1.5) return false; for (let i = 1; i < st; i++) { const t = i / st; if (d * t < 1 || d * (1 - t) < 1) continue; if (!inside(x.pt[0] + (y.pt[0] - x.pt[0]) * t, x.pt[1] + (y.pt[1] - x.pt[1]) * t)) return false; } return true; };
+    const a2 = end(la, A, lA), b2 = end(lb, B, lB);
+    const pick = [[a2, b2], [a2, lb], [la, b2], [la, lb]].find(([x, y]) => fits(x, y)); if (!pick) continue;
+    L[A.b] = pick[0]; L[B.a] = pick[1]; r.gone = true;
+  }
+  const g = runs.findIndex(r => !r.gone); if (g > 0) runs.push(...runs.splice(0, g));   // the list starts with a stretch that stays
+}
 function prcOutlineToLoop(pts, sources, opts) {
   const N = pts.length;
   if (N < 6) return null;
@@ -2798,16 +2832,18 @@ function prcOutlineToLoop(pts, sources, opts) {
   for (let i = 0; i < N; i++) { P.push(pts[(i + r0) % N]); L.push(lab[(i + r0) % N]); }
   const runs = [];
   for (let i = 0; i < N;) { let j = i; while (j + 1 < N && L[j + 1].s === L[i].s) j++; runs.push({ s: L[i].s, a: i, b: j }); i = j + 1; }
+  if (opts.cut) _prcCuts(runs, P, L, sources, opts.cut, opts.cutDev);
   const parts = [];   // one list of points {p, s, u, fl} per stretch of outline that follows the same neighbour
   const push = (p, s, u, fl = 0) => parts[parts.length - 1].push({ p: [p[0], p[1]], s, u, fl });
   const half = PRC_K;   // copy the source's own control points (identical neighbours -> identical curve)
   for (const run of runs) {
+    if (run.gone) { if (parts.length) parts[parts.length - 1].cut = 1; continue; }
     parts.push([]);
     if (run.s < 0) {
       let seg = P.slice(run.a, run.b + 1);
       if (seg.length > 2) {
-        const keep = _prcRDPOpen(seg, opts.nullTol || 0.6);
-        seg = keep;
+        if (opts.smooth) { const all = runs.length === 1; seg = _prcSmoothFree(seg, all, opts.smooth * PRC_S); if (all) seg = [...seg, seg[0]]; seg = _prcRDPOpen(seg, opts.nullTol || 0.6); if (all) seg.pop(); }
+        else seg = _prcRDPOpen(seg, opts.nullTol || 0.6);
       }
       seg.forEach((p, k) => push(p, -1, 0, (opts.straightNull && k < seg.length - 1) ? 1 : 0));
       continue;
@@ -2986,6 +3022,7 @@ function prcRegionToLoops(mask, sources, opts = {}) {
   for (const pix of _components(mask, sz, minPix)) {
     const bin = new Uint8Array(sz * sz), seams = [];
     for (const p of pix) bin[p] = 1;
+    const near = (x, y) => { const cx = Math.floor(x * S), cy = Math.floor(y * S); for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (bin[(cy + j) * sz + cx + i]) return true; return false; };   // in the region, or 1 px from it
     let traced = _traceBig(bin, sz);
     if (traced.length < 8) continue;
     for (let guard = 0; guard < 60; guard++) {
@@ -2997,7 +3034,8 @@ function prcRegionToLoops(mask, sources, opts = {}) {
     }
     // the join is a neighbour like any other: a straight line, a little longer than needed so that it crosses both edges
     const src = seams.length ? sources.concat(seams.map(([a, b]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (b[0] - a[0]) / L * 1.6, y = (b[1] - a[1]) / L * 1.6, P = [[a[0] - x, a[1] - y], [b[0] + x, b[1] + y]]; return { closed: false, dense: P, M: 2, isLine: true, seam: true, bb: _prcBB(P) }; })) : sources;
-    const loop = prcOutlineToLoop(traced.map(([x, y]) => [(x + 0.5) / S, (y + 0.5) / S]), src, opts);
+    const op = opts.cut === true ? Object.assign({}, opts, { cut: near }) : opts, outl = traced.map(([x, y]) => [(x + 0.5) / S, (y + 0.5) / S]);
+    const loop = prcOutlineToLoop(outl, src, op);
     if (!loop || loop.length < 3) continue;
     const res = seams.length ? _prcTightSeams(loop, seams) : loop;
     if (polyArea(evalClosedCatmullRom(res, 8)) > 1.6 * pix.length / (S * S) + 40) {   // the outline followed a neighbour the wrong way round: use the plain outline
@@ -3526,7 +3564,7 @@ function restRegionMask(frame) {
 function buildRestFibrolipid(frame) {
   const r = restRegionMask(frame);
   if (!r) return -1;
-  const loops = prcRegionToLoops(r.mask, r.sources, { minPix: 45, straightNull: true });
+  const loops = prcRegionToLoops(r.mask, r.sources, { minPix: 45, straightNull: true, cut: true, cutDev: 2.5 });
   frame.curves.fibrolipid = loops;
   return loops.length;
 }
@@ -3540,13 +3578,13 @@ function trimFibrolipid(frame, loops) {
     const fm = prcFillMask([lp]);
     let ov = 0; for (let i = 0; i < fm.length; i++) if (fm[i] && newP[i]) ov++;
     if (ov < 80) { out.push(lp); continue; }
-    out.push(...prcRegionToLoops(prcFillMask([lp], [...loops, ...sp.lumen]), prcSourcesFromLoops([lp, ...loops, ...sp.lumen, ...sp.eem]), { minPix: 45, straightNull: true }));
+    out.push(...prcRegionToLoops(prcFillMask([lp], [...loops, ...sp.lumen]), prcSourcesFromLoops([lp, ...loops, ...sp.lumen, ...sp.eem]), { minPix: 45, straightNull: true, cut: true, cutDev: 2.5 }));
   }
   sp.fibrolipid = out;
 }
 
 // ---------- Thin wall → Intima ----------
-function thinWallMask(frame, thrMm) {
+function thinWallMask(frame, thrMm, whole) {   // whole: without taking the protected layers out (the builder does that exactly)
   const sp = frame.curves;
   if (!sp.lumen.length || !sp.eem.length) return null;
   const sz = IMG, lum = maskFromLoops(sp.lumen), eem = maskFromLoops(sp.eem);
@@ -3554,12 +3592,14 @@ function thinWallMask(frame, thrMm) {
   for (let i = 0; i < sz * sz; i++) outside[i] = eem[i] ? 0 : 1;
   const dL = _edtSq(lum, sz), dE = _edtSq(outside, sz), tPx = thrMm / mmpp();
   const mask = new Uint8Array(sz * sz);
-  let any = 0;
+  let any = 0; const W = new Float32Array(sz * sz), one = new Float32Array(sz * sz); for (let i = 0; i < W.length; i++) if (eem[i] && !lum[i]) { W[i] = Math.sqrt(dL[i]) + Math.sqrt(dE[i]) - 1; one[i] = 1; }
+  const blur = (A) => _boxBlur(_boxBlur(A, sz, 2), sz, 2), T = blur(W), C = blur(one);   // mean of the wall pixels only
+  for (let i = 0; i < T.length; i++) if (one[i]) T[i] /= C[i];   // the thickness without pixel noise: no slivers and no notches at the limit
   for (let i = 0; i < sz * sz; i++) {
     if (!eem[i] || lum[i]) continue;
-    if (Math.sqrt(dL[i]) + Math.sqrt(dE[i]) - 1 <= tPx) { mask[i] = 1; any++; }
+    if (T[i] <= tPx) { mask[i] = 1; any++; }
   }
-  if (any) for (const cid of ALL_PROTECT) if (sp[cid].length) { const pm = maskFromLoops(sp[cid]); for (let i = 0; i < pm.length; i++) if (pm[i]) mask[i] = 0; }
+  if (any && !whole) for (const cid of ALL_PROTECT) if (sp[cid].length) { const pm = maskFromLoops(sp[cid]); for (let i = 0; i < pm.length; i++) if (pm[i]) mask[i] = 0; }
   return { mask, lum, any };
 }
 function prcUpsample(m) {
@@ -3568,7 +3608,7 @@ function prcUpsample(m) {
   return out;
 }
 function buildThinIntima(frame, thrMm) {
-  const res = thinWallMask(frame, thrMm);
+  const res = thinWallMask(frame, thrMm, true);
   if (!res) return -1;
   let cnt = 0; for (const v of res.mask) cnt += v;
   if (cnt < 30) return 0;
@@ -3580,7 +3620,7 @@ function buildThinIntima(frame, thrMm) {
   const wallExact = prcFillMask(sp.eem, [...sp.lumen, ...protLoops]);
   const up = prcUpsample(union), region = new Uint8Array(PRC_SZ * PRC_SZ);
   for (let i = 0; i < region.length; i++) region[i] = up[i] & wallExact[i];
-  const loops = prcRegionToLoops(region, prcSourcesFromLoops([...sp.lumen, ...sp.eem, ...protLoops]), { minPix: 30, straightNull: false });
+  const loops = prcRegionToLoops(region, prcSourcesFromLoops([...sp.lumen, ...sp.eem, ...protLoops]), { minPix: 30, straightNull: true, cut: (x, y) => wallExact[Math.floor(y * PRC_S) * PRC_SZ + Math.floor(x * PRC_S)] });
   if (!loops.length) return 0;
   sp.intima = loops;
   trimFibrolipid(frame, loops);
@@ -3677,7 +3717,7 @@ function buildImageFill(frame, cid, onlyAt = null) {
   if (!n) return 0;
   const sp = frame.curves;
   if (sp[cid].length) { const ex = prcFillMask(sp[cid]); for (let i = 0; i < mask.length; i++) if (ex[i] && r.wall[i]) mask[i] = 1; }
-  const loops = prcRegionToLoops(mask, prcSourcesFromLoops([...sp.lumen, ...sp.eem, ...r.prot]), { minPix: Math.max(4, r.minPix / (PRC_S * PRC_S)), straightNull: false, nullTol: 1.1 });
+  const loops = prcRegionToLoops(mask, prcSourcesFromLoops([...sp.lumen, ...sp.eem, ...r.prot]), { minPix: Math.max(4, r.minPix / (PRC_S * PRC_S)), straightNull: false, nullTol: 1.1, smooth: 4, cut: true, cutDev: 2.5 });
   if (!loops.length) return 0;
   sp[cid] = loops;
   if (cid !== "fibrolipid") trimFibrolipid(frame, loops);
@@ -3810,7 +3850,7 @@ function boolFill(frame, pt, cid) {
   const reg = boolRegionAt(frame, pt);
   if (!reg) return { err: "Click inside a region" };
   if (!reg.ok) return { err: "That region isn't closed — add a Line or Arc guide to close the gap" };
-  const loops = prcRegionToLoops(_dilate(reg.mask, PRC_SZ, 1), [...prcSourcesFromLoops(boolBoundaryLoops(frame)), ...prcSourcesFromGuides(frameGuides(frame))], { minPix: 3, straightNull: true, tightCorners: true });
+  const loops = prcRegionToLoops(_dilate(reg.mask, PRC_SZ, 1), [...prcSourcesFromLoops(boolBoundaryLoops(frame)), ...prcSourcesFromGuides(frameGuides(frame))], { minPix: 3, straightNull: true, tightCorners: true, cut: true, cutDev: 2.5 });
   if (!loops.length) return { err: "Region too small" };
   return { loops };
 }
@@ -8262,7 +8302,7 @@ function bindTouch() {
 // Created by Raphael Arenas Pecora, MD
 // ============================================================================
 console.log("IVUS Platform — Created by Raphael Arenas Pecora, MD");
-const APP_NAME = "IVUS Platform", APP_VERSION = "1.67", AUTHOR = "Raphael Arenas Pecora, MD";
+const APP_NAME = "IVUS Platform", APP_VERSION = "1.68", AUTHOR = "Raphael Arenas Pecora, MD";
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
